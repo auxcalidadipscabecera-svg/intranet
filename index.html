@@ -114,6 +114,8 @@ button.crb:hover{filter:brightness(.95);border-style:solid}button.crb:focus-visi
 .ulist{display:grid;gap:12px;max-height:260px;overflow:auto;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.ulist .chk{font-size:14px}
 .uchip{display:inline-block;font-size:11.5px;font-weight:600;color:var(--pri);background:var(--pri-soft);border-radius:6px;padding:1px 7px}
 tr.dim td{opacity:.6}
+.pqmiss{display:flex;gap:12px;align-items:flex-start;border-color:var(--bad)!important;background:var(--bad-s)!important;color:var(--ink);margin-bottom:14px}.pqmiss>.i{color:var(--bad);flex:none;margin-top:2px}
+.pqdays{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;margin-top:8px}.pqday{display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:600;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 10px}
 .hmsec{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px}.hmsec h3{font-size:16px}
 .hmsec-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .hmrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
@@ -390,7 +392,7 @@ const RCAT=[['apr','Aprovechables','np'],['noa','No aprovechables','np'],['org',
 const RCOL={apr:'#8DB4DE',noa:'#5B87B8',org:'#2E5F94',bio:'#D9534A',cor:'#B42318',ana:'#E8875A',qui:'#F2B65E'};
 const PAQ=[['Detectar, prevenir y reducir infecciones asociadas a la atención en salud','Higiene de manos, aislamientos y prevención de infecciones asociadas a dispositivos.'],['Mejorar la seguridad en la utilización de medicamentos','Prescripción, dispensación y administración segura; medicamentos de alto riesgo y LASA.'],['Procesos para la prevención y reducción de la frecuencia de caídas','Valoración del riesgo, medidas de prevención y seguimiento.'],['Prevenir úlceras por presión','Valoración con escala de riesgo, cambios de posición y cuidado de la piel.'],['Asegurar la correcta identificación del paciente en los procesos asistenciales','Manilla con dos identificadores y verificación en cada procedimiento.'],['Evaluación de la frecuencia con la cual ocurren los eventos adversos','Reporte, análisis y gestión de incidentes y eventos adversos.']];
 
-const T={users:'perfiles',docs:'documentos',planes:'planes',pamec:'pamec',hab:'habilitacion',ind:'indicadores',vals:'indicador_valores',rondas:'rondas',riesgos:'riesgos',eventos:'eventos',rh1:'rh1',limpieza:'limpieza',obs:'observaciones',peligros:'peligros',brigada:'brigada',comites:'comites',miembros:'comite_miembros',reuniones:'comite_reuniones',trainings:'capacitaciones',claves:'capacitacion_claves',att:'intentos',asis:'asistencias',evid:'plan_evidencias',acc:'accidentes',procs:'procesos',tdoc:'tipos_doc',nov:'novedades',hm:'higiene_manos',dver:'documento_versiones',crono:'cronograma',pqp:'posqx_pacientes',pqs:'posqx_seguimientos',pqc:'posqx_casos'};
+const T={users:'perfiles',docs:'documentos',planes:'planes',pamec:'pamec',hab:'habilitacion',ind:'indicadores',vals:'indicador_valores',rondas:'rondas',riesgos:'riesgos',eventos:'eventos',rh1:'rh1',limpieza:'limpieza',obs:'observaciones',peligros:'peligros',brigada:'brigada',comites:'comites',miembros:'comite_miembros',reuniones:'comite_reuniones',trainings:'capacitaciones',claves:'capacitacion_claves',att:'intentos',asis:'asistencias',evid:'plan_evidencias',acc:'accidentes',procs:'procesos',tdoc:'tipos_doc',nov:'novedades',hm:'higiene_manos',dver:'documento_versiones',crono:'cronograma',pqp:'posqx_pacientes',pqs:'posqx_seguimientos',pqc:'posqx_casos',pqsin:'posqx_sin_cirugia'};
 let DB=Object.fromEntries(Object.keys(T).map(k=>[k,[]]));
 const S={year:new Date().getFullYear(),side:(()=>{try{return localStorage.getItem('ipsc-side')!=='0'}catch(e){return true}})(),novOpen:false,novPrev:null,user:null,phase:'boot',msg:'',mod:'inicio',sec:null,sub:null,nav:false,tab:'copasst',ctab:'pend',fclas:'',fres:'',repo:null,draft:null,wstep:1,last:null,recovery:false};
 
@@ -1219,6 +1221,17 @@ function pqState(p,n){const due=addD(String(p.f_cirugia).slice(0,10),PQ_DIAS[n])
  if(ok)return {st:'ok',due,seg:ok,tries};if(cl)return {st:'cl',due,seg:cl,tries};
  return {st:late>0?'venc':late===0?'hoy':'prog',due,late,tries}}
 function pqAlerts(){const out=[];if(!DB.pqp)return out;DB.pqp.forEach(p=>{[1,2].forEach(n=>{const s=pqState(p,n);if(s.st==='venc'||s.st==='hoy')out.push({p,n,s})})});return out.sort((a,b)=>b.s.late-a.s.late)}
+const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const bizPrev=k=>{let d=addD(k,-1);while([0,6].includes(uD(d).getUTCDay()))d=addD(d,-1);return d};
+const dLabel=k=>`${DIAS[uD(k).getUTCDay()]} ${fd(k)}`;
+function pqMissing(){if(!DB.pqp)return [];const have=new Set(DB.pqp.map(p=>String(p.f_cirugia).slice(0,10))),sin=new Set((DB.pqsin||[]).map(x=>String(x.fecha).slice(0,10)));
+ let min='';DB.pqp.forEach(p=>{const f=String(p.f_cirugia).slice(0,10);if(!min||f<min)min=f});const out=[];let d=today();
+ for(let i=0;i<10;i++){d=bizPrev(d);if(min&&d<min)break;if(!have.has(d)&&!sin.has(d))out.push(d);if(!min)break}return out}
+function pqMissBanner(){const M=pqMissing();if(!M.length)return '';const prev=bizPrev(today()),first=M[0]===prev,rest=first?M.slice(1):M;
+ const day=k=>`<span class="pqday">${esc(dLabel(k))} <button class="linkbtn" data-act="pq-sin" data-id="${k}">No hubo cirugías</button></span>`;
+ return `<div class="note pqmiss" role="alert">${ico('alert')}<div><b>${first?`Aún no se han cargado las cirugías del ${esc(dLabel(prev))}.`:'Hay días hábiles sin cirugías cargadas.'}</b>
+  <p class="small" style="margin-top:4px">Cargue cada día hábil las cirugías del día anterior (lunes a viernes) con «Nuevo paciente» o «Carga masiva». Si ese día no hubo cirugías o fue festivo, márquelo para quitar la alerta.</p>
+  <div class="pqdays">${first?day(prev):''}${rest.length?`${first?'<span class="small muted">También faltan:</span>':''}${rest.map(day).join('')}`:''}</div></div></div>`}
 function pqCalc(i,k){k=String(k).slice(0,10);const e=perEnd(i,k),L=DB.pqp.filter(p=>String(p.f_cirugia)>=k&&String(p.f_cirugia)<e);const n=L.filter(p=>DB.pqs.some(s=>s.pac_id===p.id&&s.resultado==='Contactado')).length;return {n,d:L.length,c:L.length}}
 const pqCell=(p,n)=>{const s=pqState(p,n),inf=s.seg&&s.seg.posible_inf;
  if(s.st==='ok')return `<span class="pqc ok">✓ ${fd(s.seg.fecha)}</span>${inf?'<div><span class="badge bad">Posible infección</span></div>':''}`;
@@ -1227,13 +1240,13 @@ const pqCell=(p,n)=>{const s=pqState(p,n),inf=s.seg&&s.seg.posible_inf;
  if(s.st==='venc')return `<span class="badge bad">Vencido · ${s.late} día${s.late===1?'':'s'}</span>${tr}`;
  if(s.st==='hoy')return `<span class="badge warn">Hoy</span>${tr}`;
  return `<span class="small muted">${fd(s.due)}</span>${tr}`};
-const secBadge=(m,s)=>{if(m==='iaas'&&s==='posqx'&&canPQ()){const n=pqAlerts().length;return n?` <span class="nbadge" title="${n} seguimiento${n===1?'':'s'} por realizar">${n}</span>`:''}return ''};
+const secBadge=(m,s)=>{if(m==='iaas'&&s==='posqx'&&canPQ()){const n=pqAlerts().length+pqMissing().length;return n?` <span class="nbadge" title="${n} pendiente${n===1?'':'s'}: seguimientos por realizar o días sin cirugías cargadas">${n}</span>`:''}return ''};
 function vPosqx(){if(!canPQ())return vNoAuth();const tab=S.pqTab||'alertas',A=pqAlerts(),venc=A.filter(x=>x.s.st==='venc').length,hoy=A.length-venc,abiertos=DB.pqc.filter(c=>c.estado==='Abierto'||c.estado==='En seguimiento').length;
  const y=S.pqY||curYear(),m=S.pqM===undefined?new Date().getMonth()+1:S.pqM,per=DB.pqp.filter(p=>String(p.f_cirugia).startsWith(y+'-')&&(!m||Number(String(p.f_cirugia).slice(5,7))===m));
  const conSeg=per.filter(p=>DB.pqs.some(s=>s.pac_id===p.id&&s.resultado==='Contactado')).length,pcs=pc(conSeg,per.length);
  const tabs=[['alertas',`Por realizar${A.length?` (${A.length})`:''}`],['bitacora','Bitácora de pacientes'],['casos',`Signos de alarma${abiertos?` (${abiertos})`:''}`]];
  return pageHead('Seguimiento posquirúrgico','Seguimiento telefónico a los 10 y 30 días de los pacientes operados, para detectar a tiempo la infección del sitio operatorio (SP-PR-001 · SP-FO-042).',
-  `<div class="acts"><button class="btn ghost" data-act="pq-imp">${ico('dl')}Carga masiva</button><button class="btn pri" data-act="pq-new">${ico('plus')}Nuevo paciente</button></div>`)+
+  `<div class="acts"><button class="btn ghost" data-act="pq-imp">${ico('dl')}Carga masiva</button><button class="btn pri" data-act="pq-new">${ico('plus')}Nuevo paciente</button></div>`)+pqMissBanner()+
  `<div class="tiles"><div class="tile ${venc?'bad':'ok'}"><div class="v">${venc}</div><div class="l">Seguimientos vencidos</div></div><div class="tile ${hoy?'warn':''}"><div class="v">${hoy}</div><div class="l">Para realizar hoy</div></div><div class="tile ${abiertos?'bad':'ok'}"><div class="v">${abiertos}</div><div class="l">Pacientes con signos de alarma abiertos</div></div><div class="tile ${per.length?pcls(pcs):''}"><div class="v">${per.length?pcs+'%':'—'}</div><div class="l">Pacientes con seguimiento efectivo · ${m?ML[m-1].toLowerCase()+' ':''}${y} <span class="small">(${conSeg} de ${per.length})</span></div></div></div>`+
  `<div class="tabs" role="tablist" style="margin:4px 0 14px">${tabs.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" role="tab" aria-selected="${tab===k}" data-act="pq-tab" data-id="${k}">${esc(l)}</button>`).join('')}</div>`+
  (tab==='alertas'?pqAlertsView(A):tab==='casos'?pqCasosView():pqBitView(y,m))}
@@ -1334,26 +1347,22 @@ const pqYes=c=>/^s[ií]/i.test(pqTxt(c));
 const pqRes=o=>{o=String(o||'');if(/inpec|impec/i.test(o))return 'No localizado tras 3 intentos';if(/equivocad|errad|no existe|fuera de servicio|no corresponde|da[nñ]ado/i.test(o))return 'Número equivocado o fuera de servicio';
  if(/corr?eo de [vb]oz|buz[oó]n|no contest|no responde|apagad|no se logr|no fue posible|sin respuesta|no hay respuesta/i.test(o))return 'No contestó';return 'Contactado'};
 
-function pqParseSheet(name,rows,out){let hr=-1;for(let i=0;i<Math.min(rows.length,15);i++){const r=rows[i]||[];if(r.some(c=>c&&/fecha.*cirug/.test(pqNorm(c.v)))){hr=i;break}}if(hr<0)return;
+function pqParseSheet(name,rows,out){let hr=-1;for(let i=0;i<Math.min(rows.length,15);i++){const r=rows[i]||[],fc=r.findIndex(c=>c&&/fecha.*cirug/.test(pqNorm(c.v)));if(fc>=0&&r.some((c,j)=>j!==fc&&c&&/documento|id paciente|identific/.test(pqNorm(c.v)))){hr=i;break}}if(hr<0)return;
  const H=(rows[hr]||[]).map(c=>pqNorm(c&&c.v)),H2=(rows[hr+1]||[]).map(c=>pqNorm(c&&c.v));const fixed=/id paciente/.test(H[1]||'')||H2.some(h=>/primer apellido/.test(h||''));
  const col=re=>{let i=H.findIndex(h=>h&&re.test(h));if(i<0)i=H2.findIndex(h=>h&&re.test(h));return i};
- const M=fixed?{f:0,doc:1,a1:2,a2:3,n1:4,n2:5,tel:6,proc:7,cir:8,s1:12,i1:13,o1:14,r1:15,p1:16,s2:20,i2:21,o2:22,r2:23,p2:24}:{f:col(/fecha.*cirug/),td:col(/tipo.*doc/),doc:col(/(numero|n\.?o?).*doc|^documento|id paciente|identificacion/),a1:col(/primer apellido/),a2:col(/segundo apellido/),n1:col(/primer nombre/),n2:col(/segundo nombre/),nom:col(/^nombre/),tel:col(/telef|celular/),eps:col(/^eps/),proc:col(/procedimiento/),cir:col(/cirujano/)};
+ const M=fixed?{f:0,doc:1,a1:2,a2:3,n1:4,n2:5,tel:6,proc:7,cir:8,s1:12,i1:13,o1:14,r1:15,p1:16,s2:20,i2:21,o2:22,r2:23,p2:24}:{f:col(/fecha.*cirug/),td:col(/tipo.*doc/),doc:col(/(numero|n\.?o?).*doc|^documento|id paciente|identificacion/),a1:col(/primer apellido/),a2:col(/segundo apellido/),n1:col(/primer nombre/),n2:col(/segundo nombre/),nom:col(/^nombre/),tel:col(/telef|celular/),eps:col(/^eps|aseguradora|entidad/),proc:col(/procedimiento/),cir:col(/cirujano/),obs:col(/observ/)};
  for(let i=hr+(fixed?2:1);i<rows.length;i++){const r=rows[i];if(!r)continue;const g=k=>M[k]>=0&&M[k]!=null?r[M[k]]:null;
   const sy=String((/20\d{2}/.exec(name)||[curYear()])[0]),f0=pqDate(g('f')),f=f0&&(Number(f0.slice(0,4))<2000||Number(f0.slice(0,4))>curYear()+1)?sy+f0.slice(4):f0;if(f0&&f!==f0)out.fix++;let doc=pqTxt(g('doc')).replace(/[\s.]/g,'').toUpperCase(),td=pqTxt(g('td')).toUpperCase()||'CC';const mm=/^(CC|TI|RC|CE|PT|PA)[-:]?(\w+)$/.exec(doc);if(mm){td=mm[1];doc=mm[2]}
   const any=r.some(c=>c&&String(c.v).trim());if(!any)continue;if(!f&&!doc)continue;
+  if(f&&f>today()){out.err.push(`${name.trim()}, fila ${i+1}: la fecha de cirugía (${fdr(f)}) es futura`);continue}
   if(!f||!doc){out.err.push(`${name.trim()}, fila ${i+1}: ${!f?'sin fecha de cirugía válida':'sin documento'}`);continue}
   let a1=pqTxt(g('a1')),a2=pqTxt(g('a2')),n1=pqTxt(g('n1')),n2=pqTxt(g('n2'));if(!a1&&!n1&&g('nom')){const w=pqTxt(g('nom')).split(/\s+/);n1=w[0]||'';a1=w.slice(1).join(' ')}
-  const p={id:crypto.randomUUID(),f_cirugia:f,tipo_doc:PQ_DOCS.includes(td)?td:'CC',documento:doc,apellido1:a1.toUpperCase()||null,apellido2:a2.toUpperCase()||null,nombre1:n1.toUpperCase()||null,nombre2:n2.toUpperCase()||null,telefono:pqTxt(g('tel'))||null,eps:pqTxt(g('eps')).toUpperCase()||null,procedimiento:pqTxt(g('proc')).toUpperCase()||null,cirujano:pqTxt(g('cir')).toUpperCase()||null};
+  const p={id:crypto.randomUUID(),f_cirugia:f,tipo_doc:PQ_DOCS.includes(td)?td:'CC',documento:doc,apellido1:a1.toUpperCase()||null,apellido2:a2.toUpperCase()||null,nombre1:n1.toUpperCase()||null,nombre2:n2.toUpperCase()||null,telefono:pqTxt(g('tel'))||null,eps:pqTxt(g('eps')).toUpperCase()||null,procedimiento:pqTxt(g('proc')).toUpperCase()||null,cirujano:pqTxt(g('cir')).toUpperCase()||null,obs:pqTxt(g('obs'))||null};
   const key=doc+'|'+f;if(out.keys.has(key)){out.dup++;continue}out.keys.add(key);out.p.push(p);
-  if(fixed)[[1,'s1','i1','o1','r1','p1'],[2,'s2','i2','o2','r2','p2']].forEach(([n,a,b,o,rp,rs])=>{let fd2=pqDate(g(a));if(!fd2){if(pqTxt(g(a)).replace(/[\/\s]/g,''))out.err.push(`${name.trim()}, fila ${i+1}: fecha de la ${n===1?'1.ª':'2.ª'} llamada ilegible («${pqTxt(g(a))}»)`);return}
-   if(fd2<f){const nd=f.slice(0,4)+fd2.slice(4);if(nd>=f&&dDiff(f,nd)<=120){fd2=nd;out.fix++}}
-   if(fd2<f)out.err.push(`${name.trim()}, fila ${i+1}: la ${n===1?'1.ª':'2.ª'} llamada (${fdr(fd2)}) es anterior a la cirugía (${fdr(f)}); se cargó así, revise las fechas`);
-   const inf=pqYes(g(b)),rep=pqYes(g(rp)),obs=pqTxt(g(o))||null,r0=pqRes(obs),res=r0==='No contestó'?'No localizado tras 3 intentos':r0;if(res!=='Contactado')out.nc++;
-   out.s.push({id:crypto.randomUUID(),pac_id:p.id,n,fecha:fd2,resultado:res,posible_inf:inf,reporte_evento:rep,obs,responsable:pqTxt(g(rs))||'Importado de la bitácora'});
-   if(inf)out.c.push({pac_id:p.id,seg_id:out.s[out.s.length-1].id,n,estado:'Abierto',f_deteccion:fd2,hallazgos:'Importado de la bitácora'+(obs?': '+obs:''),reporte_evento:rep})})}
+ }
  out.sheets++}
-async function pqImport(){openForm('Carga masiva de pacientes',[['info','Puede subir la bitácora SP-FO-042 tal como la tiene (lee todas las hojas, con sus fechas de llamada y la columna «¿Posible infección?») o la plantilla con un paciente por fila. Los pacientes repetidos (mismo documento y fecha de cirugía) no se cargan dos veces.','info'],
-  ['html','<p class="full"><button type="button" class="btn sm ghost" data-act="pq-tpl">'+ico('dl')+'Descargar plantilla</button></p>','html'],['archivos','Archivo de Excel (.xlsx) o CSV','files']],{},async v=>{
+async function pqImport(){openForm('Carga masiva de pacientes',[['info','Descargue la plantilla y diligencie un paciente por fila con estos datos: fecha de cirugía, tipo y número de documento, teléfono, primer y segundo apellido, primer y segundo nombre, procedimiento realizado, cirujano, EPS y observaciones. Los seguimientos se programan solos a los 10 y 30 días. Los pacientes repetidos (mismo documento y fecha de cirugía) no se cargan dos veces.','info'],
+  ['html','<p class="full"><button type="button" class="btn sm ghost" data-act="pq-tpl">'+ico('dl')+'Descargar plantilla</button></p>','html'],['archivos','Plantilla diligenciada (Excel .xlsx o CSV)','files']],{},async v=>{
   const files=v.archivos||[];if(!files.length){toast('Seleccione o arrastre el archivo.','bad');return false}
   const out={p:[],s:[],c:[],err:[],dup:0,fix:0,nc:0,keys:new Set(DB.pqp.map(p=>p.documento+'|'+String(p.f_cirugia).slice(0,10))),sheets:0},have=out.keys.size;
   try{for(const fl of files){const ext=fext(fl.name);
@@ -1364,16 +1373,14 @@ async function pqImport(){openForm('Carga masiva de pacientes',[['info','Puede s
   if(!out.p.length){toast(out.err.length?`No se encontraron pacientes válidos. ${out.err.slice(0,2).join('; ')}`:'No se encontró la columna «Fecha de cirugía» en el archivo.','bad');return false}
   setTimeout(()=>pqImportConfirm(out),30);return true},'Revisar archivo')}
 function pqImportConfirm(out){const ex=out.p.slice(0,6);
- openForm('Confirmar carga masiva',[['html',`<div class="full" style="display:grid;gap:10px"><div class="tiles" style="margin:0"><div class="tile pri"><div class="v">${out.p.length}</div><div class="l">Pacientes nuevos</div></div><div class="tile"><div class="v">${out.s.length}</div><div class="l">Llamadas ya realizadas</div></div><div class="tile ${out.c.length?'bad':''}"><div class="v">${out.c.length}</div><div class="l">Con posible infección</div></div><div class="tile"><div class="v">${out.dup}</div><div class="l">Repetidos (no se cargan)</div></div></div>
- ${out.nc?`<p class="note">${out.nc} llamada${out.nc===1?'':'s'} con observaciones como «correo de voz», «no contesta» o «INPEC» se cargan como <b>no localizado</b>: cierran la alerta, pero no cuentan como seguimiento efectivo.</p>`:''}${out.fix?`<p class="note">Se corrigieron ${out.fix} fecha${out.fix===1?'':'s'} con el año mal digitado (por ejemplo 2025 o 0206 en lugar de 2026).</p>`:''}
+ openForm('Confirmar carga masiva',[['html',`<div class="full" style="display:grid;gap:10px"><div class="tiles" style="margin:0"><div class="tile pri"><div class="v">${out.p.length}</div><div class="l">Pacientes nuevos</div></div><div class="tile"><div class="v">${out.dup}</div><div class="l">Repetidos o ya registrados (no se cargan)</div></div><div class="tile ${out.err.length?'warn':''}"><div class="v">${out.err.length}</div><div class="l">Filas con datos incompletos</div></div></div>
+${out.fix?`<p class="note">Se corrigieron ${out.fix} fecha${out.fix===1?'':'s'} con el año mal digitado (por ejemplo 2025 o 0206 en lugar de 2026).</p>`:''}
  ${out.err.length?`<p class="note" style="border-color:var(--warn)"><b>${out.err.length} dato${out.err.length===1?'':'s'} para revisar:</b> ${esc(out.err.slice(0,5).join(' · '))}${out.err.length>5?' …':''}</p>`:''}
- <p class="small muted">${out.sheets} hoja${out.sheets===1?'':'s'} leída${out.sheets===1?'':'s'}. Primeros pacientes:</p>${tbl(['Cirugía','Paciente','Procedimiento'],ex.map(p=>`<tr><td>${fd(p.f_cirugia)}</td><td>${esc(pqName(p))}<div class="small muted">${esc(p.tipo_doc)} ${esc(p.documento)}</div></td><td>${esc(p.procedimiento||'')}</td></tr>`),'stack')}</div>`,'html']],{},async()=>{
+ <p class="small muted">${out.sheets} hoja${out.sheets===1?'':'s'} leída${out.sheets===1?'':'s'}. Primeros pacientes:</p>${tbl(['Cirugía','Paciente','Teléfono','Procedimiento y cirujano','EPS'],ex.map(p=>`<tr><td>${fd(p.f_cirugia)}</td><td>${esc(pqName(p))}<div class="small muted">${esc(p.tipo_doc)} ${esc(p.documento)}</div></td><td>${esc(p.telefono||'—')}</td><td>${esc(p.procedimiento||'')}<div class="small muted">${esc(p.cirujano||'')}</div></td><td>${esc(p.eps||'—')}</td></tr>`),'stack')}</div>`,'html']],{},async()=>{
   toast('Cargando pacientes…');const chunk=async(t,L)=>{for(let i=0;i<L.length;i+=300){const {error}=await sb.from(t).insert(L.slice(i,i+300));if(error)throw error}};
   try{await chunk('posqx_pacientes',out.p);await chunk('posqx_seguimientos',out.s);await chunk('posqx_casos',out.c)}catch(e){toast('La carga se detuvo: '+errMsg(e),'bad');await reload('pqp','pqs','pqc');render();return false}
-  await reload('pqp','pqs','pqc');S.pqTab='bitacora';S.pqM=0;toast(`Se cargaron ${out.p.length} pacientes y ${out.s.length} llamadas.`);render();return true},`Cargar ${out.p.length} paciente${out.p.length===1?'':'s'}`)}
-function pqTpl(){const h=['Fecha de cirugía (dd/mm/aaaa)','Tipo de documento','Número de documento','Primer apellido','Segundo apellido','Primer nombre','Segundo nombre','Teléfono','EPS','Procedimiento','Cirujano'];
- const csv='﻿'+h.join(';')+'\r\n'+['15/11/2026','CC','1098000000','PÉREZ','GÓMEZ','ANA','MARÍA','3000000000','NUEVA EPS','HERNIORRAFIA UMBILICAL','DR. EJEMPLO'].join(';')+'\r\n';
- const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='Plantilla seguimiento posquirúrgico.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+  await reload('pqp','pqs','pqc');S.pqTab='bitacora';S.pqM=0;toast(`Se cargaron ${out.p.length} paciente${out.p.length===1?'':'s'}. Los seguimientos quedaron programados a los 10 y 30 días.`);render();return true},`Cargar ${out.p.length} paciente${out.p.length===1?'':'s'}`)}
+function pqTpl(){const a=document.createElement('a');a.href='plantillas/Plantilla_carga_seguimiento_posquirurgico.xlsx';a.download='Plantilla carga seguimiento posquirúrgico.xlsx';document.body.appendChild(a);a.click();a.remove()}
 function pqCsv(){const y=S.pqY||curYear(),m=S.pqM===undefined?new Date().getMonth()+1:S.pqM,L=pqBitRows(y,m),q=x=>`"${String(x??'').replace(/"/g,'""')}"`;
  const st=(p,n)=>{const s=pqState(p,n);return s.st==='ok'?fdr(s.seg.fecha):s.st==='cl'?'No localizado':s.st==='venc'?`VENCIDO (${s.late} días)`:s.st==='hoy'?'HACER HOY':'Programado '+fdr(s.due)};
  const inf=(p,n)=>{const s=pqState(p,n);return s.seg&&s.st==='ok'?(s.seg.posible_inf?'SI':'NO'):''};
@@ -1819,6 +1826,7 @@ document.addEventListener('click',async e=>{if(S.novOpen&&!e.target.closest('.no
  case 'cr-csv':crCsv(b.dataset.c);break;
  case 'dz-clear':{const inp=b.closest('.fld')?.querySelector('input[type=file]');if(inp){inp.value='';dzShow(inp)}break}
  case 'pq-tab':S.pqTab=id;render();break;
+ case 'pq-sin':openConfirm('Día sin cirugías',`Se registrará que el ${dLabel(id)} no hubo cirugías (o fue festivo) y la alerta de ese día desaparecerá.`,async()=>{const {error}=await sb.from('posqx_sin_cirugia').insert({fecha:id});if(error){toast(errMsg(error),'bad');return}await reload('pqsin');toast('Listo: '+dLabel(id)+' quedó sin cirugías.');render()},'Confirmar');break;
  case 'pq-new':pqForm();break;
  case 'pq-edit':pqForm(id);break;
  case 'pq-imp':pqImport();break;
