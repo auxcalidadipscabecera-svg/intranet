@@ -41,6 +41,10 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .subs{display:grid;gap:1px;margin:2px 0 8px 22px;padding-left:12px;border-left:1px solid rgba(255,255,255,.18)}
 .sb{background:none;border:0;text-align:left;color:var(--nav-mute);padding:8px 10px;border-radius:6px;cursor:pointer;font-size:14px;min-height:38px}
 .sb:hover{color:#fff;background:rgba(255,255,255,.06)}.sb.on{color:#fff;background:rgba(255,255,255,.12);font-weight:600;box-shadow:inset 3px 0 0 var(--acc)}
+.nv>span{flex:1;line-height:1.3}.sbm{display:flex;align-items:center;gap:8px;color:var(--nav-ink);font-size:14.5px}.sbm .i{width:17px;height:17px;flex:none;opacity:.9}
+.sbm.on{background:rgba(255,255,255,.12);color:#fff;font-weight:600;box-shadow:inset 3px 0 0 var(--acc)}
+.subs2{display:grid;gap:1px;margin:2px 0 6px 18px;padding-left:10px;border-left:1px solid rgba(255,255,255,.18)}.subs2 .sb{font-size:13.5px;min-height:34px;padding:7px 10px}
+.subs2 .sb.cur{color:#fff;font-weight:600;background:rgba(255,255,255,.08)}
 .side-foot{margin-top:auto;padding:16px 18px;font-size:13px;color:var(--nav-mute);border-top:1px solid rgba(255,255,255,.12)}
 .main{display:flex;flex-direction:column;min-height:100%}
 .top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px clamp(16px,3vw,32px);min-height:64px}
@@ -343,6 +347,7 @@ calidad:'<circle cx="12" cy="12" r="9"/><path d="m8 12.2 2.8 2.8L16.5 9"/>',
 seguridad:'<path d="M12 3 4.5 6v5.5c0 4.8 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.7 7.5-9.5V6z"/><path d="M12 9v6M9 12h6"/>',
 ambiental:'<path d="M5 20c0-9 5.5-14.5 15-16-1 10-6.5 16-15 16z"/><path d="M5 20 13.5 11.5"/>',
 iaas:'<circle cx="12" cy="12" r="4.5"/><path d="M12 3v4.5M12 16.5V21M3 12h4.5M16.5 12H21M5.6 5.6l3 3M15.4 15.4l3 3M5.6 18.4l3-3M15.4 8.6l3-3"/>',
+cove:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5M8 11h1.5l1-2.5 1.5 5 1-2.5H14"/>',
 sst:'<path d="M3 18h18M5 18v-3a7 7 0 0 1 14 0v3"/><path d="M10 9V5.5h4V9"/>',
 capacitaciones:'<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3.2 2.2 8.8 2.2 12 0v-5M22 9v5"/>',
 usuarios:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2c2 .7 3.2 2.6 3.5 5.8"/>',
@@ -361,14 +366,16 @@ const MODS=[
 {id:'indicadores',nom:'Indicadores de Gestión',d:'Indicadores de calidad, ambiental, seguridad del paciente, IAAS, SST y talento humano.',secs:[['resumen','Resumen de cumplimiento'],['calidad','Indicadores de Calidad'],['ambiental','Indicadores de Gestión Ambiental'],['seguridad','Indicadores de Seguridad del Paciente'],['iaas','Indicadores IAAS'],['sst','Indicadores SST'],['th','Indicadores de Talento Humano']]},
 {id:'seguridad',nom:'Seguridad del Paciente',d:'Programa, paquetes instruccionales, rondas, matriz de riesgos y reporte de eventos.',secs:[['programa','Programa de Seguridad del Paciente'],['cronograma','Cronograma de Actividades'],['paquetes','Paquetes Instruccionales'],['rondas','Rondas de Seguridad'],['riesgos','Matriz de Riesgos'],['eventos','Reporte de Eventos Adversos']]},
 {id:'ambiental',nom:'Ambiental',d:'PGIRHS, registro mensual RH1 y seguimiento de limpieza y desinfección.',secs:[['pgirhs','PGIRHS'],['rh1','Formulario RH1'],['limpieza','Limpieza y Desinfección de Áreas']]},
-{id:'iaas',nom:'IAAS y PROA',d:'Programas IAAS y PROA, protocolos de bioseguridad y adherencia.',secs:[['programa','Plan / Programa IAAS y PROA'],['cronograma','Cronograma PCI y PROA'],['protocolos','Protocolos de Bioseguridad'],['higiene','Lista de chequeo Higiene de Manos'],['seguimiento','Seguimiento de Adherencia']]},
+{id:'iaas',nom:'PCI y PROA',d:'Programas de prevención y control de infecciones (PCI) y de optimización de antimicrobianos (PROA), protocolos de bioseguridad y adherencia.',secs:[['programa','Plan / Programa PCI y PROA'],['cronograma','Cronograma PCI y PROA'],['protocolos','Protocolos de Bioseguridad'],['higiene','Lista de chequeo Higiene de Manos'],['seguimiento','Seguimiento de Adherencia']]},
+{id:'cove',nom:'COVE',d:'Comité de Vigilancia Epidemiológica: actas, documentos y seguimiento de eventos de interés en salud pública.',secs:[['documentos','Documentos y actas del COVE']]},
 {id:'sst',nom:'SST',d:'Matriz de peligros, emergencias, comités y accidentes de trabajo.',secs:[['peligros','Matriz de Peligros'],['emergencias','Planes de Emergencia'],['comites','COPASST y Comités'],['accidentes','Reporte de Accidentes de Trabajo']]},
 {id:'capacitaciones',nom:'Capacitaciones',d:'Material educativo, evaluaciones de conocimiento y registro de asistencia.',secs:[['actividades','Actividades educativas'],['cronograma','Cronograma anual de capacitaciones']]}];
 const modBy=id=>MODS.find(m=>m.id===id);
+const GRP={nom:'Gestión de calidad y seguridad del paciente',mods:['calidad','seguridad','ambiental','iaas','cove'],lbl:{seguridad:'Seguridad del paciente'}};
 const SERV=['Urgencias','Hospitalización','Consulta externa','Laboratorio clínico','Imágenes diagnósticas','Cirugía ambulatoria','Farmacia','Administrativo','Otro'];
 const TIPOS=['Procedimiento','Protocolo','Guía','Manual','Formato','Programa','Plan','Instructivo','Política','Acta'];
 const ESTD=['Vigente','En revisión','Obsoleto'];
-const DOCSECS=[['calidad|general','Calidad › Documentos generales'],['calidad|planes','Calidad › Planes de mejora'],['calidad|pamec','Calidad › PAMEC'],['calidad|habilitacion','Calidad › Habilitación'],['seguridad|programa','Seguridad del Paciente › Programa'],['seguridad|paquetes','Seguridad del Paciente › Paquetes instruccionales'],['seguridad|rondas','Seguridad del Paciente › Rondas'],['ambiental|pgirhs','Ambiental › PGIRHS'],['ambiental|limpieza','Ambiental › Limpieza y desinfección'],['iaas|programa','IAAS y PROA › Plan / Programa'],['iaas|protocolos','IAAS y PROA › Protocolos de bioseguridad'],['sst|general','SST › Documentos generales'],['sst|peligros','SST › Matriz de peligros'],['sst|emergencias','SST › Planes de emergencia'],['sst|comites','SST › Actas de comités']];
+const DOCSECS=[['calidad|general','Calidad › Documentos generales'],['calidad|planes','Calidad › Planes de mejora'],['calidad|pamec','Calidad › PAMEC'],['calidad|habilitacion','Calidad › Habilitación'],['seguridad|programa','Seguridad del Paciente › Programa'],['seguridad|paquetes','Seguridad del Paciente › Paquetes instruccionales'],['seguridad|rondas','Seguridad del Paciente › Rondas'],['ambiental|pgirhs','Ambiental › PGIRHS'],['ambiental|limpieza','Ambiental › Limpieza y desinfección'],['iaas|programa','PCI y PROA › Plan / Programa'],['iaas|protocolos','PCI y PROA › Protocolos de bioseguridad'],['cove|documentos','COVE › Documentos y actas'],['sst|general','SST › Documentos generales'],['sst|peligros','SST › Matriz de peligros'],['sst|emergencias','SST › Planes de emergencia'],['sst|comites','SST › Actas de comités']];
 const RCAT=[['apr','Aprovechables','np'],['noa','No aprovechables','np'],['org','Orgánicos','np'],['bio','Biosanitarios','p'],['cor','Cortopunzantes','p'],['ana','Anatomopatológicos','p'],['qui','Químicos / fármacos','p']];
 const RCOL={apr:'#8DB4DE',noa:'#5B87B8',org:'#2E5F94',bio:'#D9534A',cor:'#B42318',ana:'#E8875A',qui:'#F2B65E'};
 const PAQ=[['Detectar, prevenir y reducir infecciones asociadas a la atención en salud','Higiene de manos, aislamientos y prevención de infecciones asociadas a dispositivos.'],['Mejorar la seguridad en la utilización de medicamentos','Prescripción, dispensación y administración segura; medicamentos de alto riesgo y LASA.'],['Procesos para la prevención y reducción de la frecuencia de caídas','Valoración del riesgo, medidas de prevención y seguimiento.'],['Prevenir úlceras por presión','Valoración con escala de riesgo, cambios de posición y cuidado de la piel.'],['Asegurar la correcta identificación del paciente en los procesos asistenciales','Manilla con dos identificadores y verificación en cada procedimiento.'],['Evaluación de la frecuencia con la cual ocurren los eventos adversos','Reporte, análisis y gestión de incidentes y eventos adversos.']];
@@ -1095,7 +1102,7 @@ function valForm(id,p){const i=DB.ind.find(x=>x.id===id);if(!i)return;p=p?perOf(
   ['plan_sel','Plan de mejora (obligatorio cuando no se cumple la meta)','select',planOpts],['plan_accion','Acción de mejora','textarea',null,OPT],['plan_resp','Responsable del plan','text',null,OPT],['plan_limite','Fecha límite del plan','date',null,OPT]];
  openForm(ex?'Editar resultado':'Registrar resultado',fields,{periodo:p,num:ex?.num??'',den:ex?.den??'',obs:ex?.obs||'',plan_sel:ex?.plan_id||''},async v=>{
   const per=v.periodo;if(!ex&&valOf(i,per)){toast(`Ya existe un resultado para ${perLabel(i,per).toLowerCase()}. Ábralo desde la ficha con «Editar».`,'bad');return false}
-  const hc=isHM(i)?hmCalc(i,per):null;if(hc&&!hc.d){toast('No hay observaciones de la lista de chequeo en este periodo. Regístrelas primero en IAAS y PROA › Lista de chequeo Higiene de Manos.','bad');return false}
+  const hc=isHM(i)?hmCalc(i,per):null;if(hc&&!hc.d){toast('No hay observaciones de la lista de chequeo en este periodo. Regístrelas primero en PCI y PROA › Lista de chequeo Higiene de Manos.','bad');return false}
   const n=hc?hc.n:v.num,d=hc?hc.d:jefe?(ex&&ex.den!=null?Number(ex.den):null):v.den;
   if(n==null&&(jefe||d==null)){toast(jefe?'Registre el numerador.':'Registre el numerador o el denominador.','bad');return false}
   if(d===0){toast('El denominador no puede ser cero.','bad');return false}
@@ -1119,7 +1126,7 @@ function valForm(id,p){const i=DB.ind.find(x=>x.id===id);if(!i)return;p=p?perOf(
  const f=document.getElementById('mform'),box=document.getElementById('val-prev'),fld=nm=>f.elements[nm]?.closest('.fld');
  const upd=()=>{let nv,dv,fail=false;
   if(isHM(i)){const c=hmCalc(i,f.elements.periodo.value),hb=document.getElementById('hm-calc');nv=c.d?String(c.n):'';dv=c.d?String(c.d):'';
-   if(hb)hb.innerHTML=c.d?`Calculado automáticamente con <b>${c.c}</b> observaci${c.c===1?'ón':'ones'} de la lista de chequeo: <b>${c.n}</b> de <b>${c.d}</b> ${i.fuente==='hm_oport'?'oportunidades cumplidas':'observaciones cumplen'}.`:'No hay observaciones de la lista de chequeo en este periodo. Regístrelas primero en IAAS y PROA › Lista de chequeo Higiene de Manos.'}
+   if(hb)hb.innerHTML=c.d?`Calculado automáticamente con <b>${c.c}</b> observaci${c.c===1?'ón':'ones'} de la lista de chequeo: <b>${c.n}</b> de <b>${c.d}</b> ${i.fuente==='hm_oport'?'oportunidades cumplidas':'observaciones cumplen'}.`:'No hay observaciones de la lista de chequeo en este periodo. Regístrelas primero en PCI y PROA › Lista de chequeo Higiene de Manos.'}
   else{nv=f.elements.num.value;dv=jefe?(ex&&ex.den!=null?String(ex.den):''):f.elements.den.value}
   if(nv!==''&&dv!==''&&Number(dv)!==0){const r=Number(nv)/Number(dv)*Number(i.factor||1),ok=indOk(i,r);fail=!ok;box.innerHTML=`<span class="muted small">Resultado</span><div class="codebig ${ok?'':'bad'}">${esc(indF(i,Math.round(r*100)/100))}</div><span class="small" style="color:var(--${ok?'ok':'bad'})">${ok?'Cumple la meta':'No cumple la meta: registre un plan de mejora'} (${esc(indMeta(i))})</span>`}
   else box.innerHTML=isHM(i)?'':Number(dv)===0&&dv!==''?'<span class="err">El denominador no puede ser cero.</span>':'<span class="muted small">Ingrese el numerador y el denominador para calcular el resultado.</span>';
@@ -1437,7 +1444,11 @@ function crumbs(){const parts=[`<button data-act="nav" data-m="inicio">Inicio</b
  return parts.join('<span aria-hidden="true">›</span>');}
 function navHTML(){let h=`<button class="nv ${S.mod==='inicio'?'on':''}" data-act="nav" data-m="inicio">${ico('home')}Inicio</button>`;
  if(!isAdmin()){accessList().forEach(k=>{const [m,s]=k.split('/'),on=S.mod===m&&S.sec===s;h+=`<button class="nv ${on?'on':''}" data-act="nav" data-m="${m}" data-s="${s}">${ico(m)}${esc(secName(m,s))}</button>`});return h}
- MODS.forEach(m=>{const on=S.mod===m.id;h+=`<button class="nv ${on?'on':''}" data-act="nav" data-m="${m.id}" aria-expanded="${on}">${ico(m.id)}${esc(m.nom)}</button>`;
+ const gOn=GRP.mods.includes(S.mod)||S.grpOpen;let gDone=false;
+ MODS.forEach(m=>{if(GRP.mods.includes(m.id)){if(gDone)return;gDone=true;
+   h+=`<button class="nv ${GRP.mods.includes(S.mod)?'on':''}" data-act="grp" aria-expanded="${gOn}">${ico('calidad')}<span>${esc(GRP.nom)}</span></button>`;
+   if(gOn)h+=`<div class="subs">${GRP.mods.map(id=>{const g=modBy(id),on=S.mod===id;return `<button class="sb sbm ${on?'on':''}" data-act="nav" data-m="${id}" aria-expanded="${on&&g.secs.length>1}">${ico(id)}${esc(GRP.lbl[id]||g.nom)}</button>`+(on&&g.secs.length>1?`<div class="subs2">${g.secs.map(s=>`<button class="sb ${S.sec===s[0]?'cur':''}" data-act="nav" data-m="${id}" data-s="${s[0]}">${esc(s[1])}</button>`).join('')}</div>`:'')}).join('')}</div>`;return}
+  const on=S.mod===m.id;h+=`<button class="nv ${on?'on':''}" data-act="nav" data-m="${m.id}" aria-expanded="${on}">${ico(m.id)}${esc(m.nom)}</button>`;
   if(on&&m.secs.length>1)h+=`<div class="subs">${m.secs.map(s=>`<button class="sb ${S.sec===s[0]?'on':''}" data-act="nav" data-m="${m.id}" data-s="${s[0]}">${esc(s[1])}</button>`).join('')}</div>`});
  h+=`<button class="nv ${S.mod==='usuarios'?'on':''}" data-act="nav" data-m="usuarios">${ico('usuarios')}Usuarios</button>`;
  return h;}
@@ -1446,9 +1457,9 @@ const VIEWS={'indicadores/resumen':vIndResumen,...Object.fromEntries(Object.keys
 'seguridad/programa':vSPPrograma,'seguridad/cronograma':()=>vCrono('seguridad'),'seguridad/paquetes':vPaquetes,'seguridad/rondas':vRondas,'seguridad/riesgos':vRiesgos,'seguridad/eventos':vEventos,
 'ambiental/pgirhs':()=>pageHead('PGIRHS','Plan de Gestión Integral de Residuos Hospitalarios y documentos relacionados.')+docRepo(d=>d.sec==='pgirhs',{def:'ambiental|pgirhs',title:'Documentos del PGIRHS'}),
 'ambiental/rh1':vRH1,'ambiental/limpieza':vLimpieza,
-'iaas/programa':()=>pageHead('Plan / Programa IAAS y PROA','Programas de prevención de infecciones y de uso racional de antimicrobianos.')+docRepo(d=>d.mod==='iaas'&&d.sec==='programa',{def:'iaas|programa',title:'Documentos de los programas'}),
+'iaas/programa':()=>pageHead('Plan / Programa PCI y PROA','Programas de prevención de infecciones y de uso racional de antimicrobianos.')+docRepo(d=>d.mod==='iaas'&&d.sec==='programa',{def:'iaas|programa',title:'Documentos de los programas'}),
 'iaas/protocolos':()=>pageHead('Protocolos de Bioseguridad','Manual y protocolos de bioseguridad vigentes.')+docRepo(d=>d.sec==='protocolos',{def:'iaas|protocolos',title:'Protocolos'}),
-'iaas/cronograma':()=>vCrono('iaas'),'iaas/higiene':vHigiene,'iaas/seguimiento':vSeguimiento,'sst/peligros':vPeligros,'sst/emergencias':vEmergencias,'sst/comites':vComites,'sst/accidentes':vAccidentes,'capacitaciones/actividades':vCap,'capacitaciones/cronograma':()=>vCrono('capacitaciones')};
+'iaas/cronograma':()=>vCrono('iaas'),'iaas/higiene':vHigiene,'cove/documentos':()=>pageHead('COVE · Comité de Vigilancia Epidemiológica','Actas, documentos y seguimiento de los eventos de interés en salud pública.')+docRepo(d=>d.mod==='cove',{def:'cove|documentos',title:'Documentos y actas del COVE'}),'iaas/seguimiento':vSeguimiento,'sst/peligros':vPeligros,'sst/emergencias':vEmergencias,'sst/comites':vComites,'sst/accidentes':vAccidentes,'capacitaciones/actividades':vCap,'capacitaciones/cronograma':()=>vCrono('capacitaciones')};
 function view(){S.repo=null;
  if(S.mod==='inicio')return vInicio();
  if(S.mod==='usuarios')return isAdmin()?vUsuarios():vNoAuth();
@@ -1519,7 +1530,8 @@ document.addEventListener('click',async e=>{if(S.novOpen&&!e.target.closest('.no
  if(a==='mback'){if(e.target===b)closeModal();return}
  switch(a){
  case 'pm-sel':pmSel(id);break;
- case 'nav':go(b.dataset.m,b.dataset.s);break;
+ case 'nav':if(!GRP.mods.includes(b.dataset.m))S.grpOpen=false;go(b.dataset.m,b.dataset.s);break;
+ case 'grp':if(GRP.mods.includes(S.mod)){S.grpOpen=false;go('calidad')}else{S.grpOpen=true;go('calidad')}break;
  case 'menu':if(window.innerWidth<=900){S.nav=!S.nav}else{S.side=!S.side;try{localStorage.setItem('ipsc-side',S.side?'1':'0')}catch(x){}}render();break;
  case 'nov':toggleNov();break;
  case 'nov-close':S.novOpen=false;render();break;
