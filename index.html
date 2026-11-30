@@ -518,14 +518,14 @@ async function docForm(id){const d=id?DB.docs.find(x=>x.id===id):null;
  const editF=['archivo_edit',d&&d.archivo_edit?'Reemplazar archivo editable (Word o Excel)':'Archivo editable (Word o Excel) · solo lo pueden descargar los administradores','file',null,OPT];
  const fields=d?[
   ['html',`<div class="codebox"><span class="muted small">Código</span><div class="codebig">${esc(d.cod)}</div><span class="muted small">${esc(d.proceso||'')} · ${esc(d.tipo)} · Creado el ${fd(d.f_creacion||d.apr)} (la fecha de creación no se modifica)</span></div>`,'html'],
-  ['nom','Nombre del documento','text'],['area','Área a la que corresponde','select',areaOpts],['f_actualizacion','Fecha de actualización','date'],['ver','Versión','number'],PERMF,['ubic','Sección de la intranet donde se muestra','select',secs],['resp','Responsable','text',null,OPT],
+  ['nom','Nombre del documento','text'],['area','Área a la que corresponde','select',areaOpts],['f_actualizacion','Fecha de actualización','date'],['ver','Versión','number'],PERMF,['resp','Responsable','text',null,OPT],
   ['info','Si sube una nueva versión para consulta, la anterior pasa a «Versiones anteriores» y la fecha de actualización y la versión se ajustan solas (puede cambiarlas). Para "Solo consulta" el archivo de consulta debe ser PDF.','info'],['url','Enlace al documento','url'],archF,editF]
  :[['html','<div class="codebox" id="cod-prev"></div>','html'],['proc','Proceso / área','select',[['','Seleccione…'],...procOpts]],['tsig','Tipo de documento','select',[['','Seleccione…'],...tOpts]],['consecutivo','Consecutivo (3 números)','number'],
-  ['nom','Nombre del documento','text'],['area','Área a la que corresponde','select',areaOpts],['f_creacion','Fecha de creación','date'],['f_actualizacion','Fecha de actualización','date'],PERMF,['ubic','Sección de la intranet donde se muestra','select',secs],['resp','Responsable','text',null,OPT],['ver','Versión','number'],
+  ['nom','Nombre del documento','text'],['area','Área a la que corresponde','select',areaOpts],['f_creacion','Fecha de creación','date'],['f_actualizacion','Fecha de actualización','date'],PERMF,['resp','Responsable','text',null,OPT],['ver','Versión','number'],
   ['info','Suba el PDF que verán los colaboradores y, si quiere, el Word o Excel editable para usted (los colaboradores no lo ven). Tamaño máximo: 50 MB por archivo. Para "Solo consulta" el archivo de consulta debe ser PDF.','info'],['url','Enlace al documento','url'],archF,editF];
  const vals=d?Object.assign({},d,{area:d.area||d.proceso||'',ubic:d.mod+'|'+d.sec,descarga:String(d.descarga!==false),f_actualizacion:d.f_actualizacion||d.apr}):{ubic:S.repo?.def||secs[0][0],ver:1,f_creacion:today(),f_actualizacion:today(),descarga:'true',proc:isAdmin()?'':'SS'};
  openForm(d?'Editar documento':'Nuevo documento',fields,vals,async v=>{
-  const [mod,sec]=String(v.ubic).split('|');delete v.ubic;v.mod=mod;v.sec=sec;
+  const [mod,sec]=String(d?(d.mod+'|'+d.sec):(S.repo?.def||secs[0][0])).split('|');delete v.ubic;v.mod=mod;v.sec=sec;
   if(!d){const p=v.proc,t=v.tsig,n=Number(v.consecutivo);delete v.proc;delete v.tsig;
    if(!p||!t){toast('Seleccione el proceso y el tipo de documento.','bad');return false}
    if(!v.area)v.area=DB.procs.find(x=>x.sigla===p)?.nombre||'';
