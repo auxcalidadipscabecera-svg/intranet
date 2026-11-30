@@ -308,7 +308,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 .pm-more td.nm{font-weight:600;min-width:150px}
 .pm-more .pmk{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;color:#fff;font-size:12px;font-weight:700;margin-right:6px;vertical-align:-5px}
 .pm-note{font-size:13px;color:#AEB7E6;margin-top:10px}
-@container pm (min-width:1150px){.pm-grid{grid-template-columns:190px minmax(0,720px) 190px;justify-content:center;align-items:center;gap:6px}.pm-io{padding:16px 40px 16px 16px;clip-path:polygon(0 0,calc(100% - 28px) 0,100% 50%,calc(100% - 28px) 100%,0 100%);border-radius:14px 0 0 14px}.pm-io ul{grid-template-columns:minmax(0,1fr)}}
+@container pm (min-width:1100px){.pm-grid{grid-template-columns:190px minmax(0,720px) 190px;justify-content:center;align-items:center;gap:6px}.pm-io{padding:16px 40px 16px 16px;clip-path:polygon(0 0,calc(100% - 28px) 0,100% 50%,calc(100% - 28px) 100%,0 100%);border-radius:14px 0 0 14px}.pm-io ul{grid-template-columns:minmax(0,1fr)}}
 @container pm (max-width:560px){.pm-wheel{display:none}.pm-mob{display:block}.pm-io ul{grid-template-columns:minmax(0,1fr)}.pm-board{grid-template-columns:minmax(0,1fr)}.pm-board>div:nth-child(n+3){border-left:0;border-top:1px solid rgba(255,255,255,.12)}.pm-lg{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.pm-comet{animation:none;opacity:0}.pm .pmseg,.pm-mc{transition:none}}
 @media print{body.noprint>*{display:none!important}body.noprint::before{content:"La impresión de este documento no está permitida.";display:block;padding:40px;font:20px sans-serif;color:#000}}
@@ -917,28 +917,9 @@ function pmSel(id){S.pm=(S.pm===id)?null:id;const el=document.getElementById('pm
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target.closest&&e.target.closest('.pm .pmseg');if(g){e.preventDefault();pmSel(g.dataset.id);const n=document.querySelector(`.pm .pmseg[data-id="${g.dataset.id}"]`);if(n)n.focus()}});
 
 /* ===== Views ===== */
-function vInicio(){const u=S.user,first=(u.nombre||'').split(' ')[0];let mid='';
- if(isAdmin()){const st=capStats(),venc=DB.docs.filter(vencida).length,abiertos=DB.planes.filter(p=>p.estado!=='Cerrado').length,ev=DB.eventos.filter(e=>String(e.fecha).slice(0,7)===today().slice(0,7)).length;
-  mid=`<div class="tiles"><div class="tile ${st.tot?pcls(st.pct):''}"><div class="v">${st.tot?st.pct+'%':'—'}</div><div class="l">Cumplimiento de capacitaciones</div></div>
-  <div class="tile ${venc?'bad':'ok'}"><div class="v">${venc}</div><div class="l">Documentos vencidos</div></div>
-  <div class="tile warn"><div class="v">${abiertos}</div><div class="l">Planes de mejora abiertos</div></div>
-  <div class="tile pri"><div class="v">${ev}</div><div class="l">Eventos reportados este mes</div></div></div>`;
-  {const A=docAlerts(DB.docs);if(A.venc.length||A.pronto.length)mid+=`<div class="alertbox">${ico('alert')}<div>${A.venc.length?`<b>${A.venc.length} documento${A.venc.length===1?' vencido':'s vencidos'}</b> en el Listado Maestro.`:''} ${A.pronto.length?`${A.pronto.length} por vencer en los próximos 30 días.`:''}</div><div class="acts"><button class="btn sm" data-act="nav" data-m="calidad" data-s="listado">Revisar</button></div></div>`}
-  const sinCargo=DB.users.filter(x=>x.rol!=='admin'&&x.estado==='Activo'&&!x.cargo).length;
-  if(sinCargo)mid+=`<p class="note">${sinCargo} usuario${sinCargo===1?'':'s'} sin cargo asignado. Complete su cargo en <button class="linkbtn" data-act="nav" data-m="usuarios">Usuarios</button> para asignarles capacitaciones por cargo.</p>`;
- }else{const p=myTrainings().filter(x=>!x.done);
-  mid=`<section class="card" style="display:grid;gap:12px"><div class="sec-h"><h2>Mis capacitaciones pendientes</h2><span class="badge ${p.length?'warn':'ok'}">${p.length} pendiente${p.length===1?'':'s'}</span></div>
-  ${p.length?`<div class="list">${p.map(x=>`<div class="li"><div><h3>${esc(x.t.titulo)}</h3><div class="meta">${esc(x.t.modulo)} · Fecha límite ${fd(x.t.limite)}${x.t.limite&&x.t.limite<today()?' · <b style="color:var(--bad)">Vencida</b>':''}</div></div><button class="btn pri sm" data-act="cap-open" data-id="${x.t.id}">Realizar ahora</button></div>`).join('')}</div>`:'<p class="muted">Está al día. No tiene actividades pendientes.</p>'}</section>`;}
- if(!isAdmin()){
-  if(isJefe()){const ab=DB.planes.filter(p=>p.estado!=='Cerrado').length;mid+=`<div class="tiles"><div class="tile warn"><div class="v">${ab}</div><div class="l">Planes de mejora abiertos a su cargo</div></div><div class="tile bad"><div class="v">${DB.planes.filter(p=>estPlan(p)==='Vencido').length}</div><div class="l">Planes vencidos</div></div></div>`}
-  if(isSST()){const A=docAlerts(DB.docs.filter(d=>d.mod==='sst'));if(A.venc.length||A.pronto.length)mid=`<div class="alertbox">${ico('alert')}<div>${A.venc.length?`<b>${A.venc.length} documento${A.venc.length===1?' de SST vencido':'s de SST vencidos'}.</b> `:''}${A.pronto.length?`${A.pronto.length} por vencer en 30 días.`:''}</div></div>`+mid;
-   const nu=DB.acc.filter(x=>x.estado==='Recibido').length;mid=`<div class="tiles"><div class="tile ${nu?'bad':'ok'}"><div class="v">${nu}</div><div class="l">Accidentes sin gestionar</div></div><div class="tile pri"><div class="v">${DB.acc.filter(x=>String(x.fecha).slice(0,7)===today().slice(0,7)).length}</div><div class="l">Accidentes reportados este mes</div></div></div>`+mid}
- }
- const cards=isAdmin()?MODS.map(m=>`<button class="card mod" data-act="nav" data-m="${m.id}"><span class="ic">${ico(m.id)}</span><h3>${esc(m.nom)}</h3><p>${esc(m.d)}</p><small>${m.secs.length>1?m.secs.length+' secciones':'Abrir'} →</small></button>`).join('')
-  :accessList().map(k=>{const [m,sc]=k.split('/');return `<button class="card mod" data-act="nav" data-m="${m}" data-s="${sc}"><span class="ic">${ico(m)}</span><h3>${esc(secName(m,sc))}</h3><p>${esc(SECDESC[k]||(k.startsWith('indicadores/')?'Registre los resultados mensuales de sus indicadores.':''))}</p><small>Abrir →</small></button>`}).join('');
+function vInicio(){const u=S.user,first=(u.nombre||'').split(' ')[0];
  return `<section class="card hello"><div><h1>Hola, ${esc(first)}</h1><p>${isAdmin()?'Panel de Calidad: revise el estado general y gestione la información institucional.':isSST()?'Panel de Seguridad y Salud en el Trabajo.':'Consulte los documentos vigentes, haga sus reportes y complete sus capacitaciones.'}</p></div></section>
- ${mid}${vMapa()}<div class="sec-h"><h2>${isAdmin()?'Módulos':'Accesos'}</h2></div>
- <div class="grid">${cards}</div>`;}
+ ${vMapa()}`;}
 function vNoAuth(){return `<section class="card" style="text-align:center;display:grid;gap:12px;justify-items:center;padding:48px 20px"><span class="badge bad">${ico('alert')}Acceso no autorizado</span><h1>No tiene permisos para ver esta página</h1><p class="muted">Esta sección es solo para el rol Administrador (Calidad).</p><button class="btn pri" data-act="nav" data-m="inicio">Volver a Inicio</button></section>`}
 
 /* Calidad */
