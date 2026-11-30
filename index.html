@@ -1207,14 +1207,14 @@ const pqName=p=>[p.nombre1,p.nombre2,p.apellido1,p.apellido2].filter(Boolean).jo
 const dDiff=(a,b)=>Math.round((uD(b)-uD(a))/864e5);
 const canPQ=()=>isAdmin()||!!S.user?.posqx;
 function pqState(p,n){const due=addD(String(p.f_cirugia).slice(0,10),PQ_DIAS[n]),segs=DB.pqs.filter(s=>s.pac_id===p.id&&Number(s.n)===n).sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha)));
- const ok=segs.find(s=>s.resultado==='Contactado'),cl=segs.find(s=>s.resultado==='No localizado tras 3 intentos'),hoy=today(),late=dDiff(due,hoy),tries=segs.length;
+ const ok=segs.find(s=>s.resultado==='Contactado'),cl=segs.find(s=>s.resultado==='No localizado tras 3 intentos'||s.resultado==='Número equivocado o fuera de servicio'),hoy=today(),late=dDiff(due,hoy),tries=segs.length;
  if(ok)return {st:'ok',due,seg:ok,tries};if(cl)return {st:'cl',due,seg:cl,tries};
  return {st:late>0?'venc':late===0?'hoy':'prog',due,late,tries}}
 function pqAlerts(){const out=[];if(!DB.pqp)return out;DB.pqp.forEach(p=>{[1,2].forEach(n=>{const s=pqState(p,n);if(s.st==='venc'||s.st==='hoy')out.push({p,n,s})})});return out.sort((a,b)=>b.s.late-a.s.late)}
 function pqCalc(i,k){k=String(k).slice(0,10);const e=perEnd(i,k),L=DB.pqp.filter(p=>String(p.f_cirugia)>=k&&String(p.f_cirugia)<e);const n=L.filter(p=>DB.pqs.some(s=>s.pac_id===p.id&&s.resultado==='Contactado')).length;return {n,d:L.length,c:L.length}}
 const pqCell=(p,n)=>{const s=pqState(p,n),inf=s.seg&&s.seg.posible_inf;
  if(s.st==='ok')return `<span class="pqc ok">✓ ${fd(s.seg.fecha)}</span>${inf?'<div><span class="badge bad">Posible infección</span></div>':''}`;
- if(s.st==='cl')return `<span class="pqc cl">No localizado</span>`;
+ if(s.st==='cl')return `<span class="pqc cl">${s.seg.resultado==='Número equivocado o fuera de servicio'?'Número errado':'No localizado'} · ${fd(s.seg.fecha)}</span>`;
  const tr=s.tries?`<div class="small muted">${s.tries} intento${s.tries===1?'':'s'}</div>`:'';
  if(s.st==='venc')return `<span class="badge bad">Vencido · ${s.late} día${s.late===1?'':'s'}</span>${tr}`;
  if(s.st==='hoy')return `<span class="badge warn">Hoy</span>${tr}`;
@@ -1320,28 +1320,34 @@ function pqCasoForm(id){const c=DB.pqc.find(x=>x.id===id);if(!c)return;const p=D
 const pqNorm=t=>String(t??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 const pqTxt=c=>c?(c.n&&c.r!=null&&!/e/i.test(String(c.r))?String(c.r):String(c.v)).trim():'';
 function pqDate(c){if(!c)return null;const r=Number(c.r);if(c.r!=null&&isFinite(r)&&r>20000&&r<80000){const d=new Date(Date.UTC(1899,11,30)+Math.round(r)*864e5);return uK(d)}
- const t=String(c.v).trim();let m=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/.exec(t);if(m){let y=Number(m[3]);if(y<100)y+=2000;const d=Number(m[1]),mo=Number(m[2]);if(mo>=1&&mo<=12&&d>=1&&d<=31)return `${y}-${pad(mo)}-${pad(d)}`}
+ let t=String(c.v).trim().replace(/^(\d{1,2})\/(\d{2})7(\d{4})$/,'$1/$2/$3').replace(/^(\d{1,2})\/(\d{2})0(\d{2})$/,'$1/$2/20$3');let m=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/.exec(t);if(m){let y=Number(m[3]);if(y<100)y+=2000;const d=Number(m[1]),mo=Number(m[2]);if(mo>=1&&mo<=12&&d>=1&&d<=31)return `${y}-${pad(mo)}-${pad(d)}`}
  m=/^(\d{4})-(\d{2})-(\d{2})/.exec(t);return m?`${m[1]}-${m[2]}-${m[3]}`:null}
 const pqYes=c=>/^s[ií]/i.test(pqTxt(c));
+const pqRes=o=>{o=String(o||'');if(/inpec|impec/i.test(o))return 'No localizado tras 3 intentos';if(/equivocad|errad|no existe|fuera de servicio|no corresponde|da[nñ]ado/i.test(o))return 'Número equivocado o fuera de servicio';
+ if(/corr?eo de [vb]oz|buz[oó]n|no contest|no responde|apagad|no se logr|no fue posible|sin respuesta|no hay respuesta/i.test(o))return 'No contestó';return 'Contactado'};
+
 function pqParseSheet(name,rows,out){let hr=-1;for(let i=0;i<Math.min(rows.length,15);i++){const r=rows[i]||[];if(r.some(c=>c&&/fecha.*cirug/.test(pqNorm(c.v)))){hr=i;break}}if(hr<0)return;
  const H=(rows[hr]||[]).map(c=>pqNorm(c&&c.v)),H2=(rows[hr+1]||[]).map(c=>pqNorm(c&&c.v));const fixed=/id paciente/.test(H[1]||'')||H2.some(h=>/primer apellido/.test(h||''));
  const col=re=>{let i=H.findIndex(h=>h&&re.test(h));if(i<0)i=H2.findIndex(h=>h&&re.test(h));return i};
  const M=fixed?{f:0,doc:1,a1:2,a2:3,n1:4,n2:5,tel:6,proc:7,cir:8,s1:12,i1:13,o1:14,r1:15,p1:16,s2:20,i2:21,o2:22,r2:23,p2:24}:{f:col(/fecha.*cirug/),td:col(/tipo.*doc/),doc:col(/(numero|n\.?o?).*doc|^documento|id paciente|identificacion/),a1:col(/primer apellido/),a2:col(/segundo apellido/),n1:col(/primer nombre/),n2:col(/segundo nombre/),nom:col(/^nombre/),tel:col(/telef|celular/),eps:col(/^eps/),proc:col(/procedimiento/),cir:col(/cirujano/)};
  for(let i=hr+(fixed?2:1);i<rows.length;i++){const r=rows[i];if(!r)continue;const g=k=>M[k]>=0&&M[k]!=null?r[M[k]]:null;
-  const f=pqDate(g('f'));let doc=pqTxt(g('doc')).replace(/[\s.]/g,'').toUpperCase(),td=pqTxt(g('td')).toUpperCase()||'CC';const mm=/^(CC|TI|RC|CE|PT|PA)[-:]?(\w+)$/.exec(doc);if(mm){td=mm[1];doc=mm[2]}
+  const sy=String((/20\d{2}/.exec(name)||[curYear()])[0]),f0=pqDate(g('f')),f=f0&&(Number(f0.slice(0,4))<2000||Number(f0.slice(0,4))>curYear()+1)?sy+f0.slice(4):f0;if(f0&&f!==f0)out.fix++;let doc=pqTxt(g('doc')).replace(/[\s.]/g,'').toUpperCase(),td=pqTxt(g('td')).toUpperCase()||'CC';const mm=/^(CC|TI|RC|CE|PT|PA)[-:]?(\w+)$/.exec(doc);if(mm){td=mm[1];doc=mm[2]}
   const any=r.some(c=>c&&String(c.v).trim());if(!any)continue;if(!f&&!doc)continue;
   if(!f||!doc){out.err.push(`${name.trim()}, fila ${i+1}: ${!f?'sin fecha de cirugía válida':'sin documento'}`);continue}
   let a1=pqTxt(g('a1')),a2=pqTxt(g('a2')),n1=pqTxt(g('n1')),n2=pqTxt(g('n2'));if(!a1&&!n1&&g('nom')){const w=pqTxt(g('nom')).split(/\s+/);n1=w[0]||'';a1=w.slice(1).join(' ')}
   const p={id:crypto.randomUUID(),f_cirugia:f,tipo_doc:PQ_DOCS.includes(td)?td:'CC',documento:doc,apellido1:a1.toUpperCase()||null,apellido2:a2.toUpperCase()||null,nombre1:n1.toUpperCase()||null,nombre2:n2.toUpperCase()||null,telefono:pqTxt(g('tel'))||null,eps:pqTxt(g('eps')).toUpperCase()||null,procedimiento:pqTxt(g('proc')).toUpperCase()||null,cirujano:pqTxt(g('cir')).toUpperCase()||null};
   const key=doc+'|'+f;if(out.keys.has(key)){out.dup++;continue}out.keys.add(key);out.p.push(p);
-  if(fixed)[[1,'s1','i1','o1','r1','p1'],[2,'s2','i2','o2','r2','p2']].forEach(([n,a,b,o,rp,rs])=>{const fd2=pqDate(g(a));if(!fd2)return;const inf=pqYes(g(b)),rep=pqYes(g(rp)),obs=pqTxt(g(o))||null;
-   out.s.push({id:crypto.randomUUID(),pac_id:p.id,n,fecha:fd2,resultado:'Contactado',posible_inf:inf,reporte_evento:rep,obs,responsable:pqTxt(g(rs))||'Importado de la bitácora'});
+  if(fixed)[[1,'s1','i1','o1','r1','p1'],[2,'s2','i2','o2','r2','p2']].forEach(([n,a,b,o,rp,rs])=>{let fd2=pqDate(g(a));if(!fd2){if(pqTxt(g(a)).replace(/[\/\s]/g,''))out.err.push(`${name.trim()}, fila ${i+1}: fecha de la ${n===1?'1.ª':'2.ª'} llamada ilegible («${pqTxt(g(a))}»)`);return}
+   if(fd2<f){const nd=f.slice(0,4)+fd2.slice(4);if(nd>=f&&dDiff(f,nd)<=120){fd2=nd;out.fix++}}
+   if(fd2<f)out.err.push(`${name.trim()}, fila ${i+1}: la ${n===1?'1.ª':'2.ª'} llamada (${fdr(fd2)}) es anterior a la cirugía (${fdr(f)}); se cargó así, revise las fechas`);
+   const inf=pqYes(g(b)),rep=pqYes(g(rp)),obs=pqTxt(g(o))||null,r0=pqRes(obs),res=r0==='No contestó'?'No localizado tras 3 intentos':r0;if(res!=='Contactado')out.nc++;
+   out.s.push({id:crypto.randomUUID(),pac_id:p.id,n,fecha:fd2,resultado:res,posible_inf:inf,reporte_evento:rep,obs,responsable:pqTxt(g(rs))||'Importado de la bitácora'});
    if(inf)out.c.push({pac_id:p.id,seg_id:out.s[out.s.length-1].id,n,estado:'Abierto',f_deteccion:fd2,hallazgos:'Importado de la bitácora'+(obs?': '+obs:''),reporte_evento:rep})})}
  out.sheets++}
 async function pqImport(){openForm('Carga masiva de pacientes',[['info','Puede subir la bitácora SP-FO-042 tal como la tiene (lee todas las hojas, con sus fechas de llamada y la columna «¿Posible infección?») o la plantilla con un paciente por fila. Los pacientes repetidos (mismo documento y fecha de cirugía) no se cargan dos veces.','info'],
   ['html','<p class="full"><button type="button" class="btn sm ghost" data-act="pq-tpl">'+ico('dl')+'Descargar plantilla</button></p>','html'],['archivos','Archivo de Excel (.xlsx) o CSV','files']],{},async v=>{
   const files=v.archivos||[];if(!files.length){toast('Seleccione o arrastre el archivo.','bad');return false}
-  const out={p:[],s:[],c:[],err:[],dup:0,keys:new Set(DB.pqp.map(p=>p.documento+'|'+String(p.f_cirugia).slice(0,10))),sheets:0},have=out.keys.size;
+  const out={p:[],s:[],c:[],err:[],dup:0,fix:0,nc:0,keys:new Set(DB.pqp.map(p=>p.documento+'|'+String(p.f_cirugia).slice(0,10))),sheets:0},have=out.keys.size;
   try{for(const fl of files){const ext=fext(fl.name);
    if(ext==='csv'){let t=new TextDecoder('utf-8').decode(await fl.arrayBuffer());if(t.includes('�'))t=new TextDecoder('windows-1252').decode(await fl.arrayBuffer());pqParseSheet(fl.name,parseCsv(t),out)}
    else if(ext==='xlsx'||ext==='xlsm'){const JSZip=await loadJSZip(),sh=await readXlsx(await JSZip.loadAsync(await fl.arrayBuffer()),{all:true});sh.forEach(x=>pqParseSheet(x.name,x.rows,out))}
@@ -1351,7 +1357,8 @@ async function pqImport(){openForm('Carga masiva de pacientes',[['info','Puede s
   setTimeout(()=>pqImportConfirm(out),30);return true},'Revisar archivo')}
 function pqImportConfirm(out){const ex=out.p.slice(0,6);
  openForm('Confirmar carga masiva',[['html',`<div class="full" style="display:grid;gap:10px"><div class="tiles" style="margin:0"><div class="tile pri"><div class="v">${out.p.length}</div><div class="l">Pacientes nuevos</div></div><div class="tile"><div class="v">${out.s.length}</div><div class="l">Llamadas ya realizadas</div></div><div class="tile ${out.c.length?'bad':''}"><div class="v">${out.c.length}</div><div class="l">Con posible infección</div></div><div class="tile"><div class="v">${out.dup}</div><div class="l">Repetidos (no se cargan)</div></div></div>
- ${out.err.length?`<p class="note" style="border-color:var(--warn)"><b>${out.err.length} fila${out.err.length===1?'':'s'} con datos incompletos no se cargará${out.err.length===1?'':'n'}:</b> ${esc(out.err.slice(0,5).join(' · '))}${out.err.length>5?' …':''}</p>`:''}
+ ${out.nc?`<p class="note">${out.nc} llamada${out.nc===1?'':'s'} con observaciones como «correo de voz», «no contesta» o «INPEC» se cargan como <b>no localizado</b>: cierran la alerta, pero no cuentan como seguimiento efectivo.</p>`:''}${out.fix?`<p class="note">Se corrigieron ${out.fix} fecha${out.fix===1?'':'s'} con el año mal digitado (por ejemplo 2025 o 0206 en lugar de 2026).</p>`:''}
+ ${out.err.length?`<p class="note" style="border-color:var(--warn)"><b>${out.err.length} dato${out.err.length===1?'':'s'} para revisar:</b> ${esc(out.err.slice(0,5).join(' · '))}${out.err.length>5?' …':''}</p>`:''}
  <p class="small muted">${out.sheets} hoja${out.sheets===1?'':'s'} leída${out.sheets===1?'':'s'}. Primeros pacientes:</p>${tbl(['Cirugía','Paciente','Procedimiento'],ex.map(p=>`<tr><td>${fd(p.f_cirugia)}</td><td>${esc(pqName(p))}<div class="small muted">${esc(p.tipo_doc)} ${esc(p.documento)}</div></td><td>${esc(p.procedimiento||'')}</td></tr>`),'stack')}</div>`,'html']],{},async()=>{
   toast('Cargando pacientes…');const chunk=async(t,L)=>{for(let i=0;i<L.length;i+=300){const {error}=await sb.from(t).insert(L.slice(i,i+300));if(error)throw error}};
   try{await chunk('posqx_pacientes',out.p);await chunk('posqx_seguimientos',out.s);await chunk('posqx_casos',out.c)}catch(e){toast('La carga se detuvo: '+errMsg(e),'bad');await reload('pqp','pqs','pqc');render();return false}
