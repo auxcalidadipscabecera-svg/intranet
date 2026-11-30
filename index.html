@@ -256,6 +256,61 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 .vw-p{position:relative;flex:none;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.4);overflow:hidden}.vw-p canvas{display:block;pointer-events:none}
 .vw-wm{position:absolute;inset:-60%;transform:rotate(-30deg);color:rgba(12,12,144,.11);font:600 17px/64px Inter,sans-serif;word-spacing:6px;pointer-events:none;overflow:hidden;white-space:normal}
 .vw-msg{color:#D5DAFA;margin-top:40px}.alertbox{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-radius:12px;background:var(--bad-s);color:var(--bad);font-size:15px;margin-bottom:12px}.alertbox>div:first-of-type{flex:1 1 260px;color:var(--ink)}.alertbox>svg.i{width:22px;height:22px}.ficha dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px 24px;margin:0}.ficha dt{font-size:13px;color:var(--mute);font-weight:500}.ficha dd{margin:2px 0 0;font-size:15px}.codebox{display:grid;gap:4px;padding:14px 16px;border-radius:12px;background:var(--pri-soft)}.codebig{font-size:28px;font-weight:700;letter-spacing:.04em;color:var(--pri);font-variant-numeric:tabular-nums}.codebig.bad{color:var(--bad)}.vw-tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;background:rgba(255,255,255,.16);color:#fff;padding:3px 10px;border-radius:99px}.vw-tag svg.i{width:14px;height:14px}
+/* ===== Mapa de procesos (Inicio) ===== */
+.pm{container:pm/inline-size;border-radius:18px;color:#fff;overflow:hidden;position:relative;padding:clamp(18px,3vw,30px);background:radial-gradient(70% 55% at 50% 58%,#2440c8 0%,#12148f 36%,transparent 75%),radial-gradient(40% 30% at 95% 4%,rgba(91,191,60,.28),transparent 70%),linear-gradient(165deg,#04061f,#0b0f5c 50%,#060938)}
+.pm::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1.2px);background-size:22px 22px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 80%);mask-image:linear-gradient(180deg,#000,transparent 80%);pointer-events:none}
+.pm>*{position:relative}
+.pm-h{display:flex;justify-content:space-between;align-items:flex-end;gap:14px 30px;flex-wrap:wrap}
+.pm-h h2{font-size:clamp(22px,2.6vw,28px);font-weight:800;letter-spacing:-.02em;color:#fff}
+.pm-h p{color:#CFD6F7;margin-top:6px;max-width:62ch;font-size:15px}
+.pm-lg{display:grid;grid-template-columns:repeat(2,minmax(0,auto));gap:8px 18px}
+.pm-lg span{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#E3E7FB;white-space:nowrap}
+.pm-lg i{width:20px;height:20px;border-radius:50%;flex:none;box-shadow:inset 0 -4px 6px rgba(0,0,0,.3)}
+.pm-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:20px;justify-items:center}
+.pm-io{width:100%;background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.18);padding:14px 16px 30px;clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),50% 100%,0 calc(100% - 18px));border-radius:14px 14px 0 0}
+.pm-io.out{background:linear-gradient(135deg,rgba(91,191,60,.22),rgba(91,191,60,.05))}
+.pm-io h3{font-size:16px;color:#A6E36B;margin-bottom:4px}
+.pm-io ul{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.35;color:#E8ECFB;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
+.pm-io li{padding:6px 0;border-top:1px solid rgba(255,255,255,.14)}
+.pm-wheel{width:100%;max-width:720px}
+.pm-wheel svg{display:block;width:100%;height:auto;overflow:visible}
+.pm-wheel text{font-family:inherit;pointer-events:none}
+.pm .pmseg{cursor:pointer;transition:opacity .25s}
+.pm .pmseg:focus{outline:none}
+.pm .pmseg:hover .f,.pm .pmseg:focus-visible .f{stroke:#fff;stroke-width:3}
+.pm .pmseg.sel .f{stroke:#FF6B4A;stroke-width:5}
+.pm .has-sel .pmseg:not(.sel):not(.rel){opacity:.28}
+.pm-comet{animation:pmorbit 7s linear infinite}
+@keyframes pmorbit{to{stroke-dashoffset:-2212}}
+.pm-mob{display:none;width:100%}
+.pm-mh{font-size:13.5px;font-weight:700;color:#A6E36B;margin:14px 0 8px}
+.pm-mc{border-radius:14px;padding:12px 14px;margin-bottom:8px;color:#fff;font:inherit;text-align:left;width:100%;border:0;cursor:pointer;display:flex;align-items:center;gap:12px;box-shadow:0 8px 20px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.2);transition:opacity .25s;min-height:52px}
+.pm-mc b{font-size:15px;display:block;line-height:1.25}.pm-mc small{display:block;font-size:13px;opacity:.85}
+.pm-mc svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pm-mc.E{background:linear-gradient(135deg,#6f74c8,#1b1d6e)}.pm-mc.M{background:linear-gradient(135deg,#3b9cff,#0a3fb8)}.pm-mc.A{background:linear-gradient(135deg,#fff,#d3dcf7);color:#12148f}.pm-mc.V{background:linear-gradient(135deg,#8ad845,#2a8a30)}
+.pm-mg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pm-mg .pm-mc{margin:0}.pm-mg .pm-mc:last-child:nth-child(odd){grid-column:1/-1}
+.pm-flow{padding-left:14px;border-left:4px solid #5aa8ff}
+.pm-hub{display:inline-block;background:#fff;color:#12148f;border-radius:99px;padding:5px 12px;font-size:13.5px;font-weight:700;margin-bottom:8px}
+.pm-mob.has-sel .pm-mc:not(.sel):not(.rel){opacity:.35}.pm-mc.sel{outline:3px solid #FF6B4A;outline-offset:2px}
+.pm-board{margin-top:18px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:hidden}
+.pm-board>div{padding:14px 16px}
+.pm-board .hd{grid-column:1/-1;background:var(--pmbc,linear-gradient(120deg,#2a8a30,#12148f));display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.pm-board .hd h3{font-size:19px;color:#fff;font-weight:700}.pm-board .hd span{font-size:13.5px;color:rgba(255,255,255,.85);font-weight:600}
+.pm-board h4{margin:0 0 4px;font-size:13px;font-weight:700;color:#A6E36B}
+.pm-board p{font-size:14.5px;color:#E8ECFB;margin:0}
+.pm-board>div:nth-child(n+3){border-left:1px solid rgba(255,255,255,.12)}
+.pm-more{margin-top:14px}
+.pm-more>summary{cursor:pointer;font-weight:600;color:#fff;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+.pm-more>summary::-webkit-details-marker{display:none}
+.pm-more>summary::before{content:"";width:8px;height:8px;border-right:2px solid #A6E36B;border-bottom:2px solid #A6E36B;transform:rotate(-45deg);transition:transform .2s}
+.pm-more[open]>summary::before{transform:rotate(45deg)}
+.pm-more .scroll{margin-top:8px;color:var(--ink)}
+.pm-more td.nm{font-weight:600;min-width:150px}
+.pm-more .pmk{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;color:#fff;font-size:12px;font-weight:700;margin-right:6px;vertical-align:-5px}
+.pm-note{font-size:13px;color:#AEB7E6;margin-top:10px}
+@container pm (min-width:1100px){.pm-grid{grid-template-columns:190px minmax(0,720px) 190px;justify-content:center;align-items:center;gap:6px}.pm-io{padding:16px 40px 16px 16px;clip-path:polygon(0 0,calc(100% - 28px) 0,100% 50%,calc(100% - 28px) 100%,0 100%);border-radius:14px 0 0 14px}.pm-io ul{grid-template-columns:minmax(0,1fr)}}
+@container pm (max-width:560px){.pm-wheel{display:none}.pm-mob{display:block}.pm-io ul{grid-template-columns:minmax(0,1fr)}.pm-board{grid-template-columns:minmax(0,1fr)}.pm-board>div:nth-child(n+3){border-left:0;border-top:1px solid rgba(255,255,255,.12)}.pm-lg{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.pm-comet{animation:none;opacity:0}.pm .pmseg,.pm-mc{transition:none}}
 @media print{body.noprint>*{display:none!important}body.noprint::before{content:"La impresión de este documento no está permitida.";display:block;padding:40px;font:20px sans-serif;color:#000}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div id="app"></div>
@@ -704,29 +759,167 @@ function sheetsUI(sheets,wm){if(!sheets.length)return '<p class="vw-msg">El libr
 function bindTabs(){document.querySelectorAll('#vw-b .xtab').forEach(b=>b.addEventListener('click',()=>{const i=b.dataset.xt;document.querySelectorAll('#vw-b .xtab').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b?'true':'false')});document.querySelectorAll('#vw-b .xsheet').forEach(x=>{x.hidden=x.dataset.xs!==i})}))}
 function closeViewer(){const v=document.getElementById('viewer');if(v)v.innerHTML='';vwClear();document.body.classList.remove('noprint')}
 
+/* ===== Mapa de procesos institucional (Inicio) ===== */
+const PM_P=[
+{id:'dir',c:'E',n:'Direccionamiento Estratégico',
+o:'Definir y desplegar la plataforma estratégica (misión, visión, políticas, objetivos de calidad y plan estratégico), asignando recursos y gestionando los riesgos institucionales para asegurar una atención segura, humanizada y sostenible.',
+a:'Inicia con el análisis del contexto interno y externo, de las partes interesadas y de los requisitos legales; termina con la revisión por la dirección y la actualización del plan estratégico y de los planes operativos.',
+r:'SOGCS (Decreto 780 de 2016, Parte 5, Título 1); Política Nacional de Calidad en Salud 2026-2035 (Res. 1058 de 2026); Res. 3100 de 2019: condición de capacidad técnico-administrativa e inscripción en REPS; SUA, estándares de Direccionamiento y Gerencia (Res. 5095 de 2018); ISO 9001: capítulos 4, 5, 6 y 9.3.',
+rel:['cal','fin','conv','aten','th'],
+i:'Resultados de indicadores y auditorías (Calidad); estados financieros y costos (Financiera); comportamiento de convenios y mercado (Convenios); voz del usuario (Atención al Usuario).',
+s:'Plataforma estratégica, políticas institucionales (calidad, seguridad del paciente, humanización), objetivos, presupuesto y decisiones de la revisión por la dirección para todos los procesos.',
+k:'Cumplimiento del plan estratégico y operativo; avance de los objetivos de calidad.'},
+{id:'conv',c:'E',n:'Gestión de Convenios',
+o:'Gestionar la suscripción, ejecución, seguimiento y renovación de los acuerdos de voluntades con EPS, aseguradoras y demás pagadores, garantizando un portafolio habilitado, tarifas sostenibles y condiciones claras de prestación y pago.',
+a:'Inicia con el estudio de mercado y la oferta del portafolio habilitado en REPS; termina con la liquidación del acuerdo, la evaluación de su ejecución y la decisión de renovarlo, ajustarlo o terminarlo.',
+r:'Decreto 441 de 2022 (acuerdos de voluntades) y Res. 2335 de 2023; Res. 3100 de 2019: solo se contratan servicios habilitados e inscritos en REPS; Res. 2284 de 2023 (soportes de cobro pactados); SIC, oportunidad y satisfacción por pagador (Res. 256 de 2016).',
+rel:['dir','fin','cal','admin','ce','ad','pm','cx'],
+i:'Lineamientos y portafolio (Direccionamiento); costos por servicio, glosas y cartera por pagador (Financiera); indicadores de calidad exigidos por el pagador (Calidad).',
+s:'Base de convenios con tarifas, servicios contratados, requisitos de autorización y soportes (Admisiones y Financiera); notas técnicas y rutas de atención (Misionales).',
+k:'Porcentaje de la facturación cubierta por acuerdo vigente; margen y glosa por convenio.'},
+{id:'ce',c:'M',n:'Consulta Externa',
+o:'Brindar atención ambulatoria de medicina general y especializada oportuna, pertinente, segura y humanizada, que resuelva la necesidad del usuario o lo oriente al siguiente paso de su ruta de atención.',
+a:'Inicia cuando el usuario admitido es llamado a consulta; termina con la definición de conducta (órdenes, fórmula, remisión, incapacidad, plan de seguimiento) y el registro completo en la historia clínica.',
+r:'Res. 3100 de 2019, Grupo Consulta Externa con sus siete estándares (talento humano, infraestructura, dotación, medicamentos y dispositivos, procesos prioritarios, historia clínica y registros, interdependencia); Res. 1995 de 1999 y Ley 2015 de 2020 (historia clínica); Res. 256 de 2016 (oportunidad de cita); Política de Seguridad del Paciente.',
+rel:['admin','tic','th','farm','ad','pm','cx','fin','aten','conv'],
+i:'Usuario admitido y agendado (Gestión Administrativa); historia clínica electrónica disponible (TIC); profesional habilitado (Talento Humano); medicamentos e insumos (Farmacéutica).',
+s:'Órdenes a Apoyo Diagnóstico; indicaciones a Procedimientos Menores y Cirugía; fórmula a Farmacéutica; registros y RIPS a Financiera; plan de seguimiento a Atención al Usuario.',
+k:'Oportunidad en la asignación de cita de medicina general y especializada (días); adherencia a guías clínicas.'},
+{id:'ad',c:'M',n:'Apoyo Diagnóstico',
+o:'Realizar e informar las ayudas diagnósticas ofertadas (laboratorio clínico, imágenes y demás pruebas) con calidad analítica, oportunidad y trazabilidad, para soportar decisiones clínicas confiables.',
+a:'Inicia con la recepción de la orden médica y la preparación del paciente; pasa por la toma o realización del examen; termina con la entrega del resultado validado al usuario o al tratante y la gestión de valores críticos.',
+r:'Res. 3100 de 2019, Grupo Apoyo Diagnóstico y Complementación Terapéutica (siete estándares); Res. 482 de 2018 (licencia de práctica con equipos generadores de radiación ionizante); control de calidad interno y externo del laboratorio; reactivovigilancia y tecnovigilancia; interdependencia con laboratorios de referencia.',
+rel:['ce','pm','cx','amb','farm','fin','cal','admin'],
+i:'Órdenes de Consulta Externa, Procedimientos y Cirugía; usuario admitido (Admisiones); equipos calibrados y mantenidos (Ambiente Físico); reactivos e insumos (Farmacéutica).',
+s:'Resultados validados y valores críticos al tratante; cargos y RIPS a Financiera; no conformidades analíticas a Calidad.',
+k:'Oportunidad en la entrega de resultados; muestras rechazadas; reporte oportuno de valores críticos.'},
+{id:'pm',c:'M',n:'Procedimientos Menores',
+o:'Realizar procedimientos menores ambulatorios, diagnósticos y terapéuticos, en condiciones seguras, con consentimiento informado, técnica aséptica y control del riesgo de eventos adversos.',
+a:'Inicia con la indicación del procedimiento y la verificación de requisitos (consentimiento, preparación, autorización); termina con el egreso del paciente con recomendaciones, el envío de muestras a patología cuando aplica y el registro en la historia clínica.',
+r:'Res. 3100 de 2019: criterios de sala de procedimientos y estándar de procesos prioritarios (consentimiento informado, sedación si aplica, seguridad del paciente); esterilización propia o por interdependencia (Res. 2183 de 2004); paquetes instruccionales de seguridad del paciente.',
+rel:['ce','admin','amb','farm','ad','fin','aten','cal'],
+i:'Indicación desde Consulta Externa; autorización y admisión (Gestión Administrativa); material estéril y sala en condiciones (Ambiente Físico e interdependencia); insumos (Farmacéutica).',
+s:'Paciente egresado con recomendaciones (Atención al Usuario); muestras a patología (Apoyo Diagnóstico); cargos a Financiera; eventos adversos a Calidad.',
+k:'Infección del sitio del procedimiento; eventos adversos por cada 100 procedimientos.'},
+{id:'cx',c:'M',n:'Cirugía',
+o:'Realizar procedimientos quirúrgicos ambulatorios de baja y mediana complejidad de forma segura, desde la valoración prequirúrgica hasta la recuperación y el egreso, minimizando el riesgo anestésico, infeccioso y de error quirúrgico.',
+a:'Inicia con la indicación quirúrgica, la programación y la valoración preanestésica; termina con el egreso desde recuperación, las recomendaciones de cuidado y el control posoperatorio programado.',
+r:'Res. 3100 de 2019, Grupo Quirúrgico (siete estándares) con interdependencia de esterilización, laboratorio e imágenes según el servicio; lista de verificación de cirugía segura (OMS); Res. 2183 de 2004 (buenas prácticas de esterilización); consentimiento informado quirúrgico y anestésico.',
+rel:['ce','ad','amb','farm','fin','aten','cal','admin'],
+i:'Indicación quirúrgica (Consulta Externa); paraclínicos prequirúrgicos (Apoyo Diagnóstico); quirófano, esterilización y equipos (Ambiente Físico); medicamentos e insumos (Farmacéutica).',
+s:'Paciente egresado con control programado (Atención al Usuario); descripción quirúrgica en la historia clínica; cargos y RIPS a Financiera; eventos adversos a Calidad.',
+k:'Cancelación de cirugía programada; infección de sitio operatorio; adherencia a la lista de verificación.'},
+{id:'admin',c:'A',n:'Gestión Administrativa',pre:'Gestión',m:'Administrativa',sub:'Admisiones · Call Center',
+o:'Gestionar el acceso del usuario a los servicios mediante la asignación de citas, la verificación de derechos, la autorización y la admisión, de forma oportuna, accesible y con datos de identificación correctos.',
+a:'Inicia con el contacto del usuario por cualquier canal (Call Center, presencial, web); termina con el usuario admitido, identificado, con cuenta abierta y direccionado al servicio. Incluye la gestión de agendas e inasistencias.',
+r:'Res. 3100 de 2019, estándar de historia clínica y registros (identificación y registro único del paciente); Decreto 441 de 2022 (verificación de derechos y autorización según el acuerdo); Res. 1552 de 2013 (agendas abiertas); Ley 1581 de 2012 (datos personales); Res. 256 de 2016 (oportunidad).',
+rel:['conv','ce','ad','pm','cx','fin','tic'],
+i:'Base de convenios, tarifas y requisitos de autorización (Convenios); agendas de profesionales (Misionales); sistema de agendamiento e historia clínica (TIC).',
+s:'Usuario admitido y con cuenta abierta (Misionales); datos de identificación y autorizaciones (Financiera).',
+k:'Nivel de servicio y abandono del Call Center; inasistencia a citas; errores de identificación en admisión.'},
+{id:'aten',c:'A',n:'Atención al Usuario',pre:'',m:'Atención al Usuario',sub:'PQRSF · experiencia',
+o:'Garantizar los derechos y deberes de los usuarios, gestionando sus peticiones, quejas, reclamos, sugerencias y felicitaciones (PQRSF), midiendo su experiencia y asegurando el seguimiento posterior a la atención.',
+a:'Inicia con la información y orientación al usuario y la recepción de sus manifestaciones por cualquier canal; termina con la respuesta de fondo dentro de los términos legales, el análisis de causas y el reporte de tendencias a Calidad y a la Dirección.',
+r:'Ley 1751 de 2015 (derecho fundamental a la salud); Ley 1755 de 2015 (derecho de petición); Res. 4343 de 2012 (carta de derechos y deberes); Política Nacional de Humanización en Salud (Res. 1315 de 2026); SUA, estándares de derechos de los pacientes; Res. 256 de 2016 (satisfacción).',
+rel:['ce','pm','cx','ad','cal','dir'],
+i:'Usuarios atendidos y egresados (Misionales); manifestaciones recibidas por buzón, web, teléfono y presencialmente.',
+s:'Respuesta al usuario; tendencias de PQRSF y experiencia a Calidad y Direccionamiento; alertas de seguridad a Calidad.',
+k:'Satisfacción global; proporción de usuarios que recomendarían la IPS; oportunidad de respuesta a PQRSF.'},
+{id:'th',c:'A',n:'Gestión de Talento Humano y SST',pre:'Gestión de',m:'Talento Humano y SST',
+o:'Seleccionar, vincular, formar, evaluar y retener talento humano idóneo y habilitado, y proteger su seguridad y salud en el trabajo, para sostener una prestación competente, segura y humanizada.',
+a:'Inicia con la identificación de necesidades de personal y perfiles de cargo; pasa por selección, verificación de títulos, inducción, capacitación y evaluación del desempeño; termina con el retiro. SST cubre de forma transversal la identificación de peligros, la vigilancia de la salud y la respuesta a emergencias.',
+r:'Res. 3100 de 2019, estándar de Talento Humano (títulos, registro en ReTHUS, certificados de formación exigidos por servicio); Ley 1164 de 2007; Decreto 1072 de 2015 (SG-SST) y Res. 0312 de 2019 (estándares mínimos); SUA, estándares de gerencia del talento humano.',
+rel:['dir','ce','ad','pm','cx','cal'],
+i:'Estructura de cargos y presupuesto (Direccionamiento); necesidades de personal y competencias (todos los procesos); hallazgos de seguridad laboral.',
+s:'Personal habilitado y competente en todos los servicios; soportes de talento humano para la autoevaluación de habilitación (Calidad).',
+k:'Hojas de vida verificadas y completas; cobertura del plan de capacitación; frecuencia de accidentalidad laboral.'},
+{id:'fin',c:'A',n:'Gestión Financiera y Contable',pre:'Gestión',m:'Financiera y Contable',sub:'Facturación · glosas · cartera',
+o:'Administrar los recursos financieros y asegurar el ciclo completo de ingresos (facturación, radicación, gestión de glosas y recaudo), con información contable confiable que sostenga la viabilidad institucional.',
+a:'Inicia con la elaboración del presupuesto y la apertura de la cuenta del paciente; pasa por la facturación electrónica con RIPS, la radicación, la respuesta a glosas y la gestión de cartera; termina con el recaudo, los pagos y la emisión de estados financieros.',
+r:'Res. 3100 de 2019: condición de suficiencia patrimonial y financiera; Ley 1966 de 2019, art. 15 (factura electrónica en salud); Res. 948 de 2026 (RIPS como soporte de la FEV, sustituye a la Res. 2275 de 2023); Res. 2284 de 2023 (soportes de cobro y Manual Único de Devoluciones, Glosas y Respuestas); marco NIIF (Decreto 2420 de 2015).',
+rel:['conv','admin','ce','ad','pm','cx','dir','tic'],
+i:'Tarifas y condiciones (Convenios); datos de admisión y autorizaciones (Gestión Administrativa); cargos y registros clínicos (Misionales); RIPS generados (TIC).',
+s:'Factura electrónica con RIPS radicada; respuestas a glosas; estados financieros y costos (Direccionamiento y Convenios).',
+k:'Glosa inicial y definitiva (%); días entre egreso y radicación; rotación de cartera.'},
+{id:'amb',c:'A',n:'Gestión de Ambiente Físico y Administración de Contratos',pre:'Gestión de',m:'Ambiente Físico y Contratos',sub:'Interdependencia · PGIRASA',
+o:'Asegurar infraestructura, equipos biomédicos e industriales y servicios contratados en condiciones seguras y funcionales, incluida la gestión ambiental y de residuos, y garantizar que los contratos de interdependencia cumplan los requisitos de habilitación.',
+a:'Inicia con la planeación del mantenimiento, la metrología y las necesidades de contratación; pasa por la ejecución y supervisión de mantenimientos, del PGIRASA y de los contratos con terceros; termina con la evaluación de proveedores y la renovación o terminación de los contratos.',
+r:'Res. 3100 de 2019: estándares de Infraestructura, Dotación (mantenimiento, hoja de vida y metrología) e Interdependencia (acuerdo formal con terceros); Res. 591 de 2024 (Manual de gestión integral de residuos, PGIRASA); Decreto 4725 de 2005 (dispositivos y equipos biomédicos); Ley 1523 de 2012 (plan de emergencias).',
+rel:['ad','pm','cx','farm','cal','ce'],
+i:'Necesidades de infraestructura y equipos (Misionales); hallazgos de rondas de seguridad (Calidad); oferta de terceros.',
+s:'Áreas, equipos y servicios de interdependencia disponibles y seguros; reportes de residuos a la autoridad ambiental; soportes de infraestructura y dotación para habilitación.',
+k:'Cumplimiento del plan de mantenimiento preventivo y metrológico; indicadores de destinación de residuos; evaluación de proveedores de interdependencia.'},
+{id:'farm',c:'A',n:'Gestión Farmacéutica',pre:'Gestión',m:'Farmacéutica',sub:'Fármaco y tecnovigilancia',
+o:'Seleccionar, adquirir, almacenar, dispensar y hacer seguimiento a medicamentos, dispositivos médicos e insumos con calidad, trazabilidad y uso seguro, incluidos los programas de farmacovigilancia y tecnovigilancia.',
+a:'Inicia con la selección y la programación de necesidades; pasa por adquisición, recepción técnica, almacenamiento (cadena de frío, control de vencimientos) y dispensación o distribución a servicios; termina con el seguimiento al uso y la gestión de eventos e incidentes adversos.',
+r:'Res. 3100 de 2019, estándar de Medicamentos, Dispositivos Médicos e Insumos; Decreto 780 de 2016 (servicio farmacéutico) y Res. 1403 de 2007 (modelo de gestión del servicio farmacéutico); Res. 4816 de 2008 (Programa Nacional de Tecnovigilancia); farmacovigilancia con reporte al INVIMA.',
+rel:['ce','pm','cx','ad','amb','cal'],
+i:'Fórmulas y solicitudes de los servicios (Misionales); condiciones de almacenamiento y cadena de frío (Ambiente Físico).',
+s:'Medicamentos y dispositivos dispensados; reportes de farmacovigilancia y tecnovigilancia (Calidad e INVIMA).',
+k:'Medicamentos vencidos o averiados; eventos de farmacovigilancia gestionados; cumplimiento de condiciones de almacenamiento.'},
+{id:'tic',c:'A',n:'Gestión de Tecnologías de la Información y la Comunicación (TIC)',pre:'Gestión de',m:'TIC',sub:'Historia clínica · datos',
+o:'Proveer y proteger los sistemas de información, la historia clínica electrónica y la infraestructura tecnológica, garantizando disponibilidad, integridad, confidencialidad e interoperabilidad de la información.',
+a:'Inicia con la identificación de necesidades de información y tecnología de los procesos; pasa por adquisición, parametrización, soporte, copias de respaldo y seguridad de la información; termina con la evaluación del servicio y la baja segura de equipos y datos.',
+r:'Res. 3100 de 2019, estándar de Historia Clínica y Registros (custodia, confidencialidad, respaldo); Ley 2015 de 2020 y Res. 866 de 2021 (historia clínica electrónica interoperable); Ley 1581 de 2012 (datos personales); generación de RIPS y FEV (Res. 948 de 2026); ISO 9001, 7.5.',
+rel:['admin','ce','ad','fin','cal'],
+i:'Requerimientos de información de todos los procesos; normas de interoperabilidad y facturación.',
+s:'Historia clínica, agendamiento, facturación y RIPS operando; copias de respaldo; soporte técnico.',
+k:'Disponibilidad del sistema de historia clínica; tiempo de solución de incidentes; pruebas de restauración exitosas.'},
+{id:'cal',c:'V',n:'Gestión de Calidad y Seguridad del Paciente',
+o:'Evaluar, medir y mejorar de forma continua la calidad de la atención y el desempeño de todos los procesos, y gestionar el programa de seguridad del paciente para prevenir, detectar y aprender de los eventos adversos.',
+a:'Inicia con la planeación del PAMEC, del programa de auditorías y del sistema de indicadores; pasa por autoevaluación, auditoría, reporte y análisis de eventos adversos (protocolo de Londres) y seguimiento a planes de mejora; termina con el cierre eficaz de las acciones y la presentación de resultados a la revisión por la dirección.',
+r:'SOGCS en sus cuatro componentes: SUH (autoevaluación de habilitación, Res. 3100 de 2019), PAMEC, SUA (Res. 5095 de 2018) y SIC (Res. 256 de 2016); Política de Seguridad del Paciente y paquetes instruccionales; Res. 3100, estándar de procesos prioritarios (programa de seguridad del paciente); Res. 1058 de 2026; ISO 9001: capítulos 9 y 10.',
+rel:['dir','conv','ce','ad','pm','cx','admin','aten','th','fin','amb','farm','tic'],
+i:'Indicadores, eventos adversos, PQRSF, resultados de auditoría y autoevaluación de todos los procesos.',
+s:'Planes de mejora, alertas de seguridad, informes para la revisión por la dirección y reportes obligatorios del SIC.',
+k:'Eventos adversos analizados en término; cierre eficaz de acciones de mejora; cumplimiento del PAMEC.'}
+];
+const PM_BY=Object.fromEntries(PM_P.map(p=>[p.id,p]));
+for(const p of PM_P){for(const r of p.rel){const q=PM_BY[r];if(q&&!q.rel.includes(p.id))q.rel.push(p.id)}if(p.id!=='cal'&&!p.rel.includes('cal'))p.rel.push('cal')}
+const PM_CAT={E:['Estratégico','#2a2d7a','E','linear-gradient(120deg,#6f74c8,#1b1d6e)'],M:['Misional','#0058c0','M','linear-gradient(120deg,#3b9cff,#0a3fb8)'],A:['Apoyo','#6b7590','A','linear-gradient(120deg,#7a86c8,#3a4290)'],V:['Evaluación y seguimiento','#3aa935','C','linear-gradient(120deg,#4cb83d,#1f6e27)']};
+const PM_IC={ce:'<path d="M6 3v5a4 4 0 0 0 8 0V3"/><path d="M10 12v3a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/>',ad:'<path d="M9 3h6"/><path d="M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7.5 15h9"/>',pm:'<path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 9 19H5v-4L15 5z"/><path d="m8 12 2 2"/><path d="m11 9 2 2"/>',cx:'<path d="M3 21l6-6"/><path d="M9 15 20.5 3.5a1.5 1.5 0 0 1 0 2.1L12 18z"/>',cal:'<path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5V8H16"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',dir:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',conv:'<path d="M4 12l4-4 4 3 4-4 4 4"/><path d="M4 12l6 6 2-2 2 2 6-6"/>'};
+const PM_WL={dir:['Direccionamiento','Estratégico'],conv:['Gestión de','Convenios'],ce:['Consulta','Externa'],ad:['Apoyo','Diagnóstico'],pm:['Procedimientos','Menores'],cx:['Cirugía'],admin:['Gestión','Administrativa'],th:['Talento','Humano y SST'],fin:['Financiera','y Contable'],amb:['Ambiente','Físico y','Contratos'],farm:['Gestión','Farmacéutica'],tic:['Gestión','de TIC'],aten:['Atención','al Usuario']};
+const PM_WS={admin:['Admisiones','Call Center'],amb:['Interdependencia']};
+const PM_A=['admin','th','fin','amb','farm','tic','aten'];
+function pmSvg(cls){const C=400,R=Math.PI/180,f=n=>n.toFixed(1),pt=(r,a)=>[C+r*Math.cos(a*R),C+r*Math.sin(a*R)],P2=(r,a)=>pt(r,a).map(f).join(' ');
+ const arc=(ri,ro,a0,a1)=>`M${P2(ro,a0)}A${ro} ${ro} 0 0 1 ${P2(ro,a1)}L${P2(ri,a1)}A${ri} ${ri} 0 0 0 ${P2(ri,a0)}Z`;
+ const arw=(ri,ro,a0,a1,t)=>{const rm=(ri+ro)/2;return`M${P2(ro,a0)}A${ro} ${ro} 0 0 1 ${P2(ro,a1)}L${P2(rm,a1+t)}L${P2(ri,a1)}A${ri} ${ri} 0 0 0 ${P2(ri,a0)}L${P2(rm,a0+t)}Z`};
+ const lab=(x,y,lines,size,fill,sub,icon)=>{const lh=size*1.15,sl=sub||[],n=lines.length+sl.length*.85+(icon?1.45:0);let y0=y-(n-1)*lh/2,o='';
+  if(icon){o+=`<g transform="translate(${f(x-13)} ${f(y0-13)}) scale(1.08)" fill="none" stroke="${fill}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PM_IC[icon]}</g>`;y0+=lh*1.45}
+  o+=`<text text-anchor="middle" font-weight="800" font-size="${size}" fill="${fill}">`+lines.map((l,i)=>`<tspan x="${f(x)}" y="${f(y0+i*lh)}" dy=".35em">${l}</tspan>`).join('')+'</text>';
+  sl.forEach((t,i)=>{o+=`<text text-anchor="middle" font-weight="600" font-size="11.5" fill="${fill}" opacity=".8" x="${f(x)}" y="${f(y0+(lines.length-.15+i*.85)*lh)}" dy=".35em">${t}</text>`});return o};
+ const seg=(id,inner)=>`<g class="pmseg${cls(id)}" data-act="pm-sel" data-id="${id}" tabindex="0" role="button" aria-label="${PM_BY[id].n}">${inner}</g>`;
+ let s=`<defs><radialGradient id="pmM1" gradientUnits="userSpaceOnUse" cx="400" cy="400" r="196"><stop offset=".52" stop-color="#5aa8ff"/><stop offset="1" stop-color="#0a2fb0"/></radialGradient><radialGradient id="pmM2" gradientUnits="userSpaceOnUse" cx="400" cy="400" r="196"><stop offset=".52" stop-color="#45c8ff"/><stop offset="1" stop-color="#0058c0"/></radialGradient><radialGradient id="pmE" gradientUnits="userSpaceOnUse" cx="400" cy="400" r="322"><stop offset=".62" stop-color="#6f74c8"/><stop offset="1" stop-color="#1b1d6e"/></radialGradient><radialGradient id="pmA" gradientUnits="userSpaceOnUse" cx="400" cy="400" r="322"><stop offset=".62" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d4f5"/></radialGradient><radialGradient id="pmCore" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e2e8ff"/></radialGradient><linearGradient id="pmV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a3e65a"/><stop offset="1" stop-color="#2a8f33"/></linearGradient><linearGradient id="pmPill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4cb83d"/><stop offset="1" stop-color="#24782a"/></linearGradient><filter id="pmSh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#02041f" flood-opacity=".55"/></filter><radialGradient id="pmGlow"><stop offset="0" stop-color="#4f7bff" stop-opacity=".55"/><stop offset="1" stop-color="#4f7bff" stop-opacity="0"/></radialGradient><path id="pmTop" d="M${P2(352,205)}A352 352 0 0 1 ${P2(352,335)}"/></defs>`;
+ s+=`<circle cx="400" cy="400" r="300" fill="url(#pmGlow)"/><circle cx="400" cy="400" r="352" fill="none" stroke="url(#pmV)" stroke-width="40" filter="url(#pmSh)"/><circle class="pm-comet" cx="400" cy="400" r="352" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="7" stroke-linecap="round" stroke-dasharray="70 2142"/>`;
+ for(const a of [150,180,210,330,0,30]){const [x,y]=pt(352,a);s+=`<path d="M-5 -8L5 0L-5 8" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(${f(x)} ${f(y)}) rotate(${a+90})"/>`}
+ s+=`<text font-size="15" font-weight="800" fill="#fff"><textPath href="#pmTop" startOffset="50%" text-anchor="middle" dominant-baseline="middle">Evaluación y seguimiento · mejora continua</textPath></text><g filter="url(#pmSh)">`;
+ for(const [id,a0,a1] of [['dir',184,268.5],['conv',271.5,356]]){const [x,y]=pt(268,(a0+a1)/2);s+=seg(id,`<path class="f" d="${arc(204,320,a0,a1)}" fill="url(#pmE)" stroke="rgba(255,255,255,.2)" stroke-width="1.5"/>${lab(x,y-4,PM_WL[id],16,'#fff',null,id)}`)}
+ const g=2.2,sp=(172-g*6)/7;PM_A.forEach((id,i)=>{const a1=176-i*(sp+g),a0=a1-sp,[x,y]=pt(262,(a0+a1)/2);s+=seg(id,`<path class="f" d="${arc(204,320,a0,a1)}" fill="url(#pmA)" stroke="#fff" stroke-width="1.5"/>${lab(x,y,PM_WL[id],13.5,'#12148f',PM_WS[id])}`)});
+ s+='</g>';for(const a of [180,0]){const [x,y]=pt(262,a);s+=`<path d="M${f(x-9)} ${f(y-13)}L${f(x+9)} ${f(y)}L${f(x-9)} ${f(y+13)}Z" fill="#a6e36b"/>`}
+ s+='<g filter="url(#pmSh)">';[['ce',181,262],['ad',271,352],['pm',1,82],['cx',91,172]].forEach(([id,a0,a1],i)=>{const [x,y]=pt(148,(a0+a1)/2+3);s+=seg(id,`<path class="f" d="${arw(106,194,a0,a1,7)}" fill="url(#pmM${i%2+1})" stroke="rgba(255,255,255,.25)" stroke-width="1.5" stroke-linejoin="round"/>${lab(x,y,PM_WL[id],14.5,'#fff',null,id)}`)});s+='</g>';
+ s+=`<circle cx="400" cy="400" r="96" fill="none" stroke="#a6e36b" stroke-opacity=".45" stroke-width="6"/><circle cx="400" cy="400" r="88" fill="url(#pmCore)" filter="url(#pmSh)"/><circle cx="400" cy="366" r="17" fill="#12148f"/><path d="M366 414a34 28 0 0 1 68 0z" fill="#12148f"/><circle cx="430" cy="378" r="10" fill="#52c041"/><path d="M414 414a16 16 0 0 1 32 0z" fill="#52c041"/><text text-anchor="middle" font-weight="800" fill="#12148f"><tspan x="400" y="440" font-size="16">Usuario</tspan><tspan x="400" y="459" font-size="13.5" font-weight="700" fill="#0058c0">y familia</tspan></text>`;
+ s+=seg('cal',`<rect class="f" x="215" y="712" width="370" height="70" rx="35" fill="url(#pmPill)" stroke="#fff" stroke-width="3" filter="url(#pmSh)"/><g transform="translate(245 733) scale(1.2)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PM_IC.cal}</g><text font-weight="800" fill="#fff" font-size="16.5"><tspan x="288" y="741">Gestión de Calidad y</tspan><tspan x="288" y="762">Seguridad del Paciente</tspan></text>`);
+ return `<svg viewBox="0 0 800 800" role="img" aria-label="Mapa de procesos en forma de rueda: usuario al centro, anillo misional, estratégicos arriba, apoyo abajo y Calidad envolviendo">${s}</svg>`}
+function pmBoard(){const p=S.pm&&PM_BY[S.pm];
+ if(!p)return `<div class="hd" style="--pmbc:linear-gradient(120deg,#2a8a30,#12148f)"><h3>14 procesos alrededor del usuario</h3><span>Toque un proceso para ver sus conexiones</span></div><div><h4>Cómo leerlo</h4><p>Las entradas llegan por la izquierda, giran por el anillo de atención alrededor del usuario y salen convertidas en resultados.</p></div><div><h4>Arriba y abajo</h4><p>La corona superior orienta (estratégicos) y la base inferior sostiene (apoyo). Admisiones está junto a la entrada y Atención al Usuario junto a la salida.</p></div><div><h4>La órbita verde</h4><p>Calidad y Seguridad del Paciente envuelve la rueda: mide, audita y devuelve mejoras a cada proceso.</p></div>`;
+ const c=PM_CAT[p.c];return `<div class="hd" style="--pmbc:${c[3]}"><h3>${esc(p.n)}</h3><span>Proceso ${esc(c[0].toLowerCase())}</span></div><div><h4>Recibe de</h4><p>${esc(p.i)}</p></div><div><h4>Entrega a</h4><p>${esc(p.s)}</p></div><div><h4>Indicador trazador sugerido</h4><p>${esc(p.k)}</p></div>`}
+function pmLive(){const sel=S.pm,rel=sel?new Set(PM_BY[sel].rel):new Set(),cls=id=>(id===sel?' sel':'')+(rel.has(id)?' rel':'');
+ const mc=(id)=>{const p=PM_BY[id];return `<button type="button" class="pm-mc ${p.c}${cls(id)}" data-act="pm-sel" data-id="${id}">${PM_IC[id]?`<svg viewBox="0 0 24 24" aria-hidden="true">${PM_IC[id]}</svg>`:''}<span><b>${esc(p.n)}</b>${p.sub?`<small>${esc(p.sub)}</small>`:''}</span></button>`};
+ const mob=`<div class="pm-mh">Estratégicos</div>${['dir','conv'].map(mc).join('')}<div class="pm-mh">Misionales · ruta de atención</div><span class="pm-hub">Usuario y familia</span><div class="pm-flow">${['ce','ad','pm','cx'].map(mc).join('')}</div><div class="pm-mh">Apoyo</div><div class="pm-mg">${PM_A.map(mc).join('')}</div><div class="pm-mh">Evaluación y seguimiento</div>${mc('cal')}`;
+ const hs=sel?' has-sel':'';
+ return `<div class="pm-grid"><aside class="pm-io in" aria-label="Entradas"><h3>Entradas</h3><ul><li>Necesidades y expectativas de usuarios y familias</li><li>Requisitos de EPS, aseguradoras y convenios</li><li>Requisitos legales y normativos (SOGCS)</li><li>Partes interesadas: talento humano, proveedores, comunidad</li></ul></aside><div class="pm-wheel${hs}">${pmSvg(cls)}</div><div class="pm-mob${hs}">${mob}</div><aside class="pm-io out" aria-label="Salidas"><h3>Salidas</h3><ul><li>Usuarios satisfechos y con necesidad resuelta</li><li>Atención segura y humanizada</li><li>Resultados en salud medibles</li><li>Sostenibilidad institucional</li></ul></aside></div><div class="pm-board" aria-live="polite">${pmBoard()}</div>`}
+function vMapa(){const rows=PM_P.map(p=>{const c=PM_CAT[p.c];return `<tr><td><span class="pmk" style="background:${c[1]}">${c[2]}</span>${esc(c[0])}</td><td class="nm">${esc(p.n)}${p.sub?`<br><span class="muted small">${esc(p.sub)}</span>`:''}</td><td>${esc(p.o)}</td><td>${esc(p.a)}</td><td>${esc(p.r)}</td></tr>`}).join('');
+ return `<section class="pm" aria-labelledby="pm-t"><div class="pm-h"><div><h2 id="pm-t">Mapa de procesos institucional</h2><p>La atención gira alrededor del usuario y su familia: la dirección la orienta, el apoyo la sostiene y Calidad la envuelve para medirla y mejorarla.</p></div><div class="pm-lg" aria-label="Niveles del mapa"><span><i style="background:radial-gradient(circle at 35% 30%,#8f94e0,#1b1d6e)"></i>Estratégicos · 2</span><span><i style="background:radial-gradient(circle at 35% 30%,#6fb4ff,#0058c0)"></i>Misionales · 4</span><span><i style="background:radial-gradient(circle at 35% 30%,#fff,#c9d4f5)"></i>Apoyo · 7</span><span><i style="background:radial-gradient(circle at 35% 30%,#b5ef7a,#2a8a30)"></i>Evaluación · 1</span></div></div>
+ <div id="pm-live">${pmLive()}</div>
+ <details class="pm-more"><summary>Ver objetivo, alcance y normativa de los 14 procesos</summary><div class="scroll"><table class="stack"><thead><tr><th>Macroproceso</th><th>Proceso</th><th>Objetivo</th><th>Alcance</th><th>Articulación con Res. 3100 de 2019 y SOGCS</th></tr></thead><tbody>${rows}</tbody></table></div></details>
+ <p class="pm-note">Normativa revisada a noviembre de 2026. Indicadores y relaciones entre procesos propuestos como punto de partida.</p></section>`}
+function pmSel(id){S.pm=(S.pm===id)?null:id;const el=document.getElementById('pm-live');if(el)el.innerHTML=pmLive()}
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target.closest&&e.target.closest('.pm .pmseg');if(g){e.preventDefault();pmSel(g.dataset.id);const n=document.querySelector(`.pm .pmseg[data-id="${g.dataset.id}"]`);if(n)n.focus()}});
+
 /* ===== Views ===== */
-function vInicio(){const u=S.user,first=(u.nombre||'').split(' ')[0];let mid='';
- if(isAdmin()){const st=capStats(),venc=DB.docs.filter(vencida).length,abiertos=DB.planes.filter(p=>p.estado!=='Cerrado').length,ev=DB.eventos.filter(e=>String(e.fecha).slice(0,7)===today().slice(0,7)).length;
-  mid=`<div class="tiles"><div class="tile ${st.tot?pcls(st.pct):''}"><div class="v">${st.tot?st.pct+'%':'—'}</div><div class="l">Cumplimiento de capacitaciones</div></div>
-  <div class="tile ${venc?'bad':'ok'}"><div class="v">${venc}</div><div class="l">Documentos vencidos</div></div>
-  <div class="tile warn"><div class="v">${abiertos}</div><div class="l">Planes de mejora abiertos</div></div>
-  <div class="tile pri"><div class="v">${ev}</div><div class="l">Eventos reportados este mes</div></div></div>`;
-  {const A=docAlerts(DB.docs);if(A.venc.length||A.pronto.length)mid+=`<div class="alertbox">${ico('alert')}<div>${A.venc.length?`<b>${A.venc.length} documento${A.venc.length===1?' vencido':'s vencidos'}</b> en el Listado Maestro.`:''} ${A.pronto.length?`${A.pronto.length} por vencer en los próximos 30 días.`:''}</div><div class="acts"><button class="btn sm" data-act="nav" data-m="calidad" data-s="listado">Revisar</button></div></div>`}
-  const sinCargo=DB.users.filter(x=>x.rol!=='admin'&&x.estado==='Activo'&&!x.cargo).length;
-  if(sinCargo)mid+=`<p class="note">${sinCargo} usuario${sinCargo===1?'':'s'} sin cargo asignado. Complete su cargo en <button class="linkbtn" data-act="nav" data-m="usuarios">Usuarios</button> para asignarles capacitaciones por cargo.</p>`;
- }else{const p=myTrainings().filter(x=>!x.done);
-  mid=`<section class="card" style="display:grid;gap:12px"><div class="sec-h"><h2>Mis capacitaciones pendientes</h2><span class="badge ${p.length?'warn':'ok'}">${p.length} pendiente${p.length===1?'':'s'}</span></div>
-  ${p.length?`<div class="list">${p.map(x=>`<div class="li"><div><h3>${esc(x.t.titulo)}</h3><div class="meta">${esc(x.t.modulo)} · Fecha límite ${fd(x.t.limite)}${x.t.limite&&x.t.limite<today()?' · <b style="color:var(--bad)">Vencida</b>':''}</div></div><button class="btn pri sm" data-act="cap-open" data-id="${x.t.id}">Realizar ahora</button></div>`).join('')}</div>`:'<p class="muted">Está al día. No tiene actividades pendientes.</p>'}</section>`;}
- if(!isAdmin()){
-  if(isJefe()){const ab=DB.planes.filter(p=>p.estado!=='Cerrado').length;mid+=`<div class="tiles"><div class="tile warn"><div class="v">${ab}</div><div class="l">Planes de mejora abiertos a su cargo</div></div><div class="tile bad"><div class="v">${DB.planes.filter(p=>estPlan(p)==='Vencido').length}</div><div class="l">Planes vencidos</div></div></div>`}
-  if(isSST()){const A=docAlerts(DB.docs.filter(d=>d.mod==='sst'));if(A.venc.length||A.pronto.length)mid=`<div class="alertbox">${ico('alert')}<div>${A.venc.length?`<b>${A.venc.length} documento${A.venc.length===1?' de SST vencido':'s de SST vencidos'}.</b> `:''}${A.pronto.length?`${A.pronto.length} por vencer en 30 días.`:''}</div></div>`+mid;
-   const nu=DB.acc.filter(x=>x.estado==='Recibido').length;mid=`<div class="tiles"><div class="tile ${nu?'bad':'ok'}"><div class="v">${nu}</div><div class="l">Accidentes sin gestionar</div></div><div class="tile pri"><div class="v">${DB.acc.filter(x=>String(x.fecha).slice(0,7)===today().slice(0,7)).length}</div><div class="l">Accidentes reportados este mes</div></div></div>`+mid}
- }
- const cards=isAdmin()?MODS.map(m=>`<button class="card mod" data-act="nav" data-m="${m.id}"><span class="ic">${ico(m.id)}</span><h3>${esc(m.nom)}</h3><p>${esc(m.d)}</p><small>${m.secs.length>1?m.secs.length+' secciones':'Abrir'} →</small></button>`).join('')
-  :accessList().map(k=>{const [m,sc]=k.split('/');return `<button class="card mod" data-act="nav" data-m="${m}" data-s="${sc}"><span class="ic">${ico(m)}</span><h3>${esc(secName(m,sc))}</h3><p>${esc(SECDESC[k]||(k.startsWith('indicadores/')?'Registre los resultados mensuales de sus indicadores.':''))}</p><small>Abrir →</small></button>`}).join('');
+function vInicio(){const u=S.user,first=(u.nombre||'').split(' ')[0];
  return `<section class="card hello"><div><h1>Hola, ${esc(first)}</h1><p>${isAdmin()?'Panel de Calidad: revise el estado general y gestione la información institucional.':isSST()?'Panel de Seguridad y Salud en el Trabajo.':'Consulte los documentos vigentes, haga sus reportes y complete sus capacitaciones.'}</p></div></section>
- ${mid}<div class="sec-h"><h2>${isAdmin()?'Módulos':'Accesos'}</h2></div>
- <div class="grid">${cards}</div>`;}
+ ${vMapa()}`;}
 function vNoAuth(){return `<section class="card" style="text-align:center;display:grid;gap:12px;justify-items:center;padding:48px 20px"><span class="badge bad">${ico('alert')}Acceso no autorizado</span><h1>No tiene permisos para ver esta página</h1><p class="muted">Esta sección es solo para el rol Administrador (Calidad).</p><button class="btn pri" data-act="nav" data-m="inicio">Volver a Inicio</button></section>`}
 
 /* Calidad */
@@ -1325,6 +1518,7 @@ document.addEventListener('click',async e=>{if(S.novOpen&&!e.target.closest('.no
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
  if(a==='mback'){if(e.target===b)closeModal();return}
  switch(a){
+ case 'pm-sel':pmSel(id);break;
  case 'nav':go(b.dataset.m,b.dataset.s);break;
  case 'menu':if(window.innerWidth<=900){S.nav=!S.nav}else{S.side=!S.side;try{localStorage.setItem('ipsc-side',S.side?'1':'0')}catch(x){}}render();break;
  case 'nov':toggleNov();break;
