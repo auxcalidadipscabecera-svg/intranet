@@ -104,6 +104,8 @@ button.crb:hover{filter:brightness(.95);border-style:solid}button.crb:focus-visi
 .dz:hover,.dz.over{border-color:var(--pri);background:var(--pri-soft)}.dz.over{border-style:solid}.dz:focus-within{outline:2px solid var(--pri);outline-offset:2px}
 .dz input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.dz-t{display:flex;gap:10px;align-items:center;color:var(--mute);font-size:14px;font-weight:400}.dz-t b{color:var(--ink);font-weight:600}.dz-t .i{transform:rotate(180deg);flex:none;color:var(--pri)}
 .dz-f{font-weight:600;font-size:14px;color:var(--ok);overflow-wrap:anywhere}.dz.has{border-color:var(--ok);border-style:solid}.dz-x{justify-self:start;font-size:13px;margin-top:2px}
+.nbadge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#E5484D;color:#fff;font-size:11.5px;font-weight:700;margin-left:6px;vertical-align:1px}
+.pqc.ok{color:var(--ok);font-weight:600;white-space:nowrap}.pqc.cl{color:var(--mute);font-size:13px}
 .hmsec{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px}.hmsec h3{font-size:16px}
 .hmsec-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .hmrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
@@ -366,7 +368,7 @@ const MODS=[
 {id:'indicadores',nom:'Indicadores de Gestión',d:'Indicadores de calidad, ambiental, seguridad del paciente, IAAS, SST y talento humano.',secs:[['resumen','Resumen de cumplimiento'],['calidad','Indicadores de Calidad'],['ambiental','Indicadores de Gestión Ambiental'],['seguridad','Indicadores de Seguridad del Paciente'],['iaas','Indicadores IAAS'],['sst','Indicadores SST'],['th','Indicadores de Talento Humano']]},
 {id:'seguridad',nom:'Seguridad del Paciente',d:'Programa, paquetes instruccionales, rondas, matriz de riesgos y reporte de eventos.',secs:[['programa','Programa de Seguridad del Paciente'],['cronograma','Cronograma de Actividades'],['paquetes','Paquetes Instruccionales'],['rondas','Rondas de Seguridad'],['riesgos','Matriz de Riesgos'],['eventos','Reporte de Eventos Adversos']]},
 {id:'ambiental',nom:'Ambiental',d:'PGIRHS, registro mensual RH1 y seguimiento de limpieza y desinfección.',secs:[['pgirhs','PGIRHS'],['rh1','Formulario RH1'],['limpieza','Limpieza y Desinfección de Áreas']]},
-{id:'iaas',nom:'PCI y PROA',d:'Programas de prevención y control de infecciones (PCI) y de optimización de antimicrobianos (PROA), protocolos de bioseguridad y adherencia.',secs:[['programa','Plan / Programa PCI y PROA'],['cronograma','Cronograma PCI y PROA'],['protocolos','Protocolos de Bioseguridad'],['higiene','Lista de chequeo Higiene de Manos'],['seguimiento','Seguimiento de Adherencia']]},
+{id:'iaas',nom:'PCI y PROA',d:'Programas de prevención y control de infecciones (PCI) y de optimización de antimicrobianos (PROA), protocolos de bioseguridad y adherencia.',secs:[['programa','Plan / Programa PCI y PROA'],['cronograma','Cronograma PCI y PROA'],['posqx','Seguimiento posquirúrgico'],['protocolos','Protocolos de Bioseguridad'],['higiene','Lista de chequeo Higiene de Manos'],['seguimiento','Seguimiento de Adherencia']]},
 {id:'cove',nom:'COVE',d:'Comité de Vigilancia Epidemiológica: actas, documentos y seguimiento de eventos de interés en salud pública.',secs:[['documentos','Documentos y actas del COVE']]},
 {id:'sst',nom:'SST',d:'Matriz de peligros, emergencias, comités y accidentes de trabajo.',secs:[['peligros','Matriz de Peligros'],['emergencias','Planes de Emergencia'],['comites','COPASST y Comités'],['accidentes','Reporte de Accidentes de Trabajo']]},
 {id:'capacitaciones',nom:'Capacitaciones',d:'Material educativo, evaluaciones de conocimiento y registro de asistencia.',secs:[['actividades','Actividades educativas'],['cronograma','Cronograma anual de capacitaciones']]}];
@@ -380,7 +382,7 @@ const RCAT=[['apr','Aprovechables','np'],['noa','No aprovechables','np'],['org',
 const RCOL={apr:'#8DB4DE',noa:'#5B87B8',org:'#2E5F94',bio:'#D9534A',cor:'#B42318',ana:'#E8875A',qui:'#F2B65E'};
 const PAQ=[['Detectar, prevenir y reducir infecciones asociadas a la atención en salud','Higiene de manos, aislamientos y prevención de infecciones asociadas a dispositivos.'],['Mejorar la seguridad en la utilización de medicamentos','Prescripción, dispensación y administración segura; medicamentos de alto riesgo y LASA.'],['Procesos para la prevención y reducción de la frecuencia de caídas','Valoración del riesgo, medidas de prevención y seguimiento.'],['Prevenir úlceras por presión','Valoración con escala de riesgo, cambios de posición y cuidado de la piel.'],['Asegurar la correcta identificación del paciente en los procesos asistenciales','Manilla con dos identificadores y verificación en cada procedimiento.'],['Evaluación de la frecuencia con la cual ocurren los eventos adversos','Reporte, análisis y gestión de incidentes y eventos adversos.']];
 
-const T={users:'perfiles',docs:'documentos',planes:'planes',pamec:'pamec',hab:'habilitacion',ind:'indicadores',vals:'indicador_valores',rondas:'rondas',riesgos:'riesgos',eventos:'eventos',rh1:'rh1',limpieza:'limpieza',obs:'observaciones',peligros:'peligros',brigada:'brigada',comites:'comites',miembros:'comite_miembros',reuniones:'comite_reuniones',trainings:'capacitaciones',claves:'capacitacion_claves',att:'intentos',asis:'asistencias',evid:'plan_evidencias',acc:'accidentes',procs:'procesos',tdoc:'tipos_doc',nov:'novedades',hm:'higiene_manos',dver:'documento_versiones',crono:'cronograma'};
+const T={users:'perfiles',docs:'documentos',planes:'planes',pamec:'pamec',hab:'habilitacion',ind:'indicadores',vals:'indicador_valores',rondas:'rondas',riesgos:'riesgos',eventos:'eventos',rh1:'rh1',limpieza:'limpieza',obs:'observaciones',peligros:'peligros',brigada:'brigada',comites:'comites',miembros:'comite_miembros',reuniones:'comite_reuniones',trainings:'capacitaciones',claves:'capacitacion_claves',att:'intentos',asis:'asistencias',evid:'plan_evidencias',acc:'accidentes',procs:'procesos',tdoc:'tipos_doc',nov:'novedades',hm:'higiene_manos',dver:'documento_versiones',crono:'cronograma',pqp:'posqx_pacientes',pqs:'posqx_seguimientos',pqc:'posqx_casos'};
 let DB=Object.fromEntries(Object.keys(T).map(k=>[k,[]]));
 const S={year:new Date().getFullYear(),side:(()=>{try{return localStorage.getItem('ipsc-side')!=='0'}catch(e){return true}})(),novOpen:false,novPrev:null,user:null,phase:'boot',msg:'',mod:'inicio',sec:null,sub:null,nav:false,tab:'copasst',ctab:'pend',fclas:'',fres:'',repo:null,draft:null,wstep:1,last:null,recovery:false};
 
@@ -392,7 +394,7 @@ const ACCESS={aux:['calidad/listado','seguridad/eventos','sst/accidentes','capac
 const isAdmin=()=>S.user?.rol==='admin';
 const isSST=()=>S.user?.rol==='sst';
 const isJefe=()=>S.user?.rol==='jefe';
-const accessList=()=>{const b=[...(ACCESS[S.user?.rol]||[])];if(isJefe()){const cats=[...new Set(DB.ind.map(i=>i.mod||'calidad'))];let at=b.indexOf('calidad/planes')+1;cats.forEach(c=>b.splice(at++,0,'indicadores/'+c));if(DB.ind.some(i=>/^hm_/.test(i.fuente||'')&&(i.resp_ids||[]).includes(S.user.id)))b.push('iaas/higiene')}return b};
+const accessList=()=>{const b=[...(ACCESS[S.user?.rol]||[])];if(isJefe()){const cats=[...new Set(DB.ind.map(i=>i.mod||'calidad'))];let at=b.indexOf('calidad/planes')+1;cats.forEach(c=>b.splice(at++,0,'indicadores/'+c));if(DB.ind.some(i=>/^hm_/.test(i.fuente||'')&&(i.resp_ids||[]).includes(S.user.id)))b.push('iaas/higiene')}if(S.user?.posqx&&!b.includes('iaas/posqx'))b.push('iaas/posqx');return b};
 const allowed=(m,s)=>isAdmin()||accessList().includes(m+'/'+s);
 const can=a=>{if(!S.user)return false;if(isAdmin())return a!=='train';
  if(a==='report'||a==='train')return true;
@@ -412,7 +414,7 @@ function errMsg(e){const m=String(e?.message||e||'');
  if(/Password should be|password.*characters/i.test(m))return 'La contraseña debe tener al menos 6 caracteres.';
  if(/rate limit|too many/i.test(m))return 'Demasiados intentos. Espere unos minutos e intente de nuevo.';
  return m||'Ocurrió un error. Intente de nuevo.';}
-async function loadT(k){const {data,error}=await sb.from(T[k]).select('*');if(error)throw error;DB[k]=data||[]}
+async function loadT(k){let all=[];for(let from=0;;from+=1000){const {data,error}=await sb.from(T[k]).select('*').range(from,from+999);if(error)throw error;all=all.concat(data||[]);if(!data||data.length<1000)break}DB[k]=all}
 const CORE_T=['users','docs','procs','tdoc'];
 async function loadAll(){await Promise.all(Object.keys(T).filter(k=>k!=='claves'||manager()).map(k=>loadT(k).catch(e=>{if(CORE_T.includes(k))throw e;console.warn('No se pudo cargar '+T[k],e);DB[k]=[]})))}
 async function reload(...ks){try{await Promise.all(ks.map(loadT))}catch(e){toast(errMsg(e),'bad')}}
@@ -471,8 +473,8 @@ procs:{one:'proceso',k:'procs',lbl:r=>`${r.sigla?r.sigla+' – ':''}${r.nombre}`
 tdoc:{one:'tipo de documento',k:'tdoc',key:'sigla',lbl:r=>`${r.sigla} – ${r.nombre}`,del:r=>{const n=DB.docs.filter(d=>d.tipo_sigla===r.sigla||String(d.cod||'').toUpperCase().split('-')[1]===r.sigla).length;return n?`No se puede eliminar «${r.nombre}»: tiene ${n} documento${n===1?'':'s'} en el listado maestro. Elimínelos o cámbielos de tipo primero.`:''},cols:[['Sigla',r=>`<span class="code">${esc(r.sigla)}</span>`],['Tipo de documento',r=>esc(r.nombre)],['#Vigencia (años)',r=>esc(r.vigencia)]],
  f:row=>[...(row?[]:[['sigla','Sigla (2 o 3 letras, ej. MN)','text']]),['nombre','Nombre del tipo','text'],['vigencia','Vigencia en años','number'],['orden','Orden en la lista','number',null,OPT]],
  pre:(v,row)=>{if('sigla' in v){v.sigla=String(v.sigla).trim().toUpperCase();if(!/^[A-Z]{2,3}$/.test(v.sigla))return 'La sigla debe tener 2 o 3 letras.';if(DB.tdoc.some(t=>t.sigla===v.sigla))return 'Esa sigla ya existe.'}if(!(v.vigencia>=1&&v.vigencia<=50))return 'La vigencia debe estar entre 1 y 50 años.';return ''}},
-users:{one:'usuario',k:'users',cols:[['Nombre',r=>`<b>${esc(r.nombre)}</b>`],['Correo',r=>esc(r.correo)],['Cargo',r=>esc(r.cargo||'—')],['Área',r=>esc(r.area||'—')],['Rol',r=>`<span class="badge ${r.rol==='admin'?'':'neu'}">${esc(ROLES[r.rol]||r.rol)}</span>`],['Estado',r=>badge(r.estado)]],
- f:[['nombre','Nombre completo','text'],['cargo','Cargo','text'],['area','Área','text'],['rol','Rol','select',ROLESL],['estado','Estado','select',['Activo','Inactivo']]]}
+users:{one:'usuario',k:'users',cols:[['Nombre',r=>`<b>${esc(r.nombre)}</b>`],['Correo',r=>esc(r.correo)],['Cargo',r=>esc(r.cargo||'—')],['Área',r=>esc(r.area||'—')],['Rol',r=>`<span class="badge ${r.rol==='admin'?'':'neu'}">${esc(ROLES[r.rol]||r.rol)}</span>${r.posqx&&r.rol!=='admin'?'<div class="small muted" style="margin-top:4px">+ Seguimiento posquirúrgico</div>':''}`],['Estado',r=>badge(r.estado)]],
+ f:[['nombre','Nombre completo','text'],['cargo','Cargo','text'],['area','Área','text'],['rol','Rol','select',ROLESL],['estado','Estado','select',['Activo','Inactivo']],['posqx','Puede ver y registrar el seguimiento posquirúrgico (datos de pacientes)','check']]}
 };
 function entTable(key,rows){const c=ENT[key],ed=can('edit'),re=r=>ed&&(!c.rowEdit||c.rowEdit(r));
  return tbl([...c.cols.map(x=>x[0]),...(ed?['Acciones']:[])],rows.map(r=>`<tr>${c.cols.map(x=>`<td${x[0].startsWith('#')?' class="num"':''}>${x[1](r)}</td>`).join('')}${ed?`<td class="ra">${re(r)?(c.del&&isAdmin()?`<div style="display:flex;gap:6px;justify-content:flex-end"><button class="btn sm ghost ic" data-act="ent-edit" data-e="${key}" data-id="${esc(r[c.key||'id'])}" title="Editar" aria-label="Editar ${esc(c.one)}">${ico('edit')}</button><button class="btn sm ghost ic danger" data-act="ent-del" data-e="${key}" data-id="${esc(r[c.key||'id'])}" title="Eliminar" aria-label="Eliminar ${esc(c.one)}">${ico('trash')}</button></div>`:`<button class="btn sm ghost" data-act="ent-edit" data-e="${key}" data-id="${esc(r[c.key||'id'])}">${ico('edit')}Editar</button>`):''}</td>`:''}</tr>`),c.wide?'wide':'stack');}
@@ -489,6 +491,7 @@ document.addEventListener('drop',e=>{if(!e.dataTransfer||![...e.dataTransfer.typ
  const inp=z.querySelector('input[type=file]'),fs=[...e.dataTransfer.files];if(!fs.length)return;const dt=new DataTransfer();(inp.multiple?[...(inp.files||[]),...fs]:fs.slice(0,1)).forEach(f=>dt.items.add(f));inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}));
  if(!inp.multiple&&fs.length>1)toast('Aquí va un solo archivo: se adjuntó el primero.','bad')});
 document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('.dz input[type=file]'))dzShow(e.target)});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.pqq!==undefined){S.pqQ=t.value;const el=document.getElementById('pq-body');if(el)el.innerHTML=pqBitBody(S.pqY||curYear(),S.pqM===undefined?new Date().getMonth()+1:S.pqM)}});
 function fieldHTML(f,v){const [k,l,t,o,opt]=f;let val=v??'';
  if(t==='select')return `<label class="fld"><span>${esc(l)}</span><select name="${k}">${o.map(x=>{const [a,b,dis]=Array.isArray(x)?x:[x,x];return `<option value="${esc(a)}"${String(val)===String(a)?' selected':''}${dis?' disabled':''}>${esc(b)}</option>`}).join('')}</select></label>`;
  if(t==='textarea')return `<label class="fld full"><span>${esc(l)}${opt?' <small>(opcional)</small>':''}</span><textarea name="${k}" rows="3"${opt?'':' required'}>${esc(val)}</textarea></label>`;
@@ -731,7 +734,7 @@ async function renderDocx(zip){const rd=async p=>{const f=zip.file(p);return f?a
 const colN=s=>{let n=0;for(const ch of s)n=n*26+ch.charCodeAt(0)-64;return n-1};
 const colL=n=>{let s='';n++;while(n){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
 const refRC=r=>{const m=/^([A-Z]+)(\d+)$/.exec(r);return m?[Number(m[2])-1,colN(m[1])]:[0,0]};
-async function readXlsx(zip){const rd=async p=>{const f=zip.file(p);return f?await f.async('string'):null};
+async function readXlsx(zip,opt={}){const rd=async p=>{const f=zip.file(p);return f?await f.async('string'):null};
  const wb=await rd('xl/workbook.xml');if(!wb)throw new Error('El archivo no es un libro de Excel válido');
  const rels={},rx=await rd('xl/_rels/workbook.xml.rels');if(rx)kids(xdoc(rx).documentElement,'Relationship').forEach(r=>{rels[r.getAttribute('Id')]=r.getAttribute('Target')});
  const ss=[],sx=await rd('xl/sharedStrings.xml');if(sx)kids(xdoc(sx).documentElement,'si').forEach(si=>ss.push(desc(si,'t').filter(t=>t.parentElement.localName!=='rPh').map(t=>t.textContent).join('')));
@@ -740,14 +743,14 @@ async function readXlsx(zip){const rd=async p=>{const f=zip.file(p);return f?awa
  const num=(v,s)=>{const n=Number(v);if(!isFinite(n))return v;const k=kind(s);
   if(k==='date'&&n>0&&n<2958466){const d=new Date(Date.UTC(1899,11,30)+Math.round(n*864e5)),hh=d.getUTCHours(),mm=d.getUTCMinutes();return `${pad(d.getUTCDate())}/${pad(d.getUTCMonth()+1)}/${d.getUTCFullYear()}${hh||mm?` ${pad(hh)}:${pad(mm)}`:''}`}
   if(k==='pct')return (Math.round(n*10000)/100).toLocaleString('es-CO')+'%';return (Math.round(n*10000)/10000).toLocaleString('es-CO')};
- const out=[];for(const sh of kids(kid(xdoc(wb).documentElement,'sheets'),'sheet')){if(sh.getAttribute('state')==='hidden'||sh.getAttribute('state')==='veryHidden')continue;
+ const out=[];for(const sh of kids(kid(xdoc(wb).documentElement,'sheets'),'sheet')){if(!opt.all&&(sh.getAttribute('state')==='hidden'||sh.getAttribute('state')==='veryHidden'))continue;
   let t=rels[sh.getAttribute('r:id')]||'';t=t.startsWith('/')?t.slice(1):'xl/'+t.replace(/^\.\//,'');const x=await rd(t);if(!x)continue;
   const d=xdoc(x).documentElement,rows=[];let over=false;
   kids(kid(d,'sheetData'),'row').forEach((row,ri)=>{const r=Number(row.getAttribute('r')||ri+1)-1;if(r>=1500){over=true;return}
    kids(row,'c').forEach((c,ci)=>{const ref=c.getAttribute('r'),[,cc]=ref?refRC(ref):[r,ci];if(cc>=80){over=true;return}
     const tp=c.getAttribute('t'),vv=kid(c,'v')?.textContent;let val='';
     if(tp==='s')val=ss[Number(vv)]??'';else if(tp==='inlineStr')val=desc(c,'t').map(e=>e.textContent).join('');else if(tp==='b')val=vv==='1'?'VERDADERO':'FALSO';else if(tp==='str'||tp==='e')val=vv??'';else if(vv!=null&&vv!=='')val=num(vv,c.getAttribute('s'));
-    if(val!==''){(rows[r]||(rows[r]=[]))[cc]={v:String(val),n:!tp||tp==='n'}}})});
+    if(val!==''){(rows[r]||(rows[r]=[]))[cc]={v:String(val),n:!tp||tp==='n',r:(!tp||tp==='n')?vv:null}}})});
   const merges=kids(kid(d,'mergeCells'),'mergeCell').map(m=>{const [a,b]=m.getAttribute('ref').split(':');const [r1,c1]=refRC(a),[r2,c2]=refRC(b||a);return {r1,c1,r2,c2}}).filter(m=>m.r1<1500&&m.c1<80);
   out.push({name:sh.getAttribute('name'),rows,merges,over})}
  return out}
@@ -988,8 +991,12 @@ const canReg=i=>isAdmin()||(isSST()&&i.mod==='sst')||(isJefe()&&(i.resp_ids||[])
 const canMan=i=>isAdmin()||(isSST()&&i.mod==='sst');
 const indYears=()=>{const ys=new Set([curYear()]);DB.vals.forEach(v=>{const y=Number(String(v.periodo).slice(0,4));if(y)ys.add(y)});return [...ys].sort((a,b)=>b-a)};
 const ITIPOS=['Estructura','Proceso','Resultado','Impacto'];
-const FUENTES=[['manual','Registro manual del numerador y denominador'],['hm_oport','Lista de chequeo de higiene de manos · oportunidades (5 momentos)'],['hm_tec','Lista de chequeo de higiene de manos · técnica correcta'],['hm_total','Lista de chequeo de higiene de manos · adherencia total al protocolo']];
-const HM_FORM={hm_oport:'Oportunidades en que se realizó higiene de manos (lavado o fricción) / Total de oportunidades observadas × 100',hm_tec:'Observaciones con técnica correcta (todos los pasos cumplidos) / Observaciones con técnica evaluada × 100',hm_total:'Observaciones que cumplen todos los momentos y toda la técnica / Total de observaciones × 100'};
+const FUENTES=[['manual','Registro manual del numerador y denominador'],['hm_oport','Lista de chequeo de higiene de manos · oportunidades (5 momentos)'],['hm_tec','Lista de chequeo de higiene de manos · técnica correcta'],['hm_total','Lista de chequeo de higiene de manos · adherencia total al protocolo'],['pq_seg','Seguimiento posquirúrgico · pacientes operados con seguimiento efectivo (P-06)']];
+const HM_FORM={hm_oport:'Oportunidades en que se realizó higiene de manos (lavado o fricción) / Total de oportunidades observadas × 100',hm_tec:'Observaciones con técnica correcta (todos los pasos cumplidos) / Observaciones con técnica evaluada × 100',hm_total:'Observaciones que cumplen todos los momentos y toda la técnica / Total de observaciones × 100',pq_seg:'Pacientes operados con seguimiento posegreso efectivo / Total de pacientes operados en el periodo × 100'};
+const isAuto=i=>!!(i&&i.fuente&&i.fuente!=='manual');
+const autoCalc=(i,k)=>i.fuente==='pq_seg'?pqCalc(i,k):hmCalc(i,k);
+const autoSrc=i=>i.fuente==='pq_seg'?'la bitácora de seguimiento posquirúrgico':'la lista de chequeo de higiene de manos';
+const autoNone=i=>i.fuente==='pq_seg'?'No hay pacientes operados registrados en este periodo. Regístrelos en PCI y PROA › Seguimiento posquirúrgico.':'No hay observaciones de la lista de chequeo en este periodo. Regístrelas primero en PCI y PROA › Lista de chequeo Higiene de Manos.';
 const isHM=i=>/^hm_/.test(i?.fuente||'');
 const HM_MOM=['Antes del contacto con el paciente','Antes de realizar una tarea limpia o aséptica','Después del riesgo de exposición a líquidos corporales','Después del contacto con el paciente','Después del contacto con el entorno del paciente'];
 const HM_MOP=[['No aplica','N/A'],['Lavado','Lavado'],['Fricción','Fricción'],['No realizó','No realizó']];
@@ -1039,7 +1046,7 @@ function vIndFicha(id){const i=DB.ind.find(x=>x.id===id);if(!i){S.sub=null;retur
  const PK=periods(i,S.year,true),yv=PK.map(k=>valOf(i,k)),reg=canReg(i),man=canMan(i),nowP=curPer(i);
  const resp=(i.resp_ids||[]).map(u=>userBy(u)?.nombre).filter(Boolean);
  const rows=yv.map((v,k)=>{const p=PK[k],fut=p>nowP;if(fut&&frec(i)==='Semanal')return '';const pl=v&&v.plan_id?DB.planes.find(x=>x.id===v.plan_id):null;
-  const hc=isHM(i)&&!fut?hmCalc(i,p):null,stale=hc&&v&&v.valor!=null&&(Number(v.num)!==hc.n||Number(v.den)!==hc.d);
+  const hc=isAuto(i)&&!fut?autoCalc(i,p):null,stale=hc&&v&&v.valor!=null&&(Number(v.num)!==hc.n||Number(v.den)!==hc.d);
   const est=!v?(fut?'':'Sin datos'):v.valor==null?'Incompleto':(indOk(i,v.valor)?'Cumple':'No cumple');
   return `<tr><td><b>${esc(perLabel(i,p))}</b></td><td class="num">${v&&v.num!=null?esc(nfmt(v.num)):'—'}</td><td class="num">${v&&v.den!=null?esc(nfmt(v.den)):'—'}</td><td class="num"><b>${v&&v.valor!=null?esc(indF(i,v.valor)):'—'}</b></td><td>${est?badge(est):''}${stale?'<div class="small" style="color:var(--warn);margin-top:4px">La lista de chequeo cambió: use Editar para actualizar</div>':''}${hc&&!v&&hc.c?`<div class="small muted" style="margin-top:4px">${hc.c} observaci${hc.c===1?'ón':'ones'} en la lista</div>`:''}</td><td>${esc(v?.obs||'')}</td><td>${v&&(v.soportes||[]).length?`<button class="btn sm ghost" data-act="sop" data-id="${esc(v.id)}">${ico('file')}${(v.soportes||[]).length}</button>`:''}</td><td>${pl?`<button class="linkbtn" style="font-size:14px;text-align:left" data-act="evid" data-id="${pl.id}">${esc(String(pl.accion||pl.hallazgo||'Plan').slice(0,60))}</button> ${badge(estPlan(pl))}`:v&&v.plan_id?'Registrado':''}</td><td class="ra">${reg&&!fut?`<button class="btn sm ghost" data-act="ind-val" data-id="${i.id}" data-p="${p}">${ico(v?'edit':'plus')}${v?'Editar':'Registrar'}</button>`:''}</td></tr>`}).filter(Boolean);if(frec(i)==='Semanal')rows.reverse();
  const me=measured(yv),ok=me.filter(v=>indOk(i,v.valor)).length;
@@ -1052,8 +1059,8 @@ function vIndFicha(id){const i=DB.ind.find(x=>x.id===id);if(!i){S.sub=null;retur
   <div><dt>Periodicidad de medición</dt><dd>${esc(frec(i))}</dd></div>
   <div><dt>Unidad</dt><dd>${esc((UNITS.find(x=>x[0]===i.u)||[])[1]||'—')}</dd></div>
   <div><dt>Cumple cuando el resultado es</dt><dd>${i.sen==='mayor'?'Mayor o igual a la meta':'Menor o igual a la meta'}</dd></div>
-  <div><dt>Fuente de datos</dt><dd>${isHM(i)?`${esc((FUENTES.find(x=>x[0]===i.fuente)||[])[1]||'')}${allowed('iaas','higiene')?` · <button class="linkbtn" data-act="nav" data-m="iaas" data-s="higiene">Abrir lista de chequeo</button>`:''}`:'Registro manual'}</dd></div>
-  <div><dt>${isHM(i)?'Registro del resultado':'Registro del numerador'}</dt><dd>${isHM(i)?'Se calcula solo con la lista de chequeo. Lo confirman: ':''}${resp.length?esc(resp.join(', '))+' y Calidad':'Solo Calidad'}</dd></div>
+  <div><dt>Fuente de datos</dt><dd>${isAuto(i)?`${esc((FUENTES.find(x=>x[0]===i.fuente)||[])[1]||'')}${i.fuente==='pq_seg'?(allowed('iaas','posqx')?` · <button class="linkbtn" data-act="nav" data-m="iaas" data-s="posqx">Abrir bitácora</button>`:''):allowed('iaas','higiene')?` · <button class="linkbtn" data-act="nav" data-m="iaas" data-s="higiene">Abrir lista de chequeo</button>`:''}`:'Registro manual'}</dd></div>
+  <div><dt>${isAuto(i)?'Registro del resultado':'Registro del numerador'}</dt><dd>${isAuto(i)?`Se calcula solo con ${autoSrc(i)}. Lo confirman: `:''}${resp.length?esc(resp.join(', '))+' y Calidad':'Solo Calidad'}</dd></div>
   <div><dt>Observaciones</dt><dd>${esc(i.obs||'—')}</dd></div></dl></section>`+
  yearSel()+
  `<div class="tiles"><div class="tile ${me.length?pcls(pc(ok,me.length)):''}"><div class="v">${me.length?pc(ok,me.length)+'%':'—'}</div><div class="l">${esc(fwC(i))} que cumplen${frec(i)==='Anual'?' (últimos 5 años)':' en '+S.year} (${ok} de ${me.length})</div></div><div class="tile ${me.length-ok?'bad':'ok'}"><div class="v">${me.length-ok}</div><div class="l">${esc(fwC(i))} en incumplimiento</div></div></div>`+
@@ -1088,7 +1095,7 @@ function indFicha(id,cat){const i=id?DB.ind.find(x=>x.id===id):null;const jefes=
   if(!v.tipo){toast('Seleccione el tipo de indicador: Estructura, Proceso, Resultado o Impacto.','bad');return false}
   if(i&&frec(i)!==v.frec&&DB.vals.some(x=>x.ind_id===i.id)){toast(`No se puede cambiar la periodicidad: este indicador ya tiene resultados registrados como ${frec(i).toLowerCase()}.`,'bad');return false}
   const un=UNITS.find(x=>x[0]===v.u);v.factor=un?un[2]:1;if(!isAdmin())v.mod=i?i.mod:cat;if(!v.resp_ids)v.resp_ids=i?.resp_ids||[];if(v.orden==null)delete v.orden;
-  const ok=await dbSave('ind',v,i?.id);if(ok){await reload('vals','hm');toast(i?'Ficha actualizada.':'Indicador creado.');render()}return ok},'Guardar');
+  const ok=await dbSave('ind',v,i?.id);if(ok){await reload('vals','hm','pqp','pqs');toast(i?'Ficha actualizada.':'Indicador creado.');render()}return ok},'Guardar');
  const f=document.getElementById('mform');f.elements.fuente.addEventListener('change',()=>{const fu=f.elements.fuente.value,fo=f.elements.formula;
   if(HM_FORM[fu]&&(!fo.value.trim()||Object.values(HM_FORM).includes(fo.value.trim()))){fo.value=HM_FORM[fu];f.elements.u.value='%'}})}
 function valForm(id,p){const i=DB.ind.find(x=>x.id===id);if(!i)return;p=p?perOf(i,p):([prevPer(i),curPer(i)].find(k=>!valOf(i,k))||curPer(i));
@@ -1096,13 +1103,13 @@ function valForm(id,p){const i=DB.ind.find(x=>x.id===id);if(!i)return;p=p?perOf(
  const popts=[...new Set([...periods(i,cy),...periods(i,cy-1),...periods(i,Number(p.slice(0,4))),p])].filter(k=>k<=cp).sort().reverse().map(k=>[k,perLabel(i,k)+(valOf(i,k)?' (ya registrado)':'')]);
  const planOpts=[['','Seleccione…'],['nuevo','Crear un plan de mejora nuevo'],...DB.planes.filter(x=>x.estado!=='Cerrado').map(x=>[x.id,`${x.origen||'Plan'}: ${String(x.hallazgo||'').slice(0,70)}`])];
  const fields=[['info',`${i.nom} · Meta ${indMeta(i)}`,'info'],...(i.formula?[['html',`<p class="muted small">Fórmula: ${esc(i.formula)}</p>`,'html']]:[]),...(ex?[['periodo','Periodo','select',[[p,perLabel(i,p)]]]]:[['periodo',`Periodo (${frec(i).toLowerCase()})`,'select',popts]]),
-  ...(isHM(i)?[['html','<p id="hm-calc" class="note full" style="margin:0"></p>','html']]:[['num','Numerador','number',null,OPT],...(jefe?[['html',`<p class="small">Denominador: <b>${ex&&ex.den!=null?esc(nfmt(ex.den)):'pendiente (lo registra Calidad)'}</b></p>`,'html']]:[['den','Denominador','number',null,OPT]])]),
+  ...(isAuto(i)?[['html','<p id="hm-calc" class="note full" style="margin:0"></p>','html']]:[['num','Numerador','number',null,OPT],...(jefe?[['html',`<p class="small">Denominador: <b>${ex&&ex.den!=null?esc(nfmt(ex.den)):'pendiente (lo registra Calidad)'}</b></p>`,'html']]:[['den','Denominador','number',null,OPT]])]),
   ['html','<div id="val-prev" class="codebox"></div>','html'],['obs','Observaciones / análisis del resultado','textarea',null,OPT],
   ...(ex&&(ex.soportes||[]).length?[['html',`<p class="small">Soportes ya cargados: <b>${(ex.soportes||[]).length}</b> (puede agregar más)</p>`,'html']]:[]),['sop_files','Soportes o evidencias (Excel, PDF, fotos)','files'],['sop_url','O enlace al soporte (Drive, OneDrive…)','url'],
   ['plan_sel','Plan de mejora (obligatorio cuando no se cumple la meta)','select',planOpts],['plan_accion','Acción de mejora','textarea',null,OPT],['plan_resp','Responsable del plan','text',null,OPT],['plan_limite','Fecha límite del plan','date',null,OPT]];
  openForm(ex?'Editar resultado':'Registrar resultado',fields,{periodo:p,num:ex?.num??'',den:ex?.den??'',obs:ex?.obs||'',plan_sel:ex?.plan_id||''},async v=>{
   const per=v.periodo;if(!ex&&valOf(i,per)){toast(`Ya existe un resultado para ${perLabel(i,per).toLowerCase()}. Ábralo desde la ficha con «Editar».`,'bad');return false}
-  const hc=isHM(i)?hmCalc(i,per):null;if(hc&&!hc.d){toast('No hay observaciones de la lista de chequeo en este periodo. Regístrelas primero en PCI y PROA › Lista de chequeo Higiene de Manos.','bad');return false}
+  const hc=isAuto(i)?autoCalc(i,per):null;if(hc&&!hc.d){toast(autoNone(i),'bad');return false}
   const n=hc?hc.n:v.num,d=hc?hc.d:jefe?(ex&&ex.den!=null?Number(ex.den):null):v.den;
   if(n==null&&(jefe||d==null)){toast(jefe?'Registre el numerador.':'Registre el numerador o el denominador.','bad');return false}
   if(d===0){toast('El denominador no puede ser cero.','bad');return false}
@@ -1125,11 +1132,11 @@ function valForm(id,p){const i=DB.ind.find(x=>x.id===id);if(!i)return;p=p?perOf(
   await reload('vals');toast('Resultado guardado.');render();return true},'Guardar');
  const f=document.getElementById('mform'),box=document.getElementById('val-prev'),fld=nm=>f.elements[nm]?.closest('.fld');
  const upd=()=>{let nv,dv,fail=false;
-  if(isHM(i)){const c=hmCalc(i,f.elements.periodo.value),hb=document.getElementById('hm-calc');nv=c.d?String(c.n):'';dv=c.d?String(c.d):'';
-   if(hb)hb.innerHTML=c.d?`Calculado automáticamente con <b>${c.c}</b> observaci${c.c===1?'ón':'ones'} de la lista de chequeo: <b>${c.n}</b> de <b>${c.d}</b> ${i.fuente==='hm_oport'?'oportunidades cumplidas':'observaciones cumplen'}.`:'No hay observaciones de la lista de chequeo en este periodo. Regístrelas primero en PCI y PROA › Lista de chequeo Higiene de Manos.'}
+  if(isAuto(i)){const c=autoCalc(i,f.elements.periodo.value),hb=document.getElementById('hm-calc');nv=c.d?String(c.n):'';dv=c.d?String(c.d):'';
+   if(hb)hb.innerHTML=c.d?(i.fuente==='pq_seg'?`Calculado automáticamente con la bitácora: <b>${c.n}</b> de <b>${c.d}</b> pacientes operados en el periodo tienen seguimiento efectivo.`:`Calculado automáticamente con <b>${c.c}</b> observaci${c.c===1?'ón':'ones'} de la lista de chequeo: <b>${c.n}</b> de <b>${c.d}</b> ${i.fuente==='hm_oport'?'oportunidades cumplidas':'observaciones cumplen'}.`):autoNone(i)}
   else{nv=f.elements.num.value;dv=jefe?(ex&&ex.den!=null?String(ex.den):''):f.elements.den.value}
   if(nv!==''&&dv!==''&&Number(dv)!==0){const r=Number(nv)/Number(dv)*Number(i.factor||1),ok=indOk(i,r);fail=!ok;box.innerHTML=`<span class="muted small">Resultado</span><div class="codebig ${ok?'':'bad'}">${esc(indF(i,Math.round(r*100)/100))}</div><span class="small" style="color:var(--${ok?'ok':'bad'})">${ok?'Cumple la meta':'No cumple la meta: registre un plan de mejora'} (${esc(indMeta(i))})</span>`}
-  else box.innerHTML=isHM(i)?'':Number(dv)===0&&dv!==''?'<span class="err">El denominador no puede ser cero.</span>':'<span class="muted small">Ingrese el numerador y el denominador para calcular el resultado.</span>';
+  else box.innerHTML=isAuto(i)?'':Number(dv)===0&&dv!==''?'<span class="err">El denominador no puede ser cero.</span>':'<span class="muted small">Ingrese el numerador y el denominador para calcular el resultado.</span>';
   const showPlan=fail||!!f.elements.plan_sel.value;fld('plan_sel').style.display=showPlan?'':'none';
   const nuevo=showPlan&&f.elements.plan_sel.value==='nuevo';['plan_accion','plan_resp','plan_limite'].forEach(k=>{fld(k).style.display=nuevo?'':'none'})};
  f.addEventListener('input',upd);f.addEventListener('change',upd);upd()}
@@ -1187,6 +1194,177 @@ function vSeguimiento(){const TP=['Higiene de manos','Uso de EPP'];
  return pageHead('Seguimiento de Adherencia','Observación directa de higiene de manos y uso de elementos de protección personal.',newBtn('obs','Nueva observación'))+
  `<p class="note">La higiene de manos se mide ahora con la <button class="linkbtn" data-act="nav" data-m="iaas" data-s="higiene">Lista de chequeo Higiene de Manos</button> (5 momentos y técnica). Aquí puede seguir registrando la observación del uso de EPP.</p><div class="tiles">${TP.map(t=>{const a=agg(t);return `<div class="tile ${a.n?pcls(a.v):''}"><div class="v">${a.n?a.v+'%':'—'}</div><div class="l">Adherencia global · ${esc(t)}</div></div>`}).join('')}</div>
  <div class="grid w">${TP.map(t=>{const sv=[...new Set(DB.obs.filter(o=>o.tipo===t).map(o=>o.serv))];return sv.length?`<section class="card" style="display:grid;gap:14px"><h2>${esc(t)} por servicio</h2><div class="bars">${sv.map(s=>{const v=agg(t,s).v;return `<div class="bar"><span class="lb">${esc(s)}</span><span class="tr"><b style="width:${v}%;background:var(--${pcls(v)})"></b></span><span class="num"><b>${v}%</b></span></div>`}).join('')}</div></section>`:''}).join('')}</div>`+entTable('obs',[...DB.obs].sort(byDate('fecha')))}
+
+/* ===== Seguimiento posquirúrgico (SP-PR-001 · bitácora SP-FO-042 · formulario SP-FO-007) ===== */
+const PQ_RES=['Contactado','No contestó','Número equivocado o fuera de servicio','No localizado tras 3 intentos'];
+const PQ_SINT=['Fiebre','Dolor','Malestar general','Ninguno'];
+const PQ_HER=['Enrojecimiento','Salida de líquido con sangre','Salida de pus','Calor en la zona de la herida','Bulto','Bordes de la herida abiertos','La herida no tiene cambios'];
+const PQ_ALARM_H=['Enrojecimiento','Salida de líquido con sangre','Salida de pus','Calor en la zona de la herida','Bordes de la herida abiertos'];
+const PQ_DIAS={1:10,2:30},PQ_DOCS=['CC','TI','RC','CE','PT','PA'];
+const PQ_GRP=[['Herniorrafia',/herni/i],['Eventrorrafia',/event/i],['Colecistectomía',/colec|colelap/i]];
+const pqGrp=p=>{const t=String(p.procedimiento||'');for(const [g,re] of PQ_GRP)if(re.test(t))return g;return 'Otro'};
+const pqName=p=>[p.nombre1,p.nombre2,p.apellido1,p.apellido2].filter(Boolean).join(' ')||'(sin nombre)';
+const dDiff=(a,b)=>Math.round((uD(b)-uD(a))/864e5);
+const canPQ=()=>isAdmin()||!!S.user?.posqx;
+function pqState(p,n){const due=addD(String(p.f_cirugia).slice(0,10),PQ_DIAS[n]),segs=DB.pqs.filter(s=>s.pac_id===p.id&&Number(s.n)===n).sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha)));
+ const ok=segs.find(s=>s.resultado==='Contactado'),cl=segs.find(s=>s.resultado==='No localizado tras 3 intentos'),hoy=today(),late=dDiff(due,hoy),tries=segs.length;
+ if(ok)return {st:'ok',due,seg:ok,tries};if(cl)return {st:'cl',due,seg:cl,tries};
+ return {st:late>0?'venc':late===0?'hoy':'prog',due,late,tries}}
+function pqAlerts(){const out=[];if(!DB.pqp)return out;DB.pqp.forEach(p=>{[1,2].forEach(n=>{const s=pqState(p,n);if(s.st==='venc'||s.st==='hoy')out.push({p,n,s})})});return out.sort((a,b)=>b.s.late-a.s.late)}
+function pqCalc(i,k){k=String(k).slice(0,10);const e=perEnd(i,k),L=DB.pqp.filter(p=>String(p.f_cirugia)>=k&&String(p.f_cirugia)<e);const n=L.filter(p=>DB.pqs.some(s=>s.pac_id===p.id&&s.resultado==='Contactado')).length;return {n,d:L.length,c:L.length}}
+const pqCell=(p,n)=>{const s=pqState(p,n),inf=s.seg&&s.seg.posible_inf;
+ if(s.st==='ok')return `<span class="pqc ok">✓ ${fd(s.seg.fecha)}</span>${inf?'<div><span class="badge bad">Posible infección</span></div>':''}`;
+ if(s.st==='cl')return `<span class="pqc cl">No localizado</span>`;
+ const tr=s.tries?`<div class="small muted">${s.tries} intento${s.tries===1?'':'s'}</div>`:'';
+ if(s.st==='venc')return `<span class="badge bad">Vencido · ${s.late} día${s.late===1?'':'s'}</span>${tr}`;
+ if(s.st==='hoy')return `<span class="badge warn">Hoy</span>${tr}`;
+ return `<span class="small muted">${fd(s.due)}</span>${tr}`};
+const secBadge=(m,s)=>{if(m==='iaas'&&s==='posqx'&&canPQ()){const n=pqAlerts().length;return n?` <span class="nbadge" title="${n} seguimiento${n===1?'':'s'} por realizar">${n}</span>`:''}return ''};
+function vPosqx(){if(!canPQ())return vNoAuth();const tab=S.pqTab||'alertas',A=pqAlerts(),venc=A.filter(x=>x.s.st==='venc').length,hoy=A.length-venc,abiertos=DB.pqc.filter(c=>c.estado==='Abierto'||c.estado==='En seguimiento').length;
+ const y=S.pqY||curYear(),m=S.pqM===undefined?new Date().getMonth()+1:S.pqM,per=DB.pqp.filter(p=>String(p.f_cirugia).startsWith(y+'-')&&(!m||Number(String(p.f_cirugia).slice(5,7))===m));
+ const conSeg=per.filter(p=>DB.pqs.some(s=>s.pac_id===p.id&&s.resultado==='Contactado')).length,pcs=pc(conSeg,per.length);
+ const tabs=[['alertas',`Por realizar${A.length?` (${A.length})`:''}`],['bitacora','Bitácora de pacientes'],['casos',`Signos de alarma${abiertos?` (${abiertos})`:''}`]];
+ return pageHead('Seguimiento posquirúrgico','Seguimiento telefónico a los 10 y 30 días de los pacientes operados, para detectar a tiempo la infección del sitio operatorio (SP-PR-001 · SP-FO-042).',
+  `<div class="acts"><button class="btn ghost" data-act="pq-imp">${ico('dl')}Carga masiva</button><button class="btn pri" data-act="pq-new">${ico('plus')}Nuevo paciente</button></div>`)+
+ `<div class="tiles"><div class="tile ${venc?'bad':'ok'}"><div class="v">${venc}</div><div class="l">Seguimientos vencidos</div></div><div class="tile ${hoy?'warn':''}"><div class="v">${hoy}</div><div class="l">Para realizar hoy</div></div><div class="tile ${abiertos?'bad':'ok'}"><div class="v">${abiertos}</div><div class="l">Pacientes con signos de alarma abiertos</div></div><div class="tile ${per.length?pcls(pcs):''}"><div class="v">${per.length?pcs+'%':'—'}</div><div class="l">Pacientes con seguimiento efectivo · ${m?ML[m-1].toLowerCase()+' ':''}${y} <span class="small">(${conSeg} de ${per.length})</span></div></div></div>`+
+ `<div class="tabs" role="tablist" style="margin:4px 0 14px">${tabs.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" role="tab" aria-selected="${tab===k}" data-act="pq-tab" data-id="${k}">${esc(l)}</button>`).join('')}</div>`+
+ (tab==='alertas'?pqAlertsView(A):tab==='casos'?pqCasosView():pqBitView(y,m))}
+function pqAlertsView(A){const prox=[];DB.pqp.forEach(p=>[1,2].forEach(n=>{const s=pqState(p,n);if(s.st==='prog'&&-s.late<=3)prox.push({p,n,s})}));prox.sort((a,b)=>a.s.due.localeCompare(b.s.due));
+ const row=({p,n,s})=>`<tr><td><b>${esc(pqName(p))}</b><div class="small muted">${esc(p.tipo_doc||'')} ${esc(p.documento)}</div></td><td>${p.telefono?`<a href="tel:${esc(String(p.telefono).replace(/[^\d+]/g,''))}">${esc(p.telefono)}</a>`:'—'}</td><td>${esc(p.procedimiento||'')}<div class="small muted">Cirugía: ${fd(p.f_cirugia)}</div></td><td>${n===1?'1.º · 10 días':'2.º · 30 días'}<div class="small muted">Desde ${fd(s.due)}</div></td><td>${s.st==='venc'?`<span class="badge bad">Vencido · ${s.late} día${s.late===1?'':'s'}</span>`:s.st==='hoy'?'<span class="badge warn">Hoy</span>':`<span class="small">${fd(s.due)}</span>`}${s.tries?`<div class="small muted">${s.tries} intento${s.tries===1?'':'s'}</div>`:''}</td><td class="ra"><button class="btn sm" data-act="pq-seg" data-id="${p.id}" data-k="${n}">${ico('plus')}Registrar llamada</button></td></tr>`;
+ const H=['Paciente','Teléfono','Procedimiento','Seguimiento','Estado',''];
+ return (A.length?`<p class="note" style="border-color:var(--bad)">${A.length} seguimiento${A.length===1?'':'s'} por realizar. Los vencidos aparecen primero.</p>`:'<p class="note">No hay seguimientos vencidos ni para hoy.</p>')+
+  (A.length?tbl(H,A.map(row),'stack'):'')+(prox.length?`<div class="sec-h"><h2>Próximos 3 días</h2></div>`+tbl(H,prox.map(row),'stack'):'')}
+function pqBitView(y,m){const ys=[...new Set([curYear(),...DB.pqp.map(p=>Number(String(p.f_cirugia).slice(0,4)))])].sort((a,b)=>b-a);
+ return `<div class="filters"><label class="fld" style="flex:0 0 110px"><span>Año</span><select data-pqy>${ys.map(v=>`<option${v===y?' selected':''}>${v}</option>`).join('')}</select></label>
+ <label class="fld" style="flex:0 0 160px"><span>Mes de cirugía</span><select data-pqm><option value="0">Todo el año</option>${ML.map((n,k)=>`<option value="${k+1}"${m===k+1?' selected':''}>${n}</option>`).join('')}</select></label>
+ <label class="fld" style="flex:0 0 170px"><span>Procedimiento</span><select data-pqg><option value="">Todos</option>${[...PQ_GRP.map(g=>g[0]),'Otro'].map(g=>`<option${S.pqG===g?' selected':''}>${g}</option>`).join('')}</select></label>
+ <label class="fld" style="flex:0 0 170px"><span>Estado</span><select data-pqe><option value="">Todos</option><option value="pend"${S.pqE==='pend'?' selected':''}>Con seguimiento por hacer</option><option value="inf"${S.pqE==='inf'?' selected':''}>Con posible infección</option></select></label>
+ <label class="fld" style="flex:1 1 200px"><span>Buscar</span><input type="search" data-pqq value="${esc(S.pqQ||'')}" placeholder="Nombre, documento o teléfono"></label>
+ <div class="acts" style="align-self:end"><button class="btn ghost" data-act="pq-csv">${ico('dl')}Descargar en Excel</button></div></div><div id="pq-body">${pqBitBody(y,m)}</div>`}
+function pqBitRows(y,m){const q=(S.pqQ||'').trim().toLowerCase();
+ return DB.pqp.filter(p=>String(p.f_cirugia).startsWith(y+'-')&&(!m||Number(String(p.f_cirugia).slice(5,7))===m)&&(!S.pqG||pqGrp(p)===S.pqG)
+  &&(!q||(pqName(p)+' '+p.documento+' '+(p.telefono||'')).toLowerCase().includes(q))
+  &&(!S.pqE||(S.pqE==='pend'?[1,2].some(n=>['venc','hoy'].includes(pqState(p,n).st)):DB.pqs.some(s=>s.pac_id===p.id&&s.posible_inf))))
+  .sort((a,b)=>String(b.f_cirugia).localeCompare(String(a.f_cirugia))||pqName(a).localeCompare(pqName(b)))}
+function pqBitBody(y,m){const L=pqBitRows(y,m);
+ return `<p class="muted small" style="margin-bottom:10px">${L.length} paciente${L.length===1?'':'s'}</p>`+tbl(['Cirugía','Paciente','Procedimiento','1.º seguimiento (10 días)','2.º seguimiento (30 días)','Acciones'],L.map(p=>`<tr><td>${fd(p.f_cirugia)}</td><td><b>${esc(pqName(p))}</b><div class="small muted">${esc(p.tipo_doc||'')} ${esc(p.documento)}${p.telefono?' · '+esc(p.telefono):''}</div></td><td>${esc(p.procedimiento||'')}${p.cirujano?`<div class="small muted">${esc(p.cirujano)}</div>`:''}</td><td>${pqCell(p,1)}</td><td>${pqCell(p,2)}</td>
+ <td class="ra"><div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap"><button class="btn sm" data-act="pq-seg" data-id="${p.id}">${ico('plus')}Llamada</button><button class="btn sm ghost ic" data-act="pq-ver" data-id="${p.id}" title="Ver bitácora del paciente" aria-label="Ver bitácora del paciente">${ico('eye')}</button><button class="btn sm ghost ic" data-act="pq-edit" data-id="${p.id}" title="Editar datos" aria-label="Editar datos">${ico('edit')}</button>${isAdmin()?`<button class="btn sm ghost ic danger" data-act="pq-del" data-id="${p.id}" title="Eliminar paciente" aria-label="Eliminar paciente">${ico('trash')}</button>`:''}</div></td></tr>`),'stack','No hay pacientes con esos filtros. Use «Nuevo paciente» o «Carga masiva».')}
+function pqCasosView(){const f=S.pqCF||'abiertos',L=DB.pqc.filter(c=>f==='todos'||c.estado==='Abierto'||c.estado==='En seguimiento').sort((a,b)=>String(b.f_deteccion).localeCompare(String(a.f_deteccion)));
+ const cbadge=e=>`<span class="badge ${e==='Descartada'?'ok':e==='ISO confirmada'?'bad':'warn'}">${esc(e)}</span>`;
+ return `<div class="filters"><label class="fld" style="flex:0 0 220px"><span>Mostrar</span><select data-pqcf><option value="abiertos">Abiertos y en seguimiento</option><option value="todos"${f==='todos'?' selected':''}>Todos</option></select></label></div>
+ <p class="muted small" style="margin-bottom:10px">Se abre un registro aquí cada vez que en una llamada se marca «posible infección». Gestione cada caso hasta descartarlo o confirmar la infección del sitio operatorio (ISO).</p>`+
+ tbl(['Detección','Paciente','Seguimiento','Signos de alarma','Estado','Conducta','Acciones'],L.map(c=>{const p=DB.pqp.find(x=>x.id===c.pac_id)||{};
+  return `<tr><td>${fd(c.f_deteccion)}</td><td><b>${esc(pqName(p))}</b><div class="small muted">${esc(p.documento||'')}${p.telefono?' · '+esc(p.telefono):''}</div><div class="small muted">${esc(p.procedimiento||'')} · cirugía ${fd(p.f_cirugia)}</div></td><td>${c.n?(Number(c.n)===1?'10 días':'30 días'):'—'}</td><td class="small">${esc(c.hallazgos||'')}${c.reporte_evento?'<div><span class="badge warn">Para reporte como evento</span></div>':''}</td><td>${cbadge(c.estado)}${c.f_cierre?`<div class="small muted">Cierre ${fd(c.f_cierre)}</div>`:''}</td><td class="small">${esc(c.conducta||'')}</td><td class="ra"><button class="btn sm" data-act="pq-caso" data-id="${c.id}">${ico('edit')}Gestionar</button></td></tr>`}),'stack',f==='todos'?'No hay casos registrados.':'No hay pacientes con signos de alarma abiertos.')}
+function pqForm(id){const p=id?DB.pqp.find(x=>x.id===id):null;
+ openForm(p?'Editar datos del paciente':'Nuevo paciente para seguimiento',[['f_cirugia','Fecha de cirugía','date'],['tipo_doc','Tipo de documento','select',PQ_DOCS],['documento','Número de documento','text'],['telefono','Teléfono','text'],
+  ['apellido1','Primer apellido','text'],['apellido2','Segundo apellido','text',null,OPT],['nombre1','Primer nombre','text'],['nombre2','Segundo nombre','text',null,OPT],
+  ['procedimiento','Procedimiento','text'],['cirujano','Cirujano','text',null,OPT],['eps','EPS','text',null,OPT],['obs','Observaciones','textarea',null,OPT]],
+  p?Object.assign({},p):{f_cirugia:today(),tipo_doc:'CC'},async v=>{
+  const row={f_cirugia:v.f_cirugia,tipo_doc:v.tipo_doc,documento:String(v.documento).replace(/[\s.]/g,'').toUpperCase(),telefono:v.telefono,apellido1:v.apellido1.trim().toUpperCase(),apellido2:(v.apellido2||'').trim().toUpperCase()||null,nombre1:v.nombre1.trim().toUpperCase(),nombre2:(v.nombre2||'').trim().toUpperCase()||null,procedimiento:v.procedimiento.trim().toUpperCase(),cirujano:(v.cirujano||'').trim().toUpperCase()||null,eps:(v.eps||'').trim().toUpperCase()||null,obs:v.obs||null};
+  if(row.f_cirugia>today()){toast('La fecha de cirugía no puede ser futura.','bad');return false}
+  if(DB.pqp.some(x=>x.id!==p?.id&&x.documento===row.documento&&String(x.f_cirugia).slice(0,10)===row.f_cirugia)){toast('Ese paciente ya está registrado con esa fecha de cirugía.','bad');return false}
+  const ok=await dbSave('pqp',row,p?.id);if(ok){toast(p?'Datos actualizados.':'Paciente agregado. Los seguimientos quedan programados a los 10 y 30 días.');render()}return ok},'Guardar')}
+function pqAlarm(v){const r=[];const sint=(v.sintomas||[]).filter(x=>x!=='Ninguno'),her=(v.herida||[]).filter(x=>PQ_ALARM_H.includes(x));
+ if(her.length)r.push('cambios en la herida: '+her.join(', ').toLowerCase());if(sint.includes('Fiebre'))r.push('fiebre');if(sint.length>=2)r.push('dos o más síntomas');if(v.urgencias==='true'||v.urgencias===true)r.push('consultó a urgencias');return r}
+function pqSegForm(pid,n,sid){const p=DB.pqp.find(x=>x.id===pid);if(!p)return;const s=sid?DB.pqs.find(x=>x.id===sid):null;
+ if(!n&&!s){const s1=pqState(p,1);n=(s1.st==='ok'||s1.st==='cl')?2:1}
+ const yn=[['','—'],['true','Sí'],['false','No']],bs=b=>b==null?'':String(b);
+ const vals=s?Object.assign({},s,{n:String(s.n),urgencias:bs(s.urgencias),plan_cumplido:bs(s.plan_cumplido),orden_puntos:bs(s.orden_puntos),posible_inf:String(!!s.posible_inf),reporte_evento:String(!!s.reporte_evento)}):{n:String(n),fecha:today(),resultado:'Contactado',sintomas:[],herida:[],manejo_urg:'No aplica',faja:'No aplica',faja_uso:'No aplica',posible_inf:'false',reporte_evento:'false'};
+ const info=`<div class="codebox full"><b>${esc(pqName(p))}</b> · ${esc(p.tipo_doc||'')} ${esc(p.documento)}<br><span class="small">${p.telefono?`Teléfono: <a href="tel:${esc(String(p.telefono).replace(/[^\d+]/g,''))}"><b>${esc(p.telefono)}</b></a> · `:''}${esc(p.procedimiento||'')} · Cirugía ${fd(p.f_cirugia)}${p.cirujano?' · Dr(a). '+esc(p.cirujano):''}${p.eps?' · '+esc(p.eps):''}</span></div>`;
+ openForm(s?'Editar seguimiento':'Registrar llamada de seguimiento',[['html',info,'html'],['n','Seguimiento','select',[['1','Primer seguimiento · 10 días'],['2','Segundo seguimiento · 30 días']]],['fecha','Fecha de la llamada','date'],['resultado','Resultado de la llamada','select',PQ_RES],
+  ['sintomas','1. ¿Ha presentado alguno de estos síntomas en los últimos 8 días?','checks',PQ_SINT.map(x=>[x,x])],['herida','2. ¿Ha presentado alguno de estos cambios en la herida quirúrgica?','checks',PQ_HER.map(x=>[x,x])],
+  ['urgencias','3. ¿Asistió a urgencias en los últimos 8 días por esos síntomas?','select',yn],['manejo_urg','4. ¿Qué manejo le dieron en urgencias?','select',['No aplica','Hospitalización','Manejo ambulatorio']],
+  ['plan_cumplido','5. ¿Cumplió el plan de manejo ambulatorio y terminó la profilaxis antibiótica?','select',yn],['orden_puntos','6. ¿Tiene la orden de retiro de puntos?','select',yn],
+  ['faja','7. ¿Usa la faja según las indicaciones? (eventrorrafia)','select',['No aplica','Sí','No','No me indicaron uso de faja']],['faja_uso','8. ¿Cómo la está usando?','select',['No aplica','Permanente','Se la retira para dormir']],
+  ['html','<div id="pq-sug" class="full"></div>','html'],['posible_inf','¿Posible infección?','select',[['false','No'],['true','Sí']]],['reporte_evento','¿Caso para reporte como evento o incidente?','select',[['false','No'],['true','Sí']]],['obs','Observaciones','textarea',null,OPT]],
+  vals,async v=>{const con=v.resultado==='Contactado',nn=Number(v.n);
+  if(v.fecha>today()){toast('La fecha de la llamada no puede ser futura.','bad');return false}
+  if(con&&!s&&DB.pqs.some(x=>x.pac_id===pid&&Number(x.n)===nn&&x.resultado==='Contactado')){toast(`Este paciente ya tiene el ${nn===1?'primer':'segundo'} seguimiento efectivo. Edítelo desde «Ver bitácora del paciente».`,'bad');return false}
+  if(con&&!(v.sintomas||[]).length){toast('Responda la pregunta 1 (síntomas). Si no tiene, marque «Ninguno».','bad');return false}
+  if(con&&!(v.herida||[]).length){toast('Responda la pregunta 2 (herida). Si no hay cambios, marque «La herida no tiene cambios».','bad');return false}
+  const b=x=>x===''||x==null?null:x==='true';
+  const sint=(v.sintomas||[]).length>1?v.sintomas.filter(x=>x!=='Ninguno'):(v.sintomas||[]),her=(v.herida||[]).length>1?v.herida.filter(x=>x!=='La herida no tiene cambios'):(v.herida||[]);
+  const row={pac_id:pid,n:nn,fecha:v.fecha,resultado:v.resultado,sintomas:con?sint:[],herida:con?her:[],urgencias:con?b(v.urgencias):null,manejo_urg:con?v.manejo_urg:null,plan_cumplido:con?b(v.plan_cumplido):null,orden_puntos:con?b(v.orden_puntos):null,faja:con?v.faja:null,faja_uso:con?v.faja_uso:null,posible_inf:con&&v.posible_inf==='true',reporte_evento:con&&v.reporte_evento==='true',obs:v.obs||null,responsable:s?.responsable||S.user.nombre};
+  const id=s?s.id:crypto.randomUUID();
+  const {error}=s?await sb.from('posqx_seguimientos').update(row).eq('id',id):await sb.from('posqx_seguimientos').insert(Object.assign({id},row));
+  if(error){toast(errMsg(error),'bad');return false}
+  let extra='';if(row.posible_inf&&!DB.pqc.some(c=>c.seg_id===id)){const al=pqAlarm(Object.assign({},v,{sintomas:sint,herida:her}));
+   const {error:e2}=await sb.from('posqx_casos').insert({pac_id:pid,seg_id:id,n:nn,estado:'Abierto',f_deteccion:row.fecha,hallazgos:[...sint.filter(x=>x!=='Ninguno'),...her.filter(x=>x!=='La herida no tiene cambios'),...(row.urgencias?['Consultó a urgencias'+(row.manejo_urg&&row.manejo_urg!=='No aplica'?' ('+row.manejo_urg.toLowerCase()+')':'')]:[])].join(', ')+(v.obs?'. '+v.obs:''),reporte_evento:row.reporte_evento});
+   if(e2)toast('El seguimiento se guardó, pero no se pudo abrir el caso: '+errMsg(e2),'bad');else extra=' Se abrió el caso en «Signos de alarma».'}
+  await reload('pqs','pqc');toast((s?'Seguimiento actualizado.':con?'Seguimiento registrado.':'Intento de llamada registrado.')+extra+(row.reporte_evento?' Recuerde reportarlo en Seguridad del Paciente › Reporte de eventos.':''));render();return true},'Guardar');
+ const f=document.getElementById('mform'),CL=['sintomas','herida','urgencias','manejo_urg','plan_cumplido','orden_puntos','faja','faja_uso','posible_inf','reporte_evento'];let touched=!!s;
+ const sync=()=>{const con=f.elements.resultado.value==='Contactado';CL.forEach(n=>f.querySelectorAll(`[name="${n}"]`).forEach(el=>{const w=el.closest('.fld');if(w)w.style.display=con?'':'none'}));
+  const box=document.getElementById('pq-sug');if(!box)return;if(!con){box.innerHTML='';return}
+  const v={sintomas:[...f.querySelectorAll('input[name=sintomas]:checked')].map(x=>x.value),herida:[...f.querySelectorAll('input[name=herida]:checked')].map(x=>x.value),urgencias:f.elements.urgencias.value};
+  const al=pqAlarm(v);if(!touched)f.elements.posible_inf.value=al.length?'true':'false';
+  box.innerHTML=al.length?`<p class="note" style="border-color:var(--bad);margin:0"><b>Signos de alarma:</b> ${esc(al.join('; '))}. Se sugiere marcar «posible infección» y orientar al paciente a urgencias si presenta dos o más síntomas.</p>`:''};
+ f.addEventListener('change',e=>{if(e.target.name==='posible_inf')touched=true;sync()});sync()}
+function pqVer(id){const p=DB.pqp.find(x=>x.id===id);if(!p)return;const S2=DB.pqs.filter(s=>s.pac_id===id).sort((a,b)=>Number(a.n)-Number(b.n)||String(a.fecha).localeCompare(String(b.fecha))),C=DB.pqc.filter(c=>c.pac_id===id);
+ const yn=b=>b==null?'—':b?'Sí':'No';
+ const seg=s=>`<div class="li" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3>${Number(s.n)===1?'1.º seguimiento · 10 días':'2.º seguimiento · 30 días'} · ${fd(s.fecha)}</h3><div class="acts">${badge(s.resultado==='Contactado'?'Realizado':s.resultado)}${s.posible_inf?' <span class="badge bad">Posible infección</span>':''}<button type="button" class="btn sm ghost ic" data-act="pq-segedit" data-id="${s.id}" title="Editar" aria-label="Editar seguimiento">${ico('edit')}</button>${isAdmin()?`<button type="button" class="btn sm ghost ic danger" data-act="pq-segdel" data-id="${s.id}" title="Eliminar" aria-label="Eliminar seguimiento">${ico('trash')}</button>`:''}</div></div>
+  ${s.resultado==='Contactado'?`<div class="small" style="display:grid;gap:3px;margin-top:6px"><div>Síntomas: <b>${esc((s.sintomas||[]).join(', ')||'—')}</b></div><div>Herida: <b>${esc((s.herida||[]).join(', ')||'—')}</b></div><div>Urgencias: <b>${yn(s.urgencias)}</b>${s.manejo_urg&&s.manejo_urg!=='No aplica'?' · '+esc(s.manejo_urg):''} · Plan de manejo cumplido: <b>${yn(s.plan_cumplido)}</b> · Orden de retiro de puntos: <b>${yn(s.orden_puntos)}</b>${s.faja&&s.faja!=='No aplica'?` · Faja: <b>${esc(s.faja)}</b>${s.faja_uso&&s.faja_uso!=='No aplica'?' ('+esc(s.faja_uso.toLowerCase())+')':''}`:''}</div>${s.reporte_evento?'<div><span class="badge warn">Caso para reporte como evento o incidente</span></div>':''}</div>`:''}
+  ${s.obs?`<p class="small" style="margin-top:6px">${esc(s.obs)}</p>`:''}<div class="small muted" style="margin-top:4px">Responsable: ${esc(s.responsable||'—')}</div></div>`;
+ openForm('Bitácora del paciente',[['html',`<div class="full" style="display:grid;gap:12px"><div class="codebox"><b>${esc(pqName(p))}</b> · ${esc(p.tipo_doc||'')} ${esc(p.documento)}<br><span class="small">${p.telefono?'Teléfono: '+esc(p.telefono)+' · ':''}${esc(p.procedimiento||'')} · Cirugía ${fd(p.f_cirugia)}${p.cirujano?' · '+esc(p.cirujano):''}${p.eps?' · '+esc(p.eps):''}</span>${p.obs?`<p class="small" style="margin-top:6px">${esc(p.obs)}</p>`:''}</div>
+  <div class="tiles" style="margin:0">${[1,2].map(n=>{const s=pqState(p,n);return `<div class="tile ${s.st==='ok'?'ok':s.st==='venc'?'bad':s.st==='hoy'?'warn':''}"><div class="l">${n===1?'1.º seguimiento (10 días)':'2.º seguimiento (30 días)'}</div><div style="margin-top:6px">${pqCell(p,n)}</div></div>`}).join('')}</div>
+  <div class="list">${S2.map(seg).join('')||'<p class="muted small">Aún no hay llamadas registradas.</p>'}</div>
+  ${C.length?`<p class="small"><b>Signos de alarma:</b> ${C.map(c=>`${fd(c.f_deteccion)} · ${esc(c.estado)}`).join(' · ')}</p>`:''}
+  <div><button type="button" class="btn" data-act="pq-seg" data-id="${p.id}">${ico('plus')}Registrar llamada</button></div></div>`,'html']],{},async()=>true,'Cerrar')}
+function pqCasoForm(id){const c=DB.pqc.find(x=>x.id===id);if(!c)return;const p=DB.pqp.find(x=>x.id===c.pac_id)||{};
+ openForm('Gestionar signos de alarma',[['html',`<div class="codebox full"><b>${esc(pqName(p))}</b> · ${esc(p.documento||'')}${p.telefono?' · '+esc(p.telefono):''}<br><span class="small">${esc(p.procedimiento||'')} · cirugía ${fd(p.f_cirugia)} · detectado el ${fd(c.f_deteccion)} (${Number(c.n)===1?'10 días':Number(c.n)===2?'30 días':'—'})</span><p class="small" style="margin-top:6px"><b>Signos de alarma:</b> ${esc(c.hallazgos||'—')}</p></div>`,'html'],
+  ['estado','Estado','select',['Abierto','En seguimiento','ISO confirmada','Descartada']],['f_cierre','Fecha de cierre','date',null,OPT],['reporte_evento','¿Caso para reporte como evento o incidente?','select',[['false','No'],['true','Sí']]],['conducta','Conducta, seguimiento y cierre','textarea',null,OPT]],
+  Object.assign({},c,{reporte_evento:String(!!c.reporte_evento)}),async v=>{const cerr=v.estado==='ISO confirmada'||v.estado==='Descartada';
+  const row={estado:v.estado,f_cierre:cerr?(v.f_cierre||today()):null,reporte_evento:v.reporte_evento==='true',conducta:v.conducta||null};
+  if(cerr&&!row.conducta){toast('Escriba la conducta o el motivo del cierre.','bad');return false}
+  const ok=await dbSave('pqc',row,c.id);if(ok){toast('Caso actualizado.');render()}return ok},'Guardar')}
+/* Carga masiva: bitácora SP-FO-042 (todas las hojas) o plantilla */
+const pqNorm=t=>String(t??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const pqTxt=c=>c?(c.n&&c.r!=null&&!/e/i.test(String(c.r))?String(c.r):String(c.v)).trim():'';
+function pqDate(c){if(!c)return null;const r=Number(c.r);if(c.r!=null&&isFinite(r)&&r>20000&&r<80000){const d=new Date(Date.UTC(1899,11,30)+Math.round(r)*864e5);return uK(d)}
+ const t=String(c.v).trim();let m=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/.exec(t);if(m){let y=Number(m[3]);if(y<100)y+=2000;const d=Number(m[1]),mo=Number(m[2]);if(mo>=1&&mo<=12&&d>=1&&d<=31)return `${y}-${pad(mo)}-${pad(d)}`}
+ m=/^(\d{4})-(\d{2})-(\d{2})/.exec(t);return m?`${m[1]}-${m[2]}-${m[3]}`:null}
+const pqYes=c=>/^s[ií]/i.test(pqTxt(c));
+function pqParseSheet(name,rows,out){let hr=-1;for(let i=0;i<Math.min(rows.length,15);i++){const r=rows[i]||[];if(r.some(c=>c&&/fecha.*cirug/.test(pqNorm(c.v)))){hr=i;break}}if(hr<0)return;
+ const H=(rows[hr]||[]).map(c=>pqNorm(c&&c.v)),H2=(rows[hr+1]||[]).map(c=>pqNorm(c&&c.v));const fixed=/id paciente/.test(H[1]||'')||H2.some(h=>/primer apellido/.test(h||''));
+ const col=re=>{let i=H.findIndex(h=>h&&re.test(h));if(i<0)i=H2.findIndex(h=>h&&re.test(h));return i};
+ const M=fixed?{f:0,doc:1,a1:2,a2:3,n1:4,n2:5,tel:6,proc:7,cir:8,s1:12,i1:13,o1:14,r1:15,p1:16,s2:20,i2:21,o2:22,r2:23,p2:24}:{f:col(/fecha.*cirug/),td:col(/tipo.*doc/),doc:col(/(numero|n\.?o?).*doc|^documento|id paciente|identificacion/),a1:col(/primer apellido/),a2:col(/segundo apellido/),n1:col(/primer nombre/),n2:col(/segundo nombre/),nom:col(/^nombre/),tel:col(/telef|celular/),eps:col(/^eps/),proc:col(/procedimiento/),cir:col(/cirujano/)};
+ for(let i=hr+(fixed?2:1);i<rows.length;i++){const r=rows[i];if(!r)continue;const g=k=>M[k]>=0&&M[k]!=null?r[M[k]]:null;
+  const f=pqDate(g('f'));let doc=pqTxt(g('doc')).replace(/[\s.]/g,'').toUpperCase(),td=pqTxt(g('td')).toUpperCase()||'CC';const mm=/^(CC|TI|RC|CE|PT|PA)[-:]?(\w+)$/.exec(doc);if(mm){td=mm[1];doc=mm[2]}
+  const any=r.some(c=>c&&String(c.v).trim());if(!any)continue;if(!f&&!doc)continue;
+  if(!f||!doc){out.err.push(`${name.trim()}, fila ${i+1}: ${!f?'sin fecha de cirugía válida':'sin documento'}`);continue}
+  let a1=pqTxt(g('a1')),a2=pqTxt(g('a2')),n1=pqTxt(g('n1')),n2=pqTxt(g('n2'));if(!a1&&!n1&&g('nom')){const w=pqTxt(g('nom')).split(/\s+/);n1=w[0]||'';a1=w.slice(1).join(' ')}
+  const p={id:crypto.randomUUID(),f_cirugia:f,tipo_doc:PQ_DOCS.includes(td)?td:'CC',documento:doc,apellido1:a1.toUpperCase()||null,apellido2:a2.toUpperCase()||null,nombre1:n1.toUpperCase()||null,nombre2:n2.toUpperCase()||null,telefono:pqTxt(g('tel'))||null,eps:pqTxt(g('eps')).toUpperCase()||null,procedimiento:pqTxt(g('proc')).toUpperCase()||null,cirujano:pqTxt(g('cir')).toUpperCase()||null};
+  const key=doc+'|'+f;if(out.keys.has(key)){out.dup++;continue}out.keys.add(key);out.p.push(p);
+  if(fixed)[[1,'s1','i1','o1','r1','p1'],[2,'s2','i2','o2','r2','p2']].forEach(([n,a,b,o,rp,rs])=>{const fd2=pqDate(g(a));if(!fd2)return;const inf=pqYes(g(b)),rep=pqYes(g(rp)),obs=pqTxt(g(o))||null;
+   out.s.push({id:crypto.randomUUID(),pac_id:p.id,n,fecha:fd2,resultado:'Contactado',posible_inf:inf,reporte_evento:rep,obs,responsable:pqTxt(g(rs))||'Importado de la bitácora'});
+   if(inf)out.c.push({pac_id:p.id,seg_id:out.s[out.s.length-1].id,n,estado:'Abierto',f_deteccion:fd2,hallazgos:'Importado de la bitácora'+(obs?': '+obs:''),reporte_evento:rep})})}
+ out.sheets++}
+async function pqImport(){openForm('Carga masiva de pacientes',[['info','Puede subir la bitácora SP-FO-042 tal como la tiene (lee todas las hojas, con sus fechas de llamada y la columna «¿Posible infección?») o la plantilla con un paciente por fila. Los pacientes repetidos (mismo documento y fecha de cirugía) no se cargan dos veces.','info'],
+  ['html','<p class="full"><button type="button" class="btn sm ghost" data-act="pq-tpl">'+ico('dl')+'Descargar plantilla</button></p>','html'],['archivos','Archivo de Excel (.xlsx) o CSV','files']],{},async v=>{
+  const files=v.archivos||[];if(!files.length){toast('Seleccione o arrastre el archivo.','bad');return false}
+  const out={p:[],s:[],c:[],err:[],dup:0,keys:new Set(DB.pqp.map(p=>p.documento+'|'+String(p.f_cirugia).slice(0,10))),sheets:0},have=out.keys.size;
+  try{for(const fl of files){const ext=fext(fl.name);
+   if(ext==='csv'){let t=new TextDecoder('utf-8').decode(await fl.arrayBuffer());if(t.includes('�'))t=new TextDecoder('windows-1252').decode(await fl.arrayBuffer());pqParseSheet(fl.name,parseCsv(t),out)}
+   else if(ext==='xlsx'||ext==='xlsm'){const JSZip=await loadJSZip(),sh=await readXlsx(await JSZip.loadAsync(await fl.arrayBuffer()),{all:true});sh.forEach(x=>pqParseSheet(x.name,x.rows,out))}
+   else{toast(`«${fl.name}»: use un archivo .xlsx o .csv (si es .xls, ábralo en Excel y guárdelo como .xlsx).`,'bad');return false}}}
+  catch(e){toast('No se pudo leer el archivo: '+errMsg(e),'bad');return false}
+  if(!out.p.length){toast(out.err.length?`No se encontraron pacientes válidos. ${out.err.slice(0,2).join('; ')}`:'No se encontró la columna «Fecha de cirugía» en el archivo.','bad');return false}
+  setTimeout(()=>pqImportConfirm(out),30);return true},'Revisar archivo')}
+function pqImportConfirm(out){const ex=out.p.slice(0,6);
+ openForm('Confirmar carga masiva',[['html',`<div class="full" style="display:grid;gap:10px"><div class="tiles" style="margin:0"><div class="tile pri"><div class="v">${out.p.length}</div><div class="l">Pacientes nuevos</div></div><div class="tile"><div class="v">${out.s.length}</div><div class="l">Llamadas ya realizadas</div></div><div class="tile ${out.c.length?'bad':''}"><div class="v">${out.c.length}</div><div class="l">Con posible infección</div></div><div class="tile"><div class="v">${out.dup}</div><div class="l">Repetidos (no se cargan)</div></div></div>
+ ${out.err.length?`<p class="note" style="border-color:var(--warn)"><b>${out.err.length} fila${out.err.length===1?'':'s'} con datos incompletos no se cargará${out.err.length===1?'':'n'}:</b> ${esc(out.err.slice(0,5).join(' · '))}${out.err.length>5?' …':''}</p>`:''}
+ <p class="small muted">${out.sheets} hoja${out.sheets===1?'':'s'} leída${out.sheets===1?'':'s'}. Primeros pacientes:</p>${tbl(['Cirugía','Paciente','Procedimiento'],ex.map(p=>`<tr><td>${fd(p.f_cirugia)}</td><td>${esc(pqName(p))}<div class="small muted">${esc(p.tipo_doc)} ${esc(p.documento)}</div></td><td>${esc(p.procedimiento||'')}</td></tr>`),'stack')}</div>`,'html']],{},async()=>{
+  toast('Cargando pacientes…');const chunk=async(t,L)=>{for(let i=0;i<L.length;i+=300){const {error}=await sb.from(t).insert(L.slice(i,i+300));if(error)throw error}};
+  try{await chunk('posqx_pacientes',out.p);await chunk('posqx_seguimientos',out.s);await chunk('posqx_casos',out.c)}catch(e){toast('La carga se detuvo: '+errMsg(e),'bad');await reload('pqp','pqs','pqc');render();return false}
+  await reload('pqp','pqs','pqc');S.pqTab='bitacora';S.pqM=0;toast(`Se cargaron ${out.p.length} pacientes y ${out.s.length} llamadas.`);render();return true},`Cargar ${out.p.length} paciente${out.p.length===1?'':'s'}`)}
+function pqTpl(){const h=['Fecha de cirugía (dd/mm/aaaa)','Tipo de documento','Número de documento','Primer apellido','Segundo apellido','Primer nombre','Segundo nombre','Teléfono','EPS','Procedimiento','Cirujano'];
+ const csv='﻿'+h.join(';')+'\r\n'+['15/11/2026','CC','1098000000','PÉREZ','GÓMEZ','ANA','MARÍA','3000000000','NUEVA EPS','HERNIORRAFIA UMBILICAL','DR. EJEMPLO'].join(';')+'\r\n';
+ const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='Plantilla seguimiento posquirúrgico.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+function pqCsv(){const y=S.pqY||curYear(),m=S.pqM===undefined?new Date().getMonth()+1:S.pqM,L=pqBitRows(y,m),q=x=>`"${String(x??'').replace(/"/g,'""')}"`;
+ const st=(p,n)=>{const s=pqState(p,n);return s.st==='ok'?fdr(s.seg.fecha):s.st==='cl'?'No localizado':s.st==='venc'?`VENCIDO (${s.late} días)`:s.st==='hoy'?'HACER HOY':'Programado '+fdr(s.due)};
+ const inf=(p,n)=>{const s=pqState(p,n);return s.seg&&s.st==='ok'?(s.seg.posible_inf?'SI':'NO'):''};
+ const lines=[['Fecha de cirugía','Tipo doc.','Documento','Primer apellido','Segundo apellido','Primer nombre','Segundo nombre','Teléfono','EPS','Procedimiento','Cirujano','1.er seguimiento (10 días)','¿Posible infección?','2.º seguimiento (30 días)','¿Posible infección?']].concat(L.map(p=>[fdr(p.f_cirugia),p.tipo_doc,p.documento,p.apellido1,p.apellido2,p.nombre1,p.nombre2,p.telefono,p.eps,p.procedimiento,p.cirujano,st(p,1),inf(p,1),st(p,2),inf(p,2)]));
+ const csv='﻿'+lines.map(l=>l.map(q).join(';')).join('\r\n'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+ a.href=u;a.download=`Bitácora seguimiento posquirúrgico ${m?ML[m-1]+' ':''}${y}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 
 /* Cronogramas anuales (capacitaciones, seguridad del paciente, PCI y PROA) */
 const CRONOS={capacitaciones:{t:'Cronograma anual de capacitaciones',d:'Programación mensual de las capacitaciones del año y su ejecución.',act:'Tema de la capacitación',cat:'Dirigido a',catPh:'Ej.: Todo el personal asistencial',nuevo:'Nueva capacitación',file:'Cronograma capacitaciones'},
@@ -1443,11 +1621,11 @@ function crumbs(){const parts=[`<button data-act="nav" data-m="inicio">Inicio</b
  else parts[0]='<b>Inicio</b>';
  return parts.join('<span aria-hidden="true">›</span>');}
 function navHTML(){let h=`<button class="nv ${S.mod==='inicio'?'on':''}" data-act="nav" data-m="inicio">${ico('home')}Inicio</button>`;
- if(!isAdmin()){accessList().forEach(k=>{const [m,s]=k.split('/'),on=S.mod===m&&S.sec===s;h+=`<button class="nv ${on?'on':''}" data-act="nav" data-m="${m}" data-s="${s}">${ico(m)}${esc(secName(m,s))}</button>`});return h}
+ if(!isAdmin()){accessList().forEach(k=>{const [m,s]=k.split('/'),on=S.mod===m&&S.sec===s;h+=`<button class="nv ${on?'on':''}" data-act="nav" data-m="${m}" data-s="${s}">${ico(m)}<span>${esc(secName(m,s))}${secBadge(m,s)}</span></button>`});return h}
  const gOn=GRP.mods.includes(S.mod)||S.grpOpen;let gDone=false;
  MODS.forEach(m=>{if(GRP.mods.includes(m.id)){if(gDone)return;gDone=true;
    h+=`<button class="nv ${GRP.mods.includes(S.mod)?'on':''}" data-act="grp" aria-expanded="${gOn}">${ico('calidad')}<span>${esc(GRP.nom)}</span></button>`;
-   if(gOn)h+=`<div class="subs">${GRP.mods.map(id=>{const g=modBy(id),on=S.mod===id;return `<button class="sb sbm ${on?'on':''}" data-act="nav" data-m="${id}" aria-expanded="${on&&g.secs.length>1}">${ico(id)}${esc(GRP.lbl[id]||g.nom)}</button>`+(on&&g.secs.length>1?`<div class="subs2">${g.secs.map(s=>`<button class="sb ${S.sec===s[0]?'cur':''}" data-act="nav" data-m="${id}" data-s="${s[0]}">${esc(s[1])}</button>`).join('')}</div>`:'')}).join('')}</div>`;return}
+   if(gOn)h+=`<div class="subs">${GRP.mods.map(id=>{const g=modBy(id),on=S.mod===id;return `<button class="sb sbm ${on?'on':''}" data-act="nav" data-m="${id}" aria-expanded="${on&&g.secs.length>1}">${ico(id)}${esc(GRP.lbl[id]||g.nom)}${on?'':secBadge(id,'posqx')}</button>`+(on&&g.secs.length>1?`<div class="subs2">${g.secs.map(s=>`<button class="sb ${S.sec===s[0]?'cur':''}" data-act="nav" data-m="${id}" data-s="${s[0]}">${esc(s[1])}${secBadge(id,s[0])}</button>`).join('')}</div>`:'')}).join('')}</div>`;return}
   const on=S.mod===m.id;h+=`<button class="nv ${on?'on':''}" data-act="nav" data-m="${m.id}" aria-expanded="${on}">${ico(m.id)}${esc(m.nom)}</button>`;
   if(on&&m.secs.length>1)h+=`<div class="subs">${m.secs.map(s=>`<button class="sb ${S.sec===s[0]?'on':''}" data-act="nav" data-m="${m.id}" data-s="${s[0]}">${esc(s[1])}</button>`).join('')}</div>`});
  h+=`<button class="nv ${S.mod==='usuarios'?'on':''}" data-act="nav" data-m="usuarios">${ico('usuarios')}Usuarios</button>`;
@@ -1459,7 +1637,7 @@ const VIEWS={'indicadores/resumen':vIndResumen,...Object.fromEntries(Object.keys
 'ambiental/rh1':vRH1,'ambiental/limpieza':vLimpieza,
 'iaas/programa':()=>pageHead('Plan / Programa PCI y PROA','Programas de prevención de infecciones y de uso racional de antimicrobianos.')+docRepo(d=>d.mod==='iaas'&&d.sec==='programa',{def:'iaas|programa',title:'Documentos de los programas'}),
 'iaas/protocolos':()=>pageHead('Protocolos de Bioseguridad','Manual y protocolos de bioseguridad vigentes.')+docRepo(d=>d.sec==='protocolos',{def:'iaas|protocolos',title:'Protocolos'}),
-'iaas/cronograma':()=>vCrono('iaas'),'iaas/higiene':vHigiene,'cove/documentos':()=>pageHead('COVE · Comité de Vigilancia Epidemiológica','Actas, documentos y seguimiento de los eventos de interés en salud pública.')+docRepo(d=>d.mod==='cove',{def:'cove|documentos',title:'Documentos y actas del COVE'}),'iaas/seguimiento':vSeguimiento,'sst/peligros':vPeligros,'sst/emergencias':vEmergencias,'sst/comites':vComites,'sst/accidentes':vAccidentes,'capacitaciones/actividades':vCap,'capacitaciones/cronograma':()=>vCrono('capacitaciones')};
+'iaas/cronograma':()=>vCrono('iaas'),'iaas/higiene':vHigiene,'iaas/posqx':vPosqx,'cove/documentos':()=>pageHead('COVE · Comité de Vigilancia Epidemiológica','Actas, documentos y seguimiento de los eventos de interés en salud pública.')+docRepo(d=>d.mod==='cove',{def:'cove|documentos',title:'Documentos y actas del COVE'}),'iaas/seguimiento':vSeguimiento,'sst/peligros':vPeligros,'sst/emergencias':vEmergencias,'sst/comites':vComites,'sst/accidentes':vAccidentes,'capacitaciones/actividades':vCap,'capacitaciones/cronograma':()=>vCrono('capacitaciones')};
 function view(){S.repo=null;
  if(S.mod==='inicio')return vInicio();
  if(S.mod==='usuarios')return isAdmin()?vUsuarios():vNoAuth();
@@ -1583,6 +1761,18 @@ document.addEventListener('click',async e=>{if(S.novOpen&&!e.target.closest('.no
  case 'cr-copy':crCopy(b.dataset.c);break;
  case 'cr-csv':crCsv(b.dataset.c);break;
  case 'dz-clear':{const inp=b.closest('.fld')?.querySelector('input[type=file]');if(inp){inp.value='';dzShow(inp)}break}
+ case 'pq-tab':S.pqTab=id;render();break;
+ case 'pq-new':pqForm();break;
+ case 'pq-edit':pqForm(id);break;
+ case 'pq-imp':pqImport();break;
+ case 'pq-tpl':pqTpl();break;
+ case 'pq-csv':pqCsv();break;
+ case 'pq-seg':closeModal();pqSegForm(id,b.dataset.k?Number(b.dataset.k):null);break;
+ case 'pq-segedit':{const x=DB.pqs.find(v=>v.id===id);if(x){closeModal();pqSegForm(x.pac_id,null,id)}break}
+ case 'pq-segdel':{const x=DB.pqs.find(v=>v.id===id);if(x&&isAdmin()){closeModal();openConfirm('Eliminar llamada',`Se eliminará el registro de la llamada del ${fdr(x.fecha)}.`,async()=>{const {error}=await sb.from('posqx_seguimientos').delete().eq('id',id);if(error){toast(errMsg(error),'bad');return}await reload('pqs','pqc');toast('Llamada eliminada.');render();pqVer(x.pac_id)},'Eliminar')}break}
+ case 'pq-ver':pqVer(id);break;
+ case 'pq-caso':pqCasoForm(id);break;
+ case 'pq-del':{const p=DB.pqp.find(x=>x.id===id);if(p&&isAdmin())openConfirm('Eliminar paciente',`Se eliminará a ${pqName(p)} de la bitácora, con sus llamadas y signos de alarma. No se puede deshacer.`,async()=>{const {error}=await sb.from('posqx_pacientes').delete().eq('id',id);if(error){toast(errMsg(error),'bad');return}await reload('pqp','pqs','pqc');toast('Paciente eliminado.');render()},'Eliminar');break}
  case 'hm-new':hmForm();break;
  case 'hm-edit':hmForm(id);break;
  case 'hm-ver':hmVer(id);break;
@@ -1629,6 +1819,11 @@ document.addEventListener('change',async e=>{const t=e.target;
  else if(t.dataset.fres!==undefined){S.fres=t.value;render()}
  else if(t.dataset.year!==undefined){S.year=Number(t.value);render()}
  else if(t.dataset.ftipo!==undefined){S.ftipo=t.value;render()}
+ else if(t.dataset.pqy!==undefined){S.pqY=Number(t.value);render()}
+ else if(t.dataset.pqm!==undefined){S.pqM=Number(t.value);render()}
+ else if(t.dataset.pqg!==undefined){S.pqG=t.value;render()}
+ else if(t.dataset.pqe!==undefined){S.pqE=t.value;render()}
+ else if(t.dataset.pqcf!==undefined){S.pqCF=t.value;render()}
  else if(t.dataset.cryear!==undefined){S.crYear=Number(t.value);render()}
  else if(t.dataset.hmmes!==undefined){S.hmMes=Number(t.value)||0;render()}
  else if(t.dataset.hmserv!==undefined){S.hmServ=t.value;render()}});
