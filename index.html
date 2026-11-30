@@ -461,7 +461,7 @@ function docRepo(base,opt={}){
  <div class="sec-h"><h2>${esc(opt.title||'Documentos')}</h2><div class="acts">${opt.showMod&&isAdmin()?`<button class="btn ghost" data-act="nav" data-m="calidad" data-s="codificacion">Codificación</button>`:''}${canDoc()?`<button class="btn pri" data-act="doc-new">${ico('plus')}Nuevo documento</button>`:''}</div></div>
  <div class="filters">
   <label class="fld fq"><span>Buscar</span><input type="search" data-flt="q" placeholder="Código o nombre del documento"></label>
-  ${opt.showMod?`<label class="fld"><span>Área</span><select data-flt="proc"><option value="">Todos</option>${procsOrd().map(p=>`<option value="${esc(p.nombre)}">${esc((p.sigla?p.sigla+' – ':'')+p.nombre)}</option>`).join('')}</select></label>`:''}
+  ${opt.showMod?`<label class="fld"><span>Área</span><select data-flt="proc"><option value="">Todos</option>${procsOrd().map(p=>`<option value="${esc(p.nombre)}">${esc(p.nombre)}</option>`).join('')}</select></label>`:''}
   <label class="fld"><span>Tipo</span><select data-flt="tipo"><option value="">Todos</option>${tdocOrd().map(t=>`<option value="${esc(t.sigla)}">${esc(t.sigla+' – '+t.nombre)}</option>`).join('')}</select></label>
   <label class="fld"><span>Vigencia</span><select data-flt="vig"><option value="">Todos</option><option>Vigente</option><option>Por vencer</option><option>Vencido</option>${canDoc()?'<option value="Obsoleto">Obsoletos (archivo)</option>':''}</select></label>
  </div><div id="repo-alert"></div><div id="repo-body"></div></section>`;}
@@ -511,9 +511,9 @@ function updCodPrev(){const f=document.getElementById('mform'),box=document.getE
  box.innerHTML=`<span class="muted small">Código asignado</span><div class="codebig ${taken?'bad':''}">${esc(c)}</div>${taken?'<span class="err">Este código ya está asignado a otro documento. Cambie el consecutivo.</span>':`<span class="muted small">${esc(DB.procs.find(x=>x.sigla===p)?.nombre||'')} · ${esc(td?.nombre||'')}</span>`}`;}
 async function docForm(id){const d=id?DB.docs.find(x=>x.id===id):null;
  const secs=isAdmin()?DOCSECS:DOCSECS.filter(x=>x[0].startsWith('sst|'));
- const procOpts=procsOrd().filter(p=>isAdmin()||p.sigla==='SS').map(p=>p.sigla?[p.sigla,`${p.sigla} – ${p.nombre}`]:['',`${p.nombre} (sin sigla: asígnela en Codificación)`,true]);
- const tOpts=tdocOrd().map(t=>[t.sigla,`${t.sigla} – ${t.nombre}`]);
- const areaOpts=[['','Seleccione…'],...procsOrd().map(p=>[p.nombre,(p.sigla?p.sigla+' – ':'')+p.nombre])];
+ const procOpts=procsOrd().filter(p=>isAdmin()||p.sigla==='SS').map(p=>p.sigla?[p.sigla,p.sigla]:['',`${p.nombre} (sin sigla: asígnela en Codificación)`,true]);
+ const tOpts=tdocOrd().map(t=>[t.sigla,t.sigla]);
+ const areaOpts=[['','Seleccione…'],...procsOrd().map(p=>[p.nombre,p.nombre])];
  const archF=d&&d.archivo?['archivo','Nueva versión para consulta (PDF recomendado)','file']:['archivo','Archivo para consulta (PDF recomendado: es el que ven los colaboradores)','file'];
  const editF=['archivo_edit',d&&d.archivo_edit?'Reemplazar archivo editable (Word o Excel)':'Archivo editable (Word o Excel) · solo lo pueden descargar los administradores','file',null,OPT];
  const fields=d?[
