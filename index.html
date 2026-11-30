@@ -96,6 +96,10 @@ span.crb,i.crb{cursor:default}.crb.p{border:2px solid var(--pri);color:var(--pri
 button.crb:hover{filter:brightness(.95);border-style:solid}button.crb:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
 .crleg{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;font-size:13px}.crleg span{display:inline-flex;gap:6px;align-items:center}.crleg .crb{width:26px;height:22px;font-size:11px;font-style:normal}
 .btn.ic.danger{color:var(--bad)}.btn.ic.danger:hover{background:var(--bad-s);border-color:var(--bad)}
+.dz{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;min-height:64px;border:2px dashed var(--line);border-radius:12px;padding:12px 16px;cursor:pointer;transition:border-color .15s,background .15s}
+.dz:hover,.dz.over{border-color:var(--pri);background:var(--pri-soft)}.dz.over{border-style:solid}.dz:focus-within{outline:2px solid var(--pri);outline-offset:2px}
+.dz input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.dz-t{display:flex;gap:10px;align-items:center;color:var(--mute);font-size:14px;font-weight:400}.dz-t b{color:var(--ink);font-weight:600}.dz-t .i{transform:rotate(180deg);flex:none;color:var(--pri)}
+.dz-f{font-weight:600;font-size:14px;color:var(--ok);overflow-wrap:anywhere}.dz.has{border-color:var(--ok);border-style:solid}.dz-x{justify-self:start;font-size:13px;margin-top:2px}
 .hmsec{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px}.hmsec h3{font-size:16px}
 .hmsec-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .hmrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
@@ -414,12 +418,20 @@ const newBtn=(key,l,extra='')=>can('create')?`<button class="btn pri" data-act="
 
 /* ===== Forms / modal ===== */
 let MF=null;
+const dzHTML=(k,lab,multi,acc)=>`<div class="fld full"><span>${lab}</span><label class="dz"><input type="file" name="${k}"${multi?' multiple':''} accept="${acc}"><span class="dz-t">${ico('dl')}<span><b>Arrastre ${multi?'los archivos':'el archivo'} aquí</b> o haga clic para buscar${multi?'los':'lo'}</span></span><span class="dz-f" aria-live="polite"></span></label><button type="button" class="linkbtn dz-x" data-act="dz-clear" hidden>Quitar ${multi?'archivos':'archivo'}</button></div>`;
+function dzShow(inp){const fl=inp.closest('.fld'),z=inp.closest('.dz');if(!z)return;const fs=[...(inp.files||[])];z.querySelector('.dz-f').textContent=fs.length?fs.map(f=>f.name).join(', '):'';z.classList.toggle('has',fs.length>0);const x=fl&&fl.querySelector('.dz-x');if(x)x.hidden=!fs.length}
+document.addEventListener('dragover',e=>{if(!e.dataTransfer||![...e.dataTransfer.types].includes('Files'))return;e.preventDefault();const z=e.target.closest&&e.target.closest('.dz');e.dataTransfer.dropEffect=z?'copy':'none';document.querySelectorAll('.dz.over').forEach(x=>{if(x!==z)x.classList.remove('over')});if(z)z.classList.add('over')});
+document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('.dz');if(z&&!z.contains(e.relatedTarget))z.classList.remove('over')});
+document.addEventListener('drop',e=>{if(!e.dataTransfer||![...e.dataTransfer.types].includes('Files'))return;e.preventDefault();document.querySelectorAll('.dz.over').forEach(x=>x.classList.remove('over'));
+ const z=e.target.closest&&e.target.closest('.dz');if(!z){if(document.querySelector('.dz'))toast('Suelte el archivo sobre el recuadro punteado.','bad');return}
+ const inp=z.querySelector('input[type=file]'),fs=[...e.dataTransfer.files];if(!fs.length)return;const dt=new DataTransfer();(inp.multiple?[...(inp.files||[]),...fs]:fs.slice(0,1)).forEach(f=>dt.items.add(f));inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}));
+ if(!inp.multiple&&fs.length>1)toast('Aquí va un solo archivo: se adjuntó el primero.','bad')});
+document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('.dz input[type=file]'))dzShow(e.target)});
 function fieldHTML(f,v){const [k,l,t,o,opt]=f;let val=v??'';
  if(t==='select')return `<label class="fld"><span>${esc(l)}</span><select name="${k}">${o.map(x=>{const [a,b,dis]=Array.isArray(x)?x:[x,x];return `<option value="${esc(a)}"${String(val)===String(a)?' selected':''}${dis?' disabled':''}>${esc(b)}</option>`}).join('')}</select></label>`;
  if(t==='textarea')return `<label class="fld full"><span>${esc(l)}${opt?' <small>(opcional)</small>':''}</span><textarea name="${k}" rows="3"${opt?'':' required'}>${esc(val)}</textarea></label>`;
  if(t==='check')return `<label class="chk full"><input type="checkbox" name="${k}"${val?' checked':''}><span>${esc(l)}</span></label>`;
- if(t==='file')return `<label class="fld full"><span>${esc(l)}</span><input type="file" name="${k}" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg"></label>`;
- if(t==='files')return `<label class="fld full"><span>${esc(l)} <small>(opcional, puede elegir varios)</small></span><input type="file" name="${k}" multiple accept=".pdf,.xls,.xlsx,.csv,.doc,.docx,.png,.jpg,.jpeg"></label>`;
+ if(t==='file'||t==='files')return dzHTML(k,t==='files'?`${esc(l)} <small>(opcional, puede elegir varios)</small>`:esc(l),t==='files',t==='files'?'.pdf,.xls,.xlsx,.csv,.doc,.docx,.png,.jpg,.jpeg':'.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg');
  if(t==='note')return `<p class="note full">${esc(l)}</p>`;
  if(t==='html')return `<div class="full">${l}</div>`;
  if(t==='checks')return `<div class="fld full"><span>${esc(l)}</span><div class="cargos">${o.map(([a,b2])=>`<label class="chk"><input type="checkbox" name="${k}" value="${esc(a)}"${(Array.isArray(val)?val:[]).includes(a)?' checked':''}><span>${esc(b2)}</span></label>`).join('')}</div></div>`;
@@ -1364,6 +1376,7 @@ document.addEventListener('click',async e=>{if(S.novOpen&&!e.target.closest('.no
  case 'cr-cell':if(isAdmin())crCell(id,Number(b.dataset.k));break;
  case 'cr-copy':crCopy(b.dataset.c);break;
  case 'cr-csv':crCsv(b.dataset.c);break;
+ case 'dz-clear':{const inp=b.closest('.fld')?.querySelector('input[type=file]');if(inp){inp.value='';dzShow(inp)}break}
  case 'hm-new':hmForm();break;
  case 'hm-edit':hmForm(id);break;
  case 'hm-ver':hmVer(id);break;
