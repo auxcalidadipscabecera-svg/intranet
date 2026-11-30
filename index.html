@@ -117,6 +117,9 @@ tr.dim td{opacity:.6}
 .pqmiss{display:flex;gap:12px;align-items:flex-start;border-color:var(--bad)!important;background:var(--bad-s)!important;color:var(--ink);margin-bottom:14px}.pqmiss>.i{color:var(--bad);flex:none;margin-top:2px}
 .pqdays{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;margin-top:8px}.pqday{display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:600;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 10px}
 .huella{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--mute);margin-top:6px}.huella .i{width:14px;height:14px;flex:none}.huella b{color:var(--ink);font-weight:600}
+.modal.nudge{animation:nudge .35s ease}@keyframes nudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@media (prefers-reduced-motion:reduce){.modal.nudge{animation:none;outline:3px solid var(--pri)}}
+.mguard{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 20px 0;padding:12px 14px;border-radius:10px;background:var(--warn-s,#FFF4DE);border:1px solid var(--warn);font-size:14px}.mguard>.i{color:var(--warn);flex:none}.mguard>div:not(.acts){flex:1 1 220px}
 .hmsec{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px}.hmsec h3{font-size:16px}
 .hmsec-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .hmrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
@@ -519,10 +522,15 @@ function openForm(title,fields,vals,onSave,btn='Guardar'){
  MF={fields,onSave};
  document.getElementById('modal').innerHTML=`<div class="mback" data-act="mback"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="mh"><h2>${esc(title)}</h2><button class="iconbtn" data-act="modal-close" aria-label="Cerrar">${ico('x')}</button></div>
  <form id="mform" class="fgrid" novalidate>${fields.map(f=>fieldHTML(f,vals[f[0]])).join('')}<div class="mf full"><button type="button" class="btn ghost" data-act="modal-close">Cancelar</button><button class="btn pri" type="submit">${ico('check')}${esc(btn)}</button></div></form></div></div>`;
+ const mf=document.getElementById('mform'),dirt=e=>{if(MF&&e.isTrusted)MF.dirty=true};mf.addEventListener('input',dirt);mf.addEventListener('change',dirt);
  const first=document.querySelector('#mform input,#mform select,#mform textarea');if(first)first.focus();}
 function openConfirm(title,msg,onYes,yes='Confirmar'){MF={onYes};
  document.getElementById('modal').innerHTML=`<div class="mback" data-act="mback"><div class="modal" role="alertdialog" aria-modal="true" style="width:min(460px,100%)"><div class="mh"><h2>${esc(title)}</h2></div><div style="padding:20px;display:grid;gap:18px"><p>${esc(msg)}</p><div class="mf"><button class="btn ghost" data-act="modal-close">Cancelar</button><button class="btn pri" data-act="confirm-yes">${esc(yes)}</button></div></div></div></div>`;}
 function closeModal(){document.getElementById('modal').innerHTML='';MF=null}
+function askClose(){if(!MF||!MF.dirty){closeModal();return}const m=document.querySelector('#modal .modal');if(!m)return closeModal();if(m.querySelector('.mguard')){m.querySelector('[data-act=mguard-stay]').focus();return}
+ const g=document.createElement('div');g.className='mguard';g.setAttribute('role','alert');g.innerHTML=`${ico('alert')}<div><b>Tiene cambios sin guardar.</b> Si sale ahora, se pierden los datos que escribió.</div><div class="acts"><button type="button" class="btn sm" data-act="mguard-stay">Seguir editando</button><button type="button" class="btn sm ghost" data-act="mguard-leave">Salir sin guardar</button></div>`;
+ m.insertBefore(g,m.children[1]||null);g.querySelector('[data-act=mguard-stay]').focus()}
+function nudgeModal(){const m=document.querySelector('#modal .modal');if(!m)return;m.classList.remove('nudge');void m.offsetWidth;m.classList.add('nudge')}
 function toast(m,k=''){const t=document.createElement('div');t.className='toast '+k;t.textContent=m;document.getElementById('toasts').appendChild(t);setTimeout(()=>t.remove(),k==='bad'?6000:3600)}
 
 function entForm(key,id,extra={}){const c=ENT[key],kf=c.key||'id',row=id?DB[c.k].find(r=>String(r[kf])===String(id)):null;
@@ -1776,7 +1784,7 @@ function askNewPassword(fromEmail){openForm(fromEmail?'Cree su nueva contraseña
 /* ===== Events ===== */
 document.addEventListener('click',async e=>{if(S.novOpen&&!e.target.closest('.novp')&&!e.target.closest('[data-act=nov]')&&!e.target.closest('#modal')){S.novOpen=false;render()}
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
- if(a==='mback'){if(e.target===b)closeModal();return}
+ if(a==='mback'){if(e.target===b)nudgeModal();return}
  switch(a){
  case 'pm-sel':pmSel(id);break;
  case 'nav':if(!GRP.mods.includes(b.dataset.m))S.grpOpen=false;go(b.dataset.m,b.dataset.s);break;
@@ -1793,7 +1801,9 @@ document.addEventListener('click',async e=>{if(S.novOpen&&!e.target.closest('.no
  case 'forgot':openForm('Recuperar contraseña',[['info','Le enviaremos un correo con un enlace para crear una nueva contraseña.','info'],['email','Correo electrónico','email']],{email:document.getElementById('lg-email')?.value||''},async v=>{
    const {error}=await sb.auth.resetPasswordForEmail(v.email,{redirectTo:location.origin+location.pathname});
    if(error){toast(errMsg(error),'bad');return false}toast('Si el correo está registrado, recibirá el enlace en unos minutos. Revise también la carpeta de spam.');return true},'Enviar enlace');break;
- case 'modal-close':closeModal();break;
+ case 'modal-close':askClose();break;
+ case 'mguard-stay':{const g=document.querySelector('#modal .mguard');if(g)g.remove();const f=document.querySelector('#mform input,#mform select,#mform textarea');if(f)f.focus();break}
+ case 'mguard-leave':closeModal();break;
  case 'vw-close':closeViewer();break;
  case 'confirm-yes':{const f=MF?.onYes;closeModal();if(f)f();break}
  case 'doc-new':if(canDoc())docForm();break;
@@ -1928,7 +1938,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   await reload('att');S.last={tid:t.id,nota:data.nota,ok:data.ok};render();window.scrollTo(0,0);}});
 document.addEventListener('keydown',e=>{const vw=document.getElementById('viewer');
  if(vw&&vw.innerHTML){if(e.key==='Escape'){closeViewer();return}if(document.body.classList.contains('noprint')&&(e.ctrlKey||e.metaKey)&&['p','s'].includes(e.key.toLowerCase())){e.preventDefault();toast('Este documento es de solo consulta: no se puede imprimir ni descargar.','bad');return}}
- if(e.key==='Escape'&&document.getElementById('modal').innerHTML)closeModal()});
+ if(e.key==='Escape'&&document.getElementById('modal').innerHTML)askClose()});
 document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#viewer'))e.preventDefault()});
 
 /* ===== Start ===== */
