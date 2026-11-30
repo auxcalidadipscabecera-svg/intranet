@@ -106,6 +106,14 @@ button.crb:hover{filter:brightness(.95);border-style:solid}button.crb:focus-visi
 .dz-f{font-weight:600;font-size:14px;color:var(--ok);overflow-wrap:anywhere}.dz.has{border-color:var(--ok);border-style:solid}.dz-x{justify-self:start;font-size:13px;margin-top:2px}
 .nbadge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#E5484D;color:#fff;font-size:11.5px;font-weight:700;margin-left:6px;vertical-align:1px}
 .pqc.ok{color:var(--ok);font-weight:600;white-space:nowrap}.pqc.cl{color:var(--mute);font-size:13px}
+.flbl{display:block;font-size:14px;font-weight:600;color:var(--ink);margin-bottom:8px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.rcard{position:relative;display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--card)}
+.rcard input{margin-top:3px;width:18px;height:18px;accent-color:var(--pri);flex:none}.rcard span{display:grid;gap:3px}.rcard small{color:var(--mute);font-size:12.5px;line-height:1.4}
+.rcard:has(input:checked){border-color:var(--pri);background:var(--pri-soft)}.rcard:has(input:disabled){opacity:.5;cursor:not-allowed}.rcard:focus-within{outline:2px solid var(--pri);outline-offset:2px}
+.ulist{display:grid;gap:12px;max-height:260px;overflow:auto;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.ulist .chk{font-size:14px}
+.uchip{display:inline-block;font-size:11.5px;font-weight:600;color:var(--pri);background:var(--pri-soft);border-radius:6px;padding:1px 7px}
+tr.dim td{opacity:.6}
 .hmsec{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px}.hmsec h3{font-size:16px}
 .hmsec-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .hmrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
@@ -491,7 +499,7 @@ document.addEventListener('drop',e=>{if(!e.dataTransfer||![...e.dataTransfer.typ
  const inp=z.querySelector('input[type=file]'),fs=[...e.dataTransfer.files];if(!fs.length)return;const dt=new DataTransfer();(inp.multiple?[...(inp.files||[]),...fs]:fs.slice(0,1)).forEach(f=>dt.items.add(f));inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}));
  if(!inp.multiple&&fs.length>1)toast('Aquí va un solo archivo: se adjuntó el primero.','bad')});
 document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('.dz input[type=file]'))dzShow(e.target)});
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.pqq!==undefined){S.pqQ=t.value;const el=document.getElementById('pq-body');if(el)el.innerHTML=pqBitBody(S.pqY||curYear(),S.pqM===undefined?new Date().getMonth()+1:S.pqM)}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.uq!==undefined){S.uQ=t.value;const p=t.selectionStart;render();const n=document.querySelector('[data-uq]');if(n){n.focus();n.setSelectionRange(p,p)}return}if(t.dataset&&t.dataset.pqq!==undefined){S.pqQ=t.value;const el=document.getElementById('pq-body');if(el)el.innerHTML=pqBitBody(S.pqY||curYear(),S.pqM===undefined?new Date().getMonth()+1:S.pqM)}});
 function fieldHTML(f,v){const [k,l,t,o,opt]=f;let val=v??'';
  if(t==='select')return `<label class="fld"><span>${esc(l)}</span><select name="${k}">${o.map(x=>{const [a,b,dis]=Array.isArray(x)?x:[x,x];return `<option value="${esc(a)}"${String(val)===String(a)?' selected':''}${dis?' disabled':''}>${esc(b)}</option>`}).join('')}</select></label>`;
  if(t==='textarea')return `<label class="fld full"><span>${esc(l)}${opt?' <small>(opcional)</small>':''}</span><textarea name="${k}" rows="3"${opt?'':' required'}>${esc(val)}</textarea></label>`;
@@ -1613,13 +1621,55 @@ async function publishWizard(btn){const m=wizValid(1)||wizValid(2)||wizValid(3);
  await reload('trainings','claves');S.sub=null;S.draft=null;if(isSST())S.ctab='gest';toast('Actividad publicada. Ya aparece en las pendientes de los colaboradores.');render();window.scrollTo(0,0);}
 
 /* ===== Usuarios ===== */
-function vUsuarios(){return pageHead('Usuarios','Personas con acceso a la intranet, su cargo y su rol.')+
- `<div class="info">Para agregar una persona: en Supabase entre a <b>Authentication → Users → Add user → Create new user</b>, escriba su correo y una contraseña inicial y marque <b>Auto Confirm User</b>. Después aparecerá en esta lista y aquí le asigna nombre, cargo y rol: <b>Auxiliar</b>, <b>Jefe o coordinador</b>, <b>SST</b> o <b>Administrador</b>. Para retirar el acceso, cambie su estado a <b>Inactivo</b>.</div>`+
- entTable('users',[...DB.users].sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre))))}
+const ROLEDESC={aux:'Consulta documentos, reporta eventos adversos (también anónimos) y accidentes de trabajo, y hace sus capacitaciones.',
+ jefe:'Todo lo del auxiliar, más planes de mejora con sus evidencias y el registro de los indicadores que se le asignen.',
+ sst:'Gestiona el Sistema de Seguridad y Salud en el Trabajo: peligros, emergencias, comités, indicadores SST, y documentos y capacitaciones de SST.',
+ admin:'Acceso completo: administra documentos, indicadores, programas, usuarios y permisos. Asígnelo solo al equipo de Calidad.'};
+const uPend=u=>!u.nombre||u.nombre===u.correo||!u.cargo;
+function uMenu(rol,ex){if(rol==='admin')return ['Todos los módulos y secciones'];
+ const L=[...(ACCESS[rol]||[])];if(rol==='jefe'&&ex.inds)ex.inds.forEach(id=>{const i=DB.ind.find(x=>x.id===id);const k='indicadores/'+(i?.mod||'calidad');if(i&&!L.includes(k))L.splice(L.indexOf('calidad/planes')+1,0,k)});
+ if(rol==='jefe'&&ex.inds&&DB.ind.some(i=>ex.inds.includes(i.id)&&/^hm_/.test(i.fuente||'')))L.push('iaas/higiene');if(ex.posqx)L.push('iaas/posqx');
+ return [...new Set(L)].map(k=>{const [m,s]=k.split('/'),md=modBy(m);return m==='indicadores'?'Indicadores › '+(IND_T[s]||s):(GRP.mods.includes(m)?(GRP.lbl[m]||md?.nom)+' › ':(md?.nom||m)+' › ')+secName(m,s)})}
+function uExtras(u){const inds=DB.ind.filter(i=>(i.resp_ids||[]).includes(u.id));const c=[];
+ if(u.posqx&&u.rol!=='admin')c.push('<span class="uchip">Seguimiento posquirúrgico</span>');
+ if(inds.length&&u.rol==='jefe')c.push(`<span class="uchip">${inds.length} indicador${inds.length===1?'':'es'}</span>`);return c.join('')}
+function vUsuarios(){const q=(S.uQ||'').toLowerCase(),fr=S.uR||'',fe=S.uE||'',all=[...DB.users];
+ const L=all.filter(u=>(!fr||(fr==='pend'?uPend(u):u.rol===fr))&&(!fe||u.estado===fe)&&(!q||[u.nombre,u.correo,u.cargo,u.area].join(' ').toLowerCase().includes(q)))
+  .sort((a,b)=>(uPend(b)-uPend(a))||String(a.nombre||a.correo).localeCompare(String(b.nombre||b.correo)));
+ const act=all.filter(u=>u.estado==='Activo'),cnt=r=>act.filter(u=>u.rol===r).length,pend=all.filter(uPend).length;
+ const rows=L.map(u=>`<tr${u.estado!=='Activo'?' class="dim"':''}><td><b>${esc(u.nombre&&u.nombre!==u.correo?u.nombre:'Sin nombre')}</b>${uPend(u)?' <span class="badge warn">Por configurar</span>':''}<div class="small muted">${esc(u.correo||'')}</div></td>
+  <td>${esc(u.cargo||'—')}<div class="small muted">${esc(u.area||'')}</div></td><td><span class="badge ${u.rol==='admin'?'':'neu'}">${esc(ROLES[u.rol]||u.rol)}</span><div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">${uExtras(u)}</div></td><td>${badge(u.estado)}</td>
+  <td class="ra"><button class="btn sm" data-act="u-perm" data-id="${u.id}">${ico('key')}Permisos</button></td></tr>`);
+ return pageHead('Usuarios y permisos','Defina qué puede ver y hacer cada persona en la intranet.')+
+ `<div class="tiles"><div class="tile pri"><div class="v">${act.length}</div><div class="l">Usuarios activos</div></div><div class="tile"><div class="v">${cnt('aux')}</div><div class="l">Auxiliares</div></div><div class="tile"><div class="v">${cnt('jefe')}</div><div class="l">Jefes o coordinadores</div></div><div class="tile"><div class="v">${cnt('sst')+cnt('admin')}</div><div class="l">SST y administradores</div></div>${pend?`<div class="tile warn"><div class="v">${pend}</div><div class="l">Por configurar</div></div>`:''}</div>`+
+ `<details class="card" style="padding:14px 18px;margin-bottom:14px"><summary style="cursor:pointer;font-weight:600">¿Cómo agrego a una persona nueva?</summary><ol class="small" style="margin:10px 0 0 18px;display:grid;gap:6px"><li>En Supabase, entre a <b>Authentication › Users › Add user › Create new user</b>.</li><li>Escriba su correo y una contraseña inicial, y marque <b>Auto Confirm User</b>.</li><li>La persona aparece en esta lista como <b>Por configurar</b>, con rol Auxiliar. Haga clic en <b>Permisos</b> para darle nombre, cargo, rol y permisos.</li><li>Para retirar el acceso, cambie su estado a <b>Inactivo</b>: ya no podrá entrar.</li></ol></details>`+
+ `<div class="filters"><label class="fld" style="flex:1 1 220px"><span>Buscar</span><input type="search" data-uq value="${esc(S.uQ||'')}" placeholder="Nombre, correo, cargo o área"></label>
+ <label class="fld" style="flex:0 0 220px"><span>Rol</span><select data-ur><option value="">Todos</option>${ROLESL.map(([k,l])=>`<option value="${k}"${fr===k?' selected':''}>${esc(l)}</option>`).join('')}<option value="pend"${fr==='pend'?' selected':''}>Por configurar</option></select></label>
+ <label class="fld" style="flex:0 0 150px"><span>Estado</span><select data-ue><option value="">Todos</option><option${fe==='Activo'?' selected':''}>Activo</option><option${fe==='Inactivo'?' selected':''}>Inactivo</option></select></label></div>`+
+ `<p class="muted small" style="margin-bottom:10px">${L.length} usuario${L.length===1?'':'s'}</p>`+tbl(['Usuario','Cargo y área','Rol y permisos','Estado',''],rows,'stack','No hay usuarios con esos filtros.')}
+function uPermForm(id){const u=DB.users.find(x=>x.id===id);if(!u)return;const me=u.id===S.user.id,myInds=DB.ind.filter(i=>(i.resp_ids||[]).includes(u.id)).map(i=>i.id);
+ const rolCards=`<div class="full"><span class="flbl">Rol</span><div class="rgrid" role="radiogroup" aria-label="Rol">${ROLESL.map(([k,l])=>`<label class="rcard"><input type="radio" name="u_rol" value="${k}"${u.rol===k?' checked':''}${me&&k!=='admin'?' disabled':''}><span><b>${esc(l)}</b><small>${esc(ROLEDESC[k])}</small></span></label>`).join('')}</div>${me?'<p class="small muted" style="margin-top:6px">No puede quitarse a usted misma el rol de administrador.</p>':''}</div>`;
+ const indList=DB.ind.length?Object.keys(IND_T).filter(c=>DB.ind.some(i=>(i.mod||'calidad')===c)).map(c=>`<div class="ugrp"><div class="small muted" style="font-weight:600;margin-bottom:4px">${esc(IND_T[c])}</div>${DB.ind.filter(i=>(i.mod||'calidad')===c).map(i=>`<label class="chk"><input type="checkbox" name="u_ind" value="${i.id}"${myInds.includes(i.id)?' checked':''}><span>${esc(i.nom)}</span></label>`).join('')}</div>`).join(''):'<p class="small muted">Aún no hay indicadores creados.</p>';
+ const extras=`<div class="full"><span class="flbl">Permisos adicionales</span><div style="display:grid;gap:12px">
+  <label class="chk"><input type="checkbox" name="u_posqx"${u.posqx?' checked':''}><span><b>Seguimiento posquirúrgico</b><br><small class="muted">Puede ver los datos de los pacientes operados y registrar las llamadas de seguimiento (PCI y PROA).</small></span></label>
+  <div id="u-inds"><b class="small">Indicadores que puede registrar</b><p class="small muted" style="margin:2px 0 8px">Solo para jefes o coordinadores: registran el numerador de estos indicadores cada periodo.</p><div class="ulist">${indList}</div></div></div></div>`;
+ openForm(`Permisos · ${u.nombre&&u.nombre!==u.correo?u.nombre:u.correo}`,[['html',`<p class="small muted full">${esc(u.correo||'')}</p>`,'html'],['nombre','Nombre completo','text'],['cargo','Cargo','text'],['area','Área o servicio','text',null,OPT],['estado','Estado','select',me?['Activo']:['Activo','Inactivo']],
+  ['html',rolCards,'html'],['html',extras,'html'],['html','<div class="full codebox" id="u-prev"></div>','html']],
+  Object.assign({},u,{nombre:u.nombre&&u.nombre!==u.correo?u.nombre:''}),async v=>{const f=document.getElementById('mform'),rol=f.querySelector('input[name=u_rol]:checked')?.value||u.rol,posqx=f.querySelector('input[name=u_posqx]').checked,inds=[...f.querySelectorAll('input[name=u_ind]:checked')].map(x=>x.value);
+  if(me&&(rol!=='admin'||v.estado!=='Activo')){toast('No puede quitarse su propio acceso de administradora.','bad');return false}
+  const ok=await dbSave('users',{nombre:v.nombre.trim(),cargo:v.cargo.trim(),area:(v.area||'').trim()||null,estado:v.estado,rol,posqx:rol!=='admin'&&posqx},u.id);if(!ok)return false;
+  const want=rol==='jefe'?inds:[];let fails=0;
+  for(const i of DB.ind){const has=(i.resp_ids||[]).includes(u.id),should=want.includes(i.id);if(has===should)continue;
+   const ids=should?[...(i.resp_ids||[]),u.id]:(i.resp_ids||[]).filter(x=>x!==u.id);const {error}=await sb.from('indicadores').update({resp_ids:ids}).eq('id',i.id);if(error)fails++}
+  await reload('ind');toast(fails?`Se guardó el usuario, pero ${fails} indicador${fails===1?'':'es'} no se pudieron actualizar.`:'Permisos actualizados. La persona los verá la próxima vez que entre o recargue la página.',fails?'bad':undefined);render();return true},'Guardar permisos');
+ const f=document.getElementById('mform'),sync=()=>{const rol=f.querySelector('input[name=u_rol]:checked')?.value||u.rol,posqx=f.querySelector('input[name=u_posqx]'),inds=[...f.querySelectorAll('input[name=u_ind]:checked')].map(x=>x.value);
+  const ib=document.getElementById('u-inds');ib.style.opacity=rol==='jefe'?'':'.45';ib.querySelectorAll('input').forEach(x=>x.disabled=rol!=='jefe');posqx.disabled=rol==='admin';
+  const L=uMenu(rol,{posqx:posqx.checked,inds});document.getElementById('u-prev').innerHTML=`<b>Lo que verá en el menú</b><ul class="small" style="margin:6px 0 0 18px;display:grid;gap:2px">${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`};
+ f.addEventListener('change',sync);sync()}
 
 /* ===== Navigation, shell, auth screens ===== */
 const SECDESC={'calidad/listado':'Consulte y descargue los documentos vigentes de la institución.','calidad/planes':'Registre planes de mejora y suba las evidencias de cumplimiento.','seguridad/eventos':'Reporte incidentes y eventos adversos, también de forma anónima.','sst/accidentes':'Reporte accidentes e incidentes de trabajo.','capacitaciones/actividades':'Realice sus capacitaciones y evaluaciones.','sst/peligros':'Matriz de peligros y valoración de riesgos (GTC 45).','sst/emergencias':'Plan de emergencias, brigada y documentos.','sst/comites':'COPASST, Comité de Convivencia y otros comités.','indicadores/sst':'Indicadores del Sistema de Gestión SST.'};
-const secName=(m,s)=>{const md=modBy(m),x=md&&md.secs.find(y=>y[0]===s);return m==='capacitaciones'?'Capacitaciones':x?x[1]:''};
+const secName=(m,s)=>{const md=modBy(m),x=md&&md.secs.find(y=>y[0]===s);return m==='capacitaciones'&&s==='actividades'?'Capacitaciones':x?x[1]:''};
 function crumbs(){const parts=[`<button data-act="nav" data-m="inicio">Inicio</button>`];
  if(S.mod==='usuarios')parts.push('<b>Usuarios</b>');
  else if(S.mod!=='inicio'){const m=modBy(S.mod),s=m.secs.find(x=>x[0]===S.sec);
@@ -1780,6 +1830,7 @@ document.addEventListener('click',async e=>{if(S.novOpen&&!e.target.closest('.no
  case 'pq-ver':pqVer(id);break;
  case 'pq-caso':pqCasoForm(id);break;
  case 'pq-del':{const p=DB.pqp.find(x=>x.id===id);if(p&&isAdmin())openConfirm('Eliminar paciente',`Se eliminará a ${pqName(p)} de la bitácora, con sus llamadas y signos de alarma. No se puede deshacer.`,async()=>{const {error}=await sb.from('posqx_pacientes').delete().eq('id',id);if(error){toast(errMsg(error),'bad');return}await reload('pqp','pqs','pqc');toast('Paciente eliminado.');render()},'Eliminar');break}
+ case 'u-perm':uPermForm(id);break;
  case 'hm-new':hmForm();break;
  case 'hm-edit':hmForm(id);break;
  case 'hm-ver':hmVer(id);break;
@@ -1826,6 +1877,8 @@ document.addEventListener('change',async e=>{const t=e.target;
  else if(t.dataset.fres!==undefined){S.fres=t.value;render()}
  else if(t.dataset.year!==undefined){S.year=Number(t.value);render()}
  else if(t.dataset.ftipo!==undefined){S.ftipo=t.value;render()}
+ else if(t.dataset.ur!==undefined){S.uR=t.value;render()}
+ else if(t.dataset.ue!==undefined){S.uE=t.value;render()}
  else if(t.dataset.pqy!==undefined){S.pqY=Number(t.value);render()}
  else if(t.dataset.pqm!==undefined){S.pqM=Number(t.value);render()}
  else if(t.dataset.pqg!==undefined){S.pqG=t.value;render()}
