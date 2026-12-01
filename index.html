@@ -361,6 +361,9 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 .actl{margin-top:6px}.actl summary{cursor:pointer;color:var(--pri)}.actl ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}.actl label{display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer}.actl input{margin-top:2px;width:16px;height:16px;accent-color:var(--ok);flex:none}.actl li.done span{text-decoration:line-through;color:var(--mute)}
 .actav{display:flex;align-items:center;min-width:0}.actav .prog{width:100%}.acti{display:flex;gap:8px;align-items:flex-start}.actck{flex:none;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;color:#fff;margin-top:1px}.actl li.done .actck{background:var(--ok);border-color:var(--ok)}.actl li.run .actck{border-color:var(--warn)}.actl li.done .actd{text-decoration:none;color:var(--mute)}.acts2{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:4px}.acts2 .prog{min-width:120px}.actl .acti{font-size:13px}
 .actl li.done span{text-decoration:none}
+.vw-xl{display:flex;flex-direction:column;height:calc(100vh - 100px);max-height:none;overflow:hidden}.vw-xl .xtabs{position:static;flex:none;max-height:28vh;overflow:auto}.vw-xl .xsheet{flex:1;min-height:0;overflow:auto}.vw-xl .xsheet[hidden]{display:none}.xtabs~.xsheet .xtbl thead th{top:0}
+.xtbl td{white-space:pre-wrap;overflow-wrap:anywhere;vertical-align:top;max-width:420px;min-width:48px;text-overflow:clip}.xtbl td.n{white-space:nowrap}
+.xtbl td{overflow-wrap:break-word;word-break:normal;min-width:90px}.xtbl thead th{z-index:4}.xtbl td:empty{min-width:48px}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div id="app"></div>
 <div id="modal"></div>
@@ -807,7 +810,7 @@ function parseCsv(t){const sep=(t.split('\n')[0].match(/;/g)||[]).length>(t.spli
   else if(ch==='"')q=true;else if(ch===sep){row.push(cur);cur=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(cur);rows.push(row);row=[];cur='';if(rows.length>=1500)break}else cur+=ch}
  if(cur||row.length){row.push(cur);rows.push(row)}return rows.map(r=>r.map(v=>v===''?undefined:{v,n:/^-?[\d.,]+$/.test(v)}))}
 function sheetsUI(sheets,wm){if(!sheets.length)return '<p class="vw-msg">El libro no tiene hojas visibles.</p>';
- const grid=s=>{const nr=s.rows.length,nc=Math.max(1,...s.rows.map(r=>r?r.length:0));if(!nr)return '<p class="muted" style="padding:16px">Esta hoja está vacía.</p>';
+ const grid=s=>{const nr=s.rows.length,nc=Math.max(1,...Array.from(s.rows,r=>r?r.length:0));if(!nr)return '<p class="muted" style="padding:16px">Esta hoja está vacía.</p>';
   const skip=new Set(),span={};s.merges.forEach(m=>{span[m.r1+','+m.c1]=m;for(let r=m.r1;r<=m.r2;r++)for(let c=m.c1;c<=m.c2;c++)if(r!==m.r1||c!==m.c1)skip.add(r+','+c)});
   let h=`<table class="xtbl"><thead><tr><th></th>${Array.from({length:nc},(_,c)=>`<th>${colL(c)}</th>`).join('')}</tr></thead><tbody>`;
   for(let r=0;r<nr;r++){h+=`<tr><th>${r+1}</th>`;for(let c=0;c<nc;c++){const k=r+','+c;if(skip.has(k))continue;const m=span[k],x=s.rows[r]&&s.rows[r][c];
