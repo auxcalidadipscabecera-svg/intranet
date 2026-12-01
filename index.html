@@ -1025,6 +1025,7 @@ function plLecciones(){const q=spNorm(S.plLQ||''),L=DB.planes.filter(p=>p.estado
 function plForm(id,extra){const p=id?DB.planes.find(x=>x.id===id):null,ad=isAdmin(),procs=[['','— Seleccione —'],...procsOrd().map(x=>[x.nombre,x.nombre]),['Varios procesos','Varios procesos']];
  openForm(p?'Editar datos del plan (Planear)':'Nuevo plan de mejora',[
   ['note','PLANEAR · Describa el hallazgo con datos: qué pasa, dónde, desde cuándo y cuál es su magnitud. Después del registro hará el análisis de causa raíz y formulará las acciones.','note'],
+  ...(p&&(p.sp_rows||[]).length?[['info','Plan vinculado a la matriz del paquete instruccional: los cambios en el hallazgo (factor), el responsable y el indicador se actualizan también en la matriz.','info']]:[]),
   ['origen','Origen','select',PL_ORIG],['fuente','Fuente o referencia (n.º de auditoría, evento, PQRS, indicador…)','text',null,OPT],
   ['proceso','Proceso','select',procs],['f_identificacion','Fecha de identificación','date'],
   ['hallazgo','Hallazgo o problema','textarea'],
@@ -1035,7 +1036,7 @@ function plForm(id,extra){const p=id?DB.planes.find(x=>x.id===id):null,ad=isAdmi
   Object.assign({origen:'Auditoría interna',f_identificacion:today()},extra||{},p||{}),async v=>{
   const row={origen:v.origen,fuente:v.fuente||null,proceso:v.proceso||null,f_identificacion:v.f_identificacion||null,hallazgo:v.hallazgo.trim(),meta:v.meta||null,indicador:v.indicador||null,limite:v.limite||null};
   if(ad)row.resp_id=v.resp_id||null;row.resp=v.resp||(row.resp_id?userBy(row.resp_id)?.nombre:'')||(!ad?S.user.nombre:'')||null;
-  if(p){const ok=await dbSave('planes',row,p.id);if(ok){toast('Datos del plan actualizados.');render()}return ok}
+  if(p){const ok=await dbSave('planes',row,p.id);if(ok){const lk=(p.sp_rows||[]).length;if(lk)await reload('spe','placc');toast('Datos del plan actualizados.'+(lk?' La matriz del paquete instruccional también se actualizó.':''));render()}return ok}
   const nid=crypto.randomUUID();const {error}=await sb.from('planes').insert(Object.assign({id:nid,estado:'Abierto',avance:0,phva:true},row));if(error){toast(errMsg(error),'bad');return false}
   await reload('planes');S.sub='plan:'+nid;toast('Plan registrado. Continúe con el análisis de causa raíz.');render();window.scrollTo(0,0);return true},p?'Guardar':'Registrar y continuar')}
 
@@ -1074,6 +1075,7 @@ function plAccForm(pid,aid){const p=DB.planes.find(x=>x.id===pid);if(!p)return;c
  if(!a&&p.phva!==false&&!plHasACR(p)){toast('Primero registre el análisis de causa raíz (Planear).','bad');return}
  openForm(a?'Editar acción':'Nueva acción de mejora',[
   ...(a?[]:[['html',`<div class="cr" style="margin:0"><span>Causa raíz que debe atacar la acción</span>${esc(p.causa_raiz||'—')}</div>`,'html']]),
+  ...((p.sp_rows||[]).length?[['info','Acción vinculada a la matriz del paquete instruccional: la estrategia, el responsable y el estado se actualizan también en la matriz.','info']]:[]),
   ['que','¿Qué se va a hacer? (acción concreta)','textarea'],['como','¿Cómo se hará? (actividades, método)','textarea',null,OPT],
   ['resp','Responsable de la acción','text'],['recursos','Recursos','text',null,OPT],['f_inicio','Fecha de inicio','date',null,OPT],['f_fin','Fecha de terminación','date'],
   ['estado','Estado','select',PA_EST],['avance','% de avance (0 a 100)','number',null,OPT],['obs','Observaciones o evidencia esperada','textarea',null,OPT]],
@@ -1081,7 +1083,8 @@ function plAccForm(pid,aid){const p=DB.planes.find(x=>x.id===pid);if(!p)return;c
   const av=Math.max(0,Math.min(100,Math.round(Number(v.avance)||0)));if(v.f_inicio&&v.f_fin&&v.f_fin<v.f_inicio){toast('La fecha de terminación no puede ser anterior a la de inicio.','bad');return false}
   const row={que:v.que.trim(),como:v.como||null,resp:v.resp.trim(),recursos:v.recursos||null,f_inicio:v.f_inicio||null,f_fin:v.f_fin,estado:v.estado,avance:v.estado==='Ejecutada'?100:av,obs:v.obs||null};
   if(!a){row.plan_id=pid;row.ciclo=plCiclo(p);row.orden=plAcc(pid).length+1}
-  const ok=await dbSave('placc',row,a?.id);if(ok){await reload('planes');await plSync(pid);toast(a?'Acción actualizada.':'Acción registrada.');render()}return ok},a?'Guardar':'Registrar acción')}
+  if(!a&&(p.sp_rows||[]).length)row.sp_ids=[p.sp_rows[0]];
+  const ok=await dbSave('placc',row,a?.id);if(ok){const lk=(p.sp_rows||[]).length;await reload('planes',...(lk?['spe']:[]));await plSync(pid);toast((a?'Acción actualizada.':'Acción registrada.')+(lk?' La matriz del paquete instruccional también se actualizó.':''));render()}return ok},a?'Guardar':'Registrar acción')}
 
 function plSegForm(pid){const p=DB.planes.find(x=>x.id===pid);if(!p)return;
  openForm('Registrar seguimiento',[['info',`Avance actual del plan: ${Math.round(p.avance||0)}% · ${plAccC(p).filter(a=>a.estado==='Ejecutada').length} de ${plAccC(p).filter(plVig).length} acciones ejecutadas`,'info'],['fecha','Fecha del seguimiento','date'],['resultado','Resultado de la medición o avance observado','textarea'],['obs','Observaciones, dificultades o ajustes','textarea',null,OPT]],{fecha:today()},async v=>{
@@ -1117,6 +1120,7 @@ function vPlanDet(id){const p=DB.planes.find(x=>x.id===id);if(!p){S.sub=null;ret
  // PLANEAR
  `<section class="card plsec" id="pl-P"><div class="sec-h"><h2><span class="pl-l">P</span>Planear</h2>${ed?`<button class="btn sm ghost" data-act="pl-edit" data-id="${p.id}">${ico('edit')}Editar datos</button>`:''}</div>
   <dl class="pldl">${kv('Origen',esc(p.origen))}${kv('Fuente o referencia',esc(p.fuente||''))}${kv('Proceso',esc(p.proceso||''))}${kv('Fecha de identificación',p.f_identificacion?fd(p.f_identificacion):'')}${kv('Responsable',esc(p.resp||''))}${kv('Asignado a',esc(userBy(p.resp_id)?.nombre||''))}${kv('Fecha límite',p.limite?fd(p.limite):'')}${kv('Meta',esc(p.meta||''))}${kv('Indicador o medición',esc(p.indicador||''))}</dl>
+  ${(p.sp_rows||[]).length?`<p class="info small" style="margin-top:12px">${ico('link')} Vinculado a la matriz de priorización del paquete instruccional. El factor, las estrategias (acciones), los responsables, el indicador y el estado se mantienen iguales en el plan y en la matriz: lo que cambie en uno se actualiza en el otro.</p>`:''}
   <h3 class="plh3">Análisis de causa raíz</h3>${plACRView(p)}</section>`+
  // HACER
  `<section class="card plsec" id="pl-H"><div class="sec-h"><h2><span class="pl-l">H</span>Hacer${C>1?` <small class="muted">· ciclo ${C}</small>`:''}</h2><div class="acts">${evG||ad?`<button class="btn sm ghost" data-act="evid" data-id="${p.id}">${ico('file')}Evidencias generales (${evG})</button>`:''}${ed&&p.estado!=='Cerrado'&&f!=='A'?`<button class="btn sm pri" data-act="pla-new" data-id="${p.id}"${plHasACR(p)||p.phva===false?'':' disabled title="Primero registre el análisis de causa raíz"'}>${ico('plus')}Nueva acción</button>`:''}</div></div>
@@ -1719,20 +1723,67 @@ function spSplit(t){const out=[];String(t||'').replace(/\r/g,'').split(/\n+/).fo
  parts.forEach(x=>{x=x.trim().replace(/[.;,\s-]+$/,'').trim();if(x.length<4||/^actividades planteadas en el paquete/i.test(x))return;out.push(x.charAt(0).toUpperCase()+x.slice(1))})});return out}
 const spNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const spPaqLbl=p=>`Paquete instruccional ${p.num?p.num+'. ':''}${String(p.nombre||'').replace(/\.\s*$/,'')}`;
+/* ===== Concordancia matriz de paquetes ↔ planes de mejora ===== */
+const spFacTxt=e=>`Factor ${e.factor_clas?e.factor_clas.toLowerCase()+': ':''}${String(e.factor||'').replace(/^\s*\d+\.\s*/,'')}`.trim();
+function spSegIdx(pid){const M=new Map();DB.spe.filter(e=>e.paq_id===pid).forEach(e=>spSplit(e.estrategia).forEach(a=>{const k=spNorm(a);if(!k)return;if(!M.has(k))M.set(k,[]);if(!M.get(k).includes(e.id))M.get(k).push(e.id)}));return M}
+const spPlansOf=rowId=>DB.planes.filter(p=>(p.sp_rows||[]).includes(rowId));
+const spAccOf=rowId=>DB.placc.filter(a=>(a.sp_ids||[]).includes(rowId));
+const spLinked=pid=>DB.planes.some(p=>p.sp_paq_id===pid)||DB.planes.some(p=>p.origen==='Paquete instruccional'&&DB.spp.some(x=>x.id===pid&&p.fuente===spPaqLbl(x)));
+const sameArr=(a,b)=>JSON.stringify([...(a||[])].sort())===JSON.stringify([...(b||[])].sort());
+// Vuelve a vincular planes y acciones con las filas de la matriz (después de importar, crear o borrar filas)
+async function spRelink(){const upd=[];
+ DB.planes.filter(p=>p.origen==='Paquete instruccional').forEach(p=>{
+  const V=[...DB.spp].sort((a,b)=>(b.vigencia||0)-(a.vigencia||0)),pq=DB.spp.find(x=>x.id===p.sp_paq_id)||V.find(x=>p.fuente===spPaqLbl(x))||V.find(x=>DB.spe.some(e=>e.paq_id===x.id&&spFacTxt(e)===p.hallazgo));if(!pq)return;
+  const R=DB.spe.filter(e=>e.paq_id===pq.id),idx=spSegIdx(pq.id),rows=R.filter(e=>spFacTxt(e)===p.hallazgo).map(e=>e.id);
+  const sr=rows.length?rows:(p.sp_rows||[]).filter(id=>R.some(e=>e.id===id));
+  if(p.sp_paq_id!==pq.id||!sameArr(sr,p.sp_rows))upd.push(['planes',p.id,{sp_paq_id:pq.id,sp_rows:sr}]);
+  plAcc(p.id).forEach(a=>{const ids=idx.get(spNorm(a.que))||(a.sp_ids||[]).filter(id=>R.some(e=>e.id===id));const v=ids.length?ids:(sr[0]?[sr[0]]:[]);if(!sameArr(v,a.sp_ids))upd.push(['planes_acciones',a.id,{sp_ids:v}])})});
+ for(const [t,id,row] of upd){const {error}=await sb.from(t).update(row).eq('id',id);if(error){toast(errMsg(error),'bad');break}}
+ if(upd.length)await reload('planes','placc','spe');return upd.length}
+// Cambios hechos en una fila de la matriz → plan de mejora y sus acciones
+async function spRowSync(o,n){const P=spPlansOf(o.id),L=spAccOf(o.id),q=[];if(!P.length&&!L.length)return;
+ const up=(t,id,row)=>q.push(sb.from(t).update(row).eq('id',id));
+ if(spFacTxt(o)!==spFacTxt(n))P.forEach(p=>{if(p.hallazgo!==spFacTxt(n))up('planes',p.id,{hallazgo:spFacTxt(n)})});
+ if((o.responsable||'')!==(n.responsable||'')&&n.responsable){L.forEach(a=>up('planes_acciones',a.id,{resp:n.responsable}));P.forEach(p=>{if(!p.resp||p.resp===o.responsable)up('planes',p.id,{resp:n.responsable})})}
+ if(o.estrategia!==n.estrategia){const os=spSplit(o.estrategia),ns=spSplit(n.estrategia),on=os.map(spNorm),nn=ns.map(spNorm),rem=os.filter((x,k)=>!nn.includes(on[k])),add=ns.filter((x,k)=>!on.includes(nn[k]));
+  const byN=s=>L.find(a=>spNorm(a.que)===spNorm(s));
+  rem.forEach((s,k)=>{const a=byN(s);if(!a)return;if(k<add.length)up('planes_acciones',a.id,{que:add[k]});else{const rest=(a.sp_ids||[]).filter(x=>x!==o.id);q.push(rest.length?sb.from('planes_acciones').update({sp_ids:rest}).eq('id',a.id):sb.from('planes_acciones').delete().eq('id',a.id))}});
+  const P0=P[0];if(P0)add.slice(rem.length).forEach((s,k)=>{const other=DB.placc.find(a=>spNorm(a.que)===spNorm(s)&&DB.planes.find(p=>p.id===a.plan_id)?.sp_paq_id===n.paq_id);
+   if(other)up('planes_acciones',other.id,{sp_ids:[...new Set([...(other.sp_ids||[]),o.id])]});
+   else{const est=n.estado==='Cerrado'?'Ejecutada':n.estado==='En ejecución'?'En ejecución':'Pendiente';q.push(sb.from('planes_acciones').insert({plan_id:P0.id,ciclo:plCiclo(P0),orden:plAcc(P0.id).length+k+1,que:s,resp:n.responsable||P0.resp||null,f_fin:P0.limite||null,estado:est,avance:est==='Ejecutada'?100:0,sp_ids:[o.id]}))}})}
+ if((o.indicador||'')!==(n.indicador||''))P.forEach(p=>{const ind=[...new Set(DB.spe.filter(e=>(p.sp_rows||[]).includes(e.id)).map(e=>(e.id===n.id?n.indicador:e.indicador)||'').map(x=>x.trim()).filter(Boolean))].join('\n')||null;if(ind!==p.indicador)up('planes',p.id,{indicador:ind})});
+ for(const r of q){const {error}=await r;if(error){toast('La matriz se guardó, pero no se pudo actualizar el plan de mejora: '+errMsg(error),'bad');break}}
+ // estado: Cerrado → acciones ejecutadas; Sin iniciar → pendientes; En ejecución → las pendientes pasan a ejecución
+ if(o.estado!==n.estado){await reload('placc');const L2=spAccOf(o.id);for(const a of L2){let row=null;
+   if(n.estado==='Cerrado'&&a.estado!=='Ejecutada'&&a.estado!=='Cancelada')row={estado:'Ejecutada',avance:100};
+   else if(n.estado==='Sin iniciar'&&a.estado!=='Pendiente'&&a.estado!=='Cancelada')row={estado:'Pendiente',avance:0};
+   else if(n.estado==='En ejecución'&&(a.estado==='Pendiente'||(a.estado==='Ejecutada'&&L2.every(x=>x.estado==='Ejecutada'||x.estado==='Cancelada'))))row={estado:'En ejecución',avance:a.estado==='Ejecutada'?90:Math.max(Number(a.avance)||0,10)};
+   if(row){const {error}=await sb.from('planes_acciones').update(row).eq('id',a.id);if(error){toast(errMsg(error),'bad');break}}}}
+ await reload('planes','placc','spe');for(const p of P)await plSync(p.id)}
+// Antes de borrar una fila de la matriz: sus estrategias salen del plan (si no están en otra fila)
+async function spRowDel(o){for(const a of spAccOf(o.id)){const rest=(a.sp_ids||[]).filter(x=>x!==o.id);const {error}=rest.length?await sb.from('planes_acciones').update({sp_ids:rest}).eq('id',a.id):await sb.from('planes_acciones').delete().eq('id',a.id);if(error){toast(errMsg(error),'bad');return false}}
+ for(const p of spPlansOf(o.id)){await sb.from('planes').update({sp_rows:(p.sp_rows||[]).filter(x=>x!==o.id)}).eq('id',p.id)}
+ return true}
+// Fila nueva en la matriz de un paquete que ya tiene planes: sus estrategias se agregan al plan del factor
+async function spRowAdd(pid){const pq=DB.spp.find(x=>x.id===pid);if(!pq||!spLinked(pid))return 0;await spRelink();const {planes,acciones,nAcc}=spPlanBuild([pq]);if(!nAcc)return 0;
+ const P=planes.filter(x=>!x.ex).map(x=>x.row);if(P.length){const {error}=await sb.from('planes').insert(P);if(error){toast(errMsg(error),'bad');return 0}}
+ for(const x of planes.filter(x=>x.ex)){const rows=[...new Set([...(x.row.sp_rows||[]),...(x.rows||[])])];if(!sameArr(rows,x.row.sp_rows))await sb.from('planes').update({sp_rows:rows,sp_paq_id:pid}).eq('id',x.row.id)}
+ const {error}=await sb.from('planes_acciones').insert(acciones);if(error){toast(errMsg(error),'bad');return 0}
+ await reload('planes','placc','spe');for(const x of planes)await plSync(x.row.id);return nAcc}
 function spPlanBuild(paqs){const planes=[],acciones=[];let ya=0,nAcc=0;
- paqs.forEach(p=>{const lbl=spPaqLbl(p),G=new Map(),db=new Set(DB.planes.filter(x=>x.origen==='Paquete instruccional'&&x.fuente===lbl).flatMap(x=>plAcc(x.id).map(a=>spNorm(a.que)))),seen=new Set();
-  DB.spe.filter(e=>e.paq_id===p.id).sort((a,b)=>(a.orden||0)-(b.orden||0)).forEach(e=>{const h=`Factor ${e.factor_clas?e.factor_clas.toLowerCase()+': ':''}${String(e.factor||'').replace(/^\s*\d+\.\s*/,'')}`.trim();
+ paqs.forEach(p=>{const lbl=spPaqLbl(p),G=new Map(),idx=spSegIdx(p.id),mine=DB.planes.filter(x=>x.sp_paq_id===p.id||(x.origen==='Paquete instruccional'&&x.fuente===lbl)),db=new Set(mine.flatMap(x=>plAcc(x.id).map(a=>spNorm(a.que)))),seen=new Set();
+  DB.spe.filter(e=>e.paq_id===p.id).sort((a,b)=>(a.orden||0)-(b.orden||0)).forEach(e=>{const h=spFacTxt(e);
    if(!G.has(h))G.set(h,{h,rows:[],M:new Map()});const g=G.get(h);g.rows.push(e);
    spSplit(e.estrategia).forEach(a=>{const k=spNorm(a);if(!k)return;if(g.M.has(k)){g.M.get(k).st.push(e.estado||'Sin iniciar');return}if(seen.has(k))return;seen.add(k);if(db.has(k)){ya++;return}g.M.set(k,{a,e,st:[e.estado||'Sin iniciar']})})});
-  G.forEach(g=>{if(!g.M.size)return;const ex=DB.planes.find(x=>x.origen==='Paquete instruccional'&&x.fuente===lbl&&x.hallazgo===g.h),pid=ex?ex.id:crypto.randomUUID(),have=ex?plAcc(ex.id).map(a=>spNorm(a.que)):[],nuevas=[];
-   g.M.forEach(({a,e,st},k)=>{if(have.includes(k))return;const est=st.every(s=>s==='Cerrado')?'Ejecutada':st.some(s=>s==='En ejecución'||s==='Cerrado')?'En ejecución':'Pendiente';
-    nuevas.push({plan_id:pid,ciclo:ex?plCiclo(ex):1,orden:have.length+nuevas.length+1,que:a,resp:e.responsable||null,f_fin:p.vigencia?`${p.vigencia}-12-31`:null,estado:est,avance:est==='Ejecutada'?100:0,obs:e.evidencia?'Evidencia: '+String(e.evidencia).replace(/\s*\n\s*/g,'; '):null})});
-   if(!nuevas.length)return;nAcc+=nuevas.length;acciones.push(...nuevas);
+  G.forEach(g=>{if(!g.M.size)return;const rid=g.rows.map(e=>e.id),ex=mine.find(x=>(x.sp_rows||[]).some(id=>rid.includes(id)))||mine.find(x=>x.hallazgo===g.h),pid=ex?ex.id:crypto.randomUUID(),have=ex?plAcc(ex.id).length:0,nuevas=[];
+   g.M.forEach(({a,e,st},k)=>{const est=st.every(s=>s==='Cerrado')?'Ejecutada':st.some(s=>s==='En ejecución'||s==='Cerrado')?'En ejecución':'Pendiente';
+    nuevas.push({plan_id:pid,ciclo:ex?plCiclo(ex):1,orden:have+nuevas.length+1,que:a,resp:e.responsable||null,f_fin:p.vigencia?`${p.vigencia}-12-31`:null,estado:est,avance:est==='Ejecutada'?100:0,obs:e.evidencia?'Evidencia: '+String(e.evidencia).replace(/\s*\n\s*/g,'; '):null,sp_ids:idx.get(k)||[e.id]})});
+   nAcc+=nuevas.length;acciones.push(...nuevas);
    if(!ex){const uniq=f=>[...new Set(g.rows.map(f).map(x=>String(x||'').trim()).filter(Boolean))];const all=nuevas.every(x=>x.estado==='Ejecutada'),any=nuevas.some(x=>x.estado!=='Pendiente');
     planes.push({paq:p,n:nuevas.length,row:{id:pid,origen:'Paquete instruccional',fuente:lbl,proceso:'Seguridad del paciente',f_identificacion:today(),hallazgo:g.h,meta:'Implementar las estrategias del paquete instruccional para controlar el factor contributivo identificado.',indicador:uniq(r=>r.indicador).join('\n')||null,
      acr_metodo:'AMFE (paquete instruccional)',acr:{barreras:uniq(r=>r.barrera_inst)},causa_raiz:`Factor contributivo identificado en el AMFE del ${lbl.charAt(0).toLowerCase()+lbl.slice(1)}: ${g.h.replace(/^Factor /,'')}`,
-     resp:uniq(r=>r.responsable)[0]||null,limite:p.vigencia?`${p.vigencia}-12-31`:null,avance:0,estado:all?'Pendiente de verificación':any?'En ejecución':'Abierto',phva:true}})}
-   else planes.push({paq:p,n:nuevas.length,ex:true,row:ex})})});
+     resp:uniq(r=>r.responsable)[0]||null,limite:p.vigencia?`${p.vigencia}-12-31`:null,avance:0,estado:all?'Pendiente de verificación':any?'En ejecución':'Abierto',phva:true,sp_paq_id:p.id,sp_rows:rid}})}
+   else planes.push({paq:p,n:nuevas.length,ex:true,row:ex,rows:rid})})});
  return {planes,acciones,ya,nAcc}}
 function spPlanes(ids){const paqs=ids.map(id=>DB.spp.find(x=>x.id===id)).filter(Boolean),{planes,acciones,ya,nAcc}=spPlanBuild(paqs),nP=planes.filter(x=>!x.ex).length;
  const by=paqs.map(p=>[p,planes.filter(x=>x.paq===p)]).filter(x=>x[1].length);
@@ -1742,8 +1793,9 @@ function spPlanes(ids){const paqs=ids.map(id=>DB.spp.find(x=>x.id===id)).filter(
   <p class="small muted">Fecha límite: 31 de diciembre de la vigencia · el estado de cada acción se toma de la matriz (Cerrado → Ejecutada). Después verifique la eficacia y registre las lecciones aprendidas en Calidad › Planes de Mejora.</p>
   <div class="spplist">${list}</div>`:`<p>${ya?`Las ${ya} estrategias de ${paqs.length===1?'este paquete':'estos paquetes'} ya están registradas en Planes de Mejora. No hay nada nuevo para enviar.`:'No hay estrategias para enviar.'}</p>`,'html']],{},async()=>{if(!nAcc)return true;
   const P=planes.filter(x=>!x.ex).map(x=>x.row);for(let i=0;i<P.length;i+=100){const {error}=await sb.from('planes').insert(P.slice(i,i+100));if(error){toast(errMsg(error),'bad');await reload('planes');render();return false}}
+  for(const x of planes.filter(x=>x.ex)){const rows=[...new Set([...(x.row.sp_rows||[]),...(x.rows||[])])];if(!sameArr(rows,x.row.sp_rows)||x.row.sp_paq_id!==x.paq.id)await sb.from('planes').update({sp_rows:rows,sp_paq_id:x.paq.id}).eq('id',x.row.id)}
   for(let i=0;i<acciones.length;i+=200){const {error}=await sb.from('planes_acciones').insert(acciones.slice(i,i+200));if(error){toast(errMsg(error),'bad');await reload('planes','placc');render();return false}}
-  await reload('planes','placc');for(const x of planes.filter(x=>x.ex))await plSync(x.row.id);toast(`${nP?`${nP} plan${nP===1?'':'es'} de mejora con `:''}${nAcc} acci${nAcc===1?'ón':'ones'} registrada${nAcc===1?'':'s'}.`);render();return true},nAcc?`Registrar ${nAcc} acci${nAcc===1?'ón':'ones'}`:'Cerrar')}
+  await reload('planes','placc','spe');for(const x of planes.filter(x=>x.ex))await plSync(x.row.id);toast(`${nP?`${nP} plan${nP===1?'':'es'} de mejora con `:''}${nAcc} acci${nAcc===1?'ón':'ones'} registrada${nAcc===1?'':'s'}.`);render();return true},nAcc?`Registrar ${nAcc} acci${nAcc===1?'ón':'ones'}`:'Cerrar')}
 function vPaquetes(){if(String(S.sub||'').startsWith('paq:'))return vPaqueteDet(S.sub.slice(4));const v=spVig(),L=spPaqs(v),ad=isAdmin();
  const vs=[...new Set([v,curYear(),...DB.spp.map(p=>Number(p.vigencia))])].filter(Boolean).sort((a,b)=>b-a);
  const imp=L.filter(p=>p.implementar),E=DB.spe.filter(e=>L.some(p=>p.id===e.paq_id)),A=DB.spa.filter(a=>L.some(p=>p.id===a.paq_id));
@@ -1762,7 +1814,7 @@ function vPaquetes(){if(String(S.sub||'').startsWith('paq:'))return vPaqueteDet(
  docRepo(d=>d.sec==='paquetes',{def:'seguridad|paquetes',title:'Protocolos de los paquetes'})}
 function vPaqueteDet(id){const p=DB.spp.find(x=>x.id===id);if(!p){S.sub=null;return vPaquetes()}const ad=isAdmin(),E=DB.spe.filter(x=>x.paq_id===id).sort((a,b)=>(a.orden||0)-(b.orden||0)),A=DB.spa.filter(x=>x.paq_id===id).sort((a,b)=>(a.orden||0)-(b.orden||0));
  const crit=['Riesgo','Frecuencia','Impacto'].map(g=>`<div><div class="small muted" style="font-weight:600;margin-bottom:6px">${g}</div>${SPC.filter(c=>c[2]===g).map(([k,l])=>`<div class="spc"><span>${esc(l)}</span><b>${p[k]??'—'}</b></div>`).join('')}</div>`).join('');
- const er=E.map(e=>`<tr><td>${e.falla?`<div class="small muted">${esc(e.falla)}</div>`:''}<b class="small">${esc(e.factor_clas||'')}</b><div class="small">${esc(e.factor||'')}</div></td><td><b class="small">${esc(e.barrera_clas||'')}</b><div class="small">${esc(e.barrera_paq||'')}</div>${e.barrera_inst?`<div class="small muted" style="margin-top:4px">Institución: ${esc(e.barrera_inst)}</div>`:''}</td><td class="small" style="white-space:pre-line">${esc(e.estrategia||'')}</td><td class="small">${esc(e.responsable||'')}<div class="muted">${esc(e.frecuencia||'')}</div></td><td class="small">${esc(e.indicador||'')}${e.evidencia?`<div class="muted" style="margin-top:4px;white-space:pre-line">${esc(e.evidencia)}</div>`:''}</td>
+ const er=E.map(e=>`<tr><td>${e.falla?`<div class="small muted">${esc(e.falla)}</div>`:''}<b class="small">${esc(e.factor_clas||'')}</b><div class="small">${esc(e.factor||'')}</div></td><td><b class="small">${esc(e.barrera_clas||'')}</b><div class="small">${esc(e.barrera_paq||'')}</div>${e.barrera_inst?`<div class="small muted" style="margin-top:4px">Institución: ${esc(e.barrera_inst)}</div>`:''}</td><td class="small"><div style="white-space:pre-line">${esc(e.estrategia||'')}</div>${(()=>{const pl=spPlansOf(e.id)[0]||DB.planes.find(x=>x.id===spAccOf(e.id)[0]?.plan_id);return pl?`<button class="linkbtn" style="margin-top:6px" data-act="pl-ver" data-id="${pl.id}">${ico('link')}Ver plan de mejora</button>`:''})()}</td><td class="small">${esc(e.responsable||'')}<div class="muted">${esc(e.frecuencia||'')}</div></td><td class="small">${esc(e.indicador||'')}${e.evidencia?`<div class="muted" style="margin-top:4px;white-space:pre-line">${esc(e.evidencia)}</div>`:''}</td>
   <td>${ad?`<select class="spest" data-spest="${e.id}" aria-label="Estado">${SP_EST.map(s=>`<option${(e.estado||'Sin iniciar')===s?' selected':''}>${s}</option>`).join('')}</select>`:estB(e.estado)}</td>${ad?`<td class="ra"><div style="display:grid;gap:4px;justify-items:end"><button class="btn sm ghost ic" data-act="spe-edit" data-id="${e.id}" title="Editar" aria-label="Editar estrategia">${ico('edit')}</button><button class="btn sm ghost ic danger" data-act="spe-del" data-id="${e.id}" title="Eliminar" aria-label="Eliminar estrategia">${ico('trash')}</button></div></td>`:''}</tr>`);
  const ar=A.map(a=>{const n1=nprIni(a),n2=nprFin(a);return `<tr><td class="small"><b>${esc(a.cod||'')}</b></td><td><b class="small">${esc(a.modo)}</b>${a.actividad?`<div class="small muted">${esc(a.actividad)}</div>`:''}<div class="small" style="margin-top:4px"><span class="muted">Efecto:</span> ${esc(a.efecto||'—')}</div><div class="small"><span class="muted">Causa:</span> ${esc(a.causa||'—')}</div></td><td class="small">${esc(a.control||'')}<div style="margin-top:4px">P ${a.p??'—'} · I ${a.i??'—'} · D ${a.d??'—'}</div><div style="margin-top:4px">${nprB(n1)}</div></td><td class="small">${esc(a.control_nuevo||'')}<div style="margin-top:4px">P ${a.p2??'—'} · I ${a.i2??'—'} · D ${a.d2??'—'}</div><div style="margin-top:4px">${nprB(n2)}</div></td><td class="num">${n1&&n2?`<b>${Math.round((1-n2/n1)*100)}%</b>`:'—'}</td>${ad?`<td class="ra" style="white-space:nowrap"><button class="btn sm ghost ic" data-act="spa-edit" data-id="${a.id}" title="Editar" aria-label="Editar modo de falla">${ico('edit')}</button><button class="btn sm ghost ic danger" data-act="spa-del" data-id="${a.id}" title="Eliminar" aria-label="Eliminar modo de falla">${ico('trash')}</button></td>`:''}</tr>`});
  return `<div style="margin-bottom:10px"><button class="btn sm ghost" data-act="paq-back">← Volver a la matriz</button></div>`+pageHead(`${p.num?p.num+'. ':''}${p.nombre}`,`${p.grupo?p.grupo+' · ':''}Vigencia ${p.vigencia}`,ad?`<div class="acts">${E.length?`<button class="btn ghost" data-act="paq-planes" data-id="${p.id}">${ico('check')}Enviar a planes de mejora</button>`:''}<button class="btn" data-act="paq-edit" data-id="${p.id}">${ico('edit')}Editar calificación</button></div>`:'')+
@@ -1781,7 +1833,10 @@ function paqForm(id){const p=id?DB.spp.find(x=>x.id===id):null,sc=[1,2,3,4,5].ma
 function speForm(pid,id){const e=id?DB.spe.find(x=>x.id===id):null;
  openForm(e?'Editar estrategia':'Nueva estrategia',[['falla','Falla activa','text',null,OPT],['factor_clas','Clasificación del factor','select',['Paciente','Tarea y tecnología','Individuo','Equipo','Ambiente','Organización y gerencia','Contexto institucional']],['factor','Factor del paquete','textarea'],['barrera_clas','Clasificación de la barrera','select',['Humanas','Físicas','Administrativas','Naturales','Tecnológicas','Físicas y tecnológicas']],['barrera_paq','Barrera del paquete','textarea',null,OPT],['barrera_inst','Barrera de la institución','textarea',null,OPT],['estrategia','Estrategias de la institución','textarea'],['responsable','Responsable','text',null,OPT],['indicador','Indicador de seguimiento','textarea',null,OPT],['evidencia','Evidencia','textarea',null,OPT],['frecuencia','Frecuencia de seguimiento','select',['Mensual','Bimestral','Trimestral','Semestral','Anual']],['estado','Estado','select',SP_EST]],
   e?Object.assign({},e,{frecuencia:String(e.frecuencia||'').trim()}):{factor_clas:'Individuo',barrera_clas:'Administrativas',frecuencia:'Mensual',estado:'Sin iniciar'},async v=>{const row=Object.assign({},v);delete row.html;if(!e){row.paq_id=pid;row.orden=DB.spe.filter(x=>x.paq_id===pid).length+1}
-  const ok=await dbSave('spe',row,e?.id);if(ok){toast(e?'Estrategia actualizada.':'Estrategia agregada.');render()}return ok},'Guardar')}
+  const ok=await dbSave('spe',row,e?.id);if(!ok)return false;let extra='';
+  if(e){const n=DB.spe.find(x=>x.id===e.id);if(n&&(spPlansOf(e.id).length||spAccOf(e.id).length)){await spRowSync(e,n);extra=' También se actualizó el plan de mejora.'}}
+  else{const k=await spRowAdd(pid);if(k)extra=` Se agregaron ${k} acci${k===1?'ón':'ones'} al plan de mejora.`}
+  toast((e?'Estrategia actualizada.':'Estrategia agregada.')+extra);render();return true},'Guardar')}
 function spaForm(pid,id){const a=id?DB.spa.find(x=>x.id===id):null,t=n=>Array.from({length:n},(_,k)=>String(k+1));
  openForm(a?'Editar modo de falla':'Nuevo modo de falla (AMFE)',[['cod','Código','text',null,OPT],['actividad','Actividad del procedimiento','text',null,OPT],['modo','Modo de falla','textarea'],['efecto','Efecto','textarea',null,OPT],['causa','Causa','textarea',null,OPT],['control','Mecanismos actuales de detección y control','textarea',null,OPT],['p','Probabilidad (1–10)','select',t(10)],['i','Impacto (1–10)','select',t(10)],['d','Detección (1–4)','select',t(4)],['control_nuevo','Nuevos mecanismos de detección y control','textarea',null,OPT],['p2','Probabilidad esperada','select',t(10)],['i2','Impacto esperado','select',t(10)],['d2','Detección esperada','select',t(4)],['html','<div id="sp-npr" class="codebox"></div>','html']],
   a?Object.assign({},a,...['p','i','d','p2','i2','d2'].map(k=>({[k]:String(a[k]??1)}))):{p:'5',i:'5',d:'2',p2:'2',i2:'5',d2:'1'},async v=>{const row=Object.assign({},v);delete row.html;['p','i','d','p2','i2','d2'].forEach(k=>row[k]=Number(row[k]));if(!a){row.paq_id=pid;row.orden=DB.spa.filter(x=>x.paq_id===pid).length+1}
@@ -1845,7 +1900,7 @@ function paqImportConfirm(o){const ex=spPaqs(o.vig).length,imp=o.P.filter(p=>p.i
    const ins=async(t,L)=>{for(let i=0;i<L.length;i+=200){const {error}=await sb.from(t).insert(L.slice(i,i+200));if(error)throw error}};
    await ins('sp_paquetes',rows);await ins('sp_estrategias',o.E.map(e=>{const r=Object.assign({},e,{paq_id:ids.get(e._p)});delete r._p;return r}));await ins('sp_amfe',o.A.map(a=>{const r=Object.assign({},a,{paq_id:ids.get(a._p)});delete r._p;return r}));
   }catch(e){toast('La importación se detuvo: '+errMsg(e),'bad');await reload('spp','spe','spa');render();return false}
-  await reload('spp','spe','spa');S.spV=o.vig;toast(`Matriz ${o.vig} importada: ${o.P.length} paquetes, ${o.E.length} estrategias y ${o.A.length} modos de falla.`);render();return true},'Importar')}
+  await reload('spp','spe','spa');const rl=DB.planes.some(p=>p.origen==='Paquete instruccional')?await spRelink():0;S.spV=o.vig;toast((rl?'Planes de mejora vinculados de nuevo con la matriz. ':'')+`Matriz ${o.vig} importada: ${o.P.length} paquetes, ${o.E.length} estrategias y ${o.A.length} modos de falla.`);render();return true},'Importar')}
 
 /* Cronogramas anuales (capacitaciones, seguridad del paciente, PCI y PROA) */
 const CRONOS={capacitaciones:{t:'Cronograma anual de capacitaciones',d:'Programación mensual de las capacitaciones del año y su ejecución.',act:'Tema de la capacitación',cat:'Dirigido a',catPh:'Ej.: Todo el personal asistencial',nuevo:'Nueva capacitación',file:'Cronograma capacitaciones'},
@@ -2219,6 +2274,7 @@ async function startSession(session){
  if(error||!data){S.phase='blocked';S.msg=error?errMsg(error):'Su usuario no tiene un perfil creado. Comuníquese con el área de Calidad.';render();return}
  if(data.estado!=='Activo'){S.phase='blocked';S.msg='Su usuario está inactivo. Comuníquese con el área de Calidad.';await sb.auth.signOut();render();return}
  S.user=data;try{await loadAll()}catch(e){S.phase='blocked';S.msg='No se pudo cargar la información: '+errMsg(e);render();return}
+ if(DB.planes.some(p=>p.origen==='Paquete instruccional'&&!(p.sp_rows||[]).length&&!p.sp_paq_id))setTimeout(async()=>{if(!isAdmin())return;try{const n=await spRelink();if(n)render()}catch(e){console.warn(e)}},800);
  S.user=DB.users.find(u=>u.id===data.id)||data;S.phase='ready';S.msg='';go('inicio');
  {const A=docAlerts(DB.docs.filter(d=>isAdmin()||(isSST()&&d.mod==='sst')));if((isAdmin()||isSST())&&A.venc.length)setTimeout(()=>toast(`Atención: ${A.venc.length} documento${A.venc.length===1?' vencido':'s vencidos'} en el Listado Maestro.`,'bad'),600)}
  if(S.recovery){S.recovery=false;askNewPassword(true)}}
@@ -2277,7 +2333,7 @@ document.addEventListener('click',async e=>{if(S.novOpen&&!e.target.closest('.no
  case 'pl-acr':plACRForm(id,b.dataset.m);break;
  case 'pla-new':plAccForm(id);break;
  case 'pla-edit':plAccForm(b.dataset.p,id);break;
- case 'pla-del':{const x=DB.placc.find(v=>v.id===id);if(x)openConfirm('Eliminar acción',`Se eliminará la acción «${x.que.slice(0,90)}». Sus evidencias quedan como evidencias generales del plan.`,async()=>{const {error}=await sb.from('planes_acciones').delete().eq('id',id);if(error){toast(errMsg(error),'bad');return false}await reload('placc','planes','evid');await plSync(x.plan_id);toast('Acción eliminada.');render();return true},'Eliminar')}break;
+ case 'pla-del':{const x=DB.placc.find(v=>v.id===id);if(x)openConfirm('Eliminar acción',`Se eliminará la acción «${x.que.slice(0,90)}». Sus evidencias quedan como evidencias generales del plan.`,async()=>{const {error}=await sb.from('planes_acciones').delete().eq('id',id);if(error){toast(errMsg(error),'bad');return false}await reload('placc','planes','evid','spe');await plSync(x.plan_id);toast('Acción eliminada.'+((x.sp_ids||[]).length?' También se quitó de la matriz del paquete instruccional.':''));render();return true},'Eliminar')}break;
  case 'pls-new':plSegForm(id);break;
  case 'pl-efic':plEficForm(id);break;
  case 'pl-lec':plLecForm(id);break;
@@ -2315,7 +2371,7 @@ document.addEventListener('click',async e=>{if(S.novOpen&&!e.target.closest('.no
  case 'spe-edit':{const e=DB.spe.find(x=>x.id===id);if(e)speForm(e.paq_id,id);break}
  case 'spa-new':spaForm(id);break;
  case 'spa-edit':{const a=DB.spa.find(x=>x.id===id);if(a)spaForm(a.paq_id,id);break}
- case 'spe-del':case 'spa-del':{const t=a==='spe-del'?['spe','sp_estrategias','la estrategia']:['spa','sp_amfe','el modo de falla'];openConfirm('Eliminar',`Se eliminará ${t[2]}. No se puede deshacer.`,async()=>{const {error}=await sb.from(t[1]).delete().eq('id',id);if(error){toast(errMsg(error),'bad');return}await reload(t[0]);toast('Eliminado.');render()},'Eliminar');break}
+ case 'spe-del':case 'spa-del':{const t=a==='spe-del'?['spe','sp_estrategias','la estrategia']:['spa','sp_amfe','el modo de falla'];const lk=a==='spe-del'&&spAccOf(id).length;openConfirm('Eliminar',`Se eliminará ${t[2]}.${lk?' Sus estrategias también se quitan del plan de mejora (salvo las que estén en otra fila).':''} No se puede deshacer.`,async()=>{if(a==='spe-del'){const o=DB.spe.find(x=>x.id===id);if(o&&!(await spRowDel(o)))return}const {error}=await sb.from(t[1]).delete().eq('id',id);if(a==='spe-del')await reload('planes','placc');if(error){toast(errMsg(error),'bad');return}await reload(t[0]);toast('Eliminado.');render()},'Eliminar');break}
  case 'pa-new':paForm();break;
  case 'pa-edit':paForm(id);break;
  case 'pa-imp':paImport();break;
@@ -2393,7 +2449,7 @@ document.addEventListener('change',async e=>{const t=e.target;
  else if(t.dataset.rkp!==undefined){S.rkP=t.value;render()}
  else if(t.dataset.rkm!==undefined){S.rkM=t.value;render()}
  else if(t.dataset.rkl!==undefined){S.rkL=t.value;render()}
- else if(t.dataset.spest!==undefined){const id=t.dataset.spest,e=DB.spe.find(x=>x.id===id);if(e){sb.from('sp_estrategias').update({estado:t.value}).eq('id',id).then(({error})=>{if(error){toast(errMsg(error),'bad');return}e.estado=t.value;toast('Estado actualizado: '+t.value+'.');render()})}}
+ else if(t.dataset.spest!==undefined){const id=t.dataset.spest,e=DB.spe.find(x=>x.id===id);if(e){const o=Object.assign({},e),v=t.value;sb.from('sp_estrategias').update({estado:v}).eq('id',id).then(async({error})=>{if(error){toast(errMsg(error),'bad');return}e.estado=v;const lk=spAccOf(id).length;if(lk)await spRowSync(o,Object.assign({},o,{estado:v}));toast('Estado actualizado: '+v+'.'+(lk?' También se actualizaron las acciones del plan de mejora.':''));render()})}}
  else if(t.dataset.pay!==undefined){S.paY=Number(t.value);render()}
  else if(t.dataset.pam!==undefined){S.paM=Number(t.value);render()}
  else if(t.dataset.paesp!==undefined){S.paEsp=t.value;render()}
