@@ -440,7 +440,7 @@ const RCAT=[['apr','Aprovechables','np'],['noa','No aprovechables','np'],['org',
 const RCOL={apr:'#8DB4DE',noa:'#5B87B8',org:'#2E5F94',bio:'#D9534A',cor:'#B42318',ana:'#E8875A',qui:'#F2B65E'};
 const PAQ=[['Detectar, prevenir y reducir infecciones asociadas a la atención en salud','Higiene de manos, aislamientos y prevención de infecciones asociadas a dispositivos.'],['Mejorar la seguridad en la utilización de medicamentos','Prescripción, dispensación y administración segura; medicamentos de alto riesgo y LASA.'],['Procesos para la prevención y reducción de la frecuencia de caídas','Valoración del riesgo, medidas de prevención y seguimiento.'],['Prevenir úlceras por presión','Valoración con escala de riesgo, cambios de posición y cuidado de la piel.'],['Asegurar la correcta identificación del paciente en los procesos asistenciales','Manilla con dos identificadores y verificación en cada procedimiento.'],['Evaluación de la frecuencia con la cual ocurren los eventos adversos','Reporte, análisis y gestión de incidentes y eventos adversos.']];
 
-const T={users:'perfiles',docs:'documentos',planes:'planes',pamec:'pamec',hab:'habilitacion',ind:'indicadores',vals:'indicador_valores',rondas:'rondas',riesgos:'riesgos',eventos:'eventos',rh1:'rh1',limpieza:'limpieza',obs:'observaciones',peligros:'peligros',brigada:'brigada',comites:'comites',miembros:'comite_miembros',reuniones:'comite_reuniones',trainings:'capacitaciones',claves:'capacitacion_claves',att:'intentos',asis:'asistencias',evid:'plan_evidencias',acc:'accidentes',procs:'procesos',tdoc:'tipos_doc',nov:'novedades',hm:'higiene_manos',dver:'documento_versiones',crono:'cronograma',pqp:'posqx_pacientes',pqs:'posqx_seguimientos',pqc:'posqx_casos',pqsin:'posqx_sin_cirugia',pa:'proa_profilaxis',spp:'sp_paquetes',spe:'sp_estrategias',spa:'sp_amfe',placc:'planes_acciones',plseg:'planes_seguimientos',spvig:'sp_vigencias',habcap:'hab_capacidad',habsrv:'hab_servicios',habper:'hab_personal',habdoc:'hab_personal_docs'};
+const T={users:'perfiles',docs:'documentos',planes:'planes',pamec:'pamec',hab:'habilitacion',ind:'indicadores',vals:'indicador_valores',rondas:'rondas',riesgos:'riesgos',eventos:'eventos',rh1:'rh1',limpieza:'limpieza',obs:'observaciones',peligros:'peligros',brigada:'brigada',comites:'comites',miembros:'comite_miembros',reuniones:'comite_reuniones',trainings:'capacitaciones',claves:'capacitacion_claves',att:'intentos',asis:'asistencias',evid:'plan_evidencias',acc:'accidentes',procs:'procesos',tdoc:'tipos_doc',nov:'novedades',hm:'higiene_manos',dver:'documento_versiones',crono:'cronograma',pqp:'posqx_pacientes',pqs:'posqx_seguimientos',pqc:'posqx_casos',pqsin:'posqx_sin_cirugia',pa:'proa_profilaxis',spp:'sp_paquetes',spe:'sp_estrategias',spa:'sp_amfe',placc:'planes_acciones',plseg:'planes_seguimientos',spvig:'sp_vigencias',habcap:'hab_capacidad',habsrv:'hab_servicios',habper:'hab_personal',habdoc:'hab_personal_docs',habrc:'hab_constancias'};
 let DB=Object.fromEntries(Object.keys(T).map(k=>[k,[]]));
 const S={year:new Date().getFullYear(),side:(()=>{try{return localStorage.getItem('ipsc-side')!=='0'}catch(e){return true}})(),novOpen:false,novPrev:null,user:null,phase:'boot',msg:'',mod:'inicio',sec:null,sub:null,nav:false,tab:'copasst',ctab:'pend',fclas:'',fres:'',repo:null,draft:null,wstep:1,last:null,recovery:false};
 
@@ -1483,19 +1483,21 @@ const semB=s=>s?`<span class="sem ${semCls(s)}">${esc(s)}</span>`:'<span class="
 const nf1=v=>v==null||v===''||!isFinite(Number(v))?'—':(Math.round(Number(v)*10)/10).toLocaleString('es-CO');
 const pct1=v=>v==null||v===''||!isFinite(Number(v))?'—':Math.round(Number(v)*100)+'%';
 function vHab(){if(S.sub&&S.sub.startsWith('std:'))return vHabStd(S.sub.slice(4));
- const tot=DB.hab.filter(h=>h.est!=='NA'),tc=pc(tot.filter(h=>h.est==='C').length,tot.length),hc=hcLast();
- return pageHead('Habilitación (Res. 3100 de 2019)','Autoevaluación de las condiciones de habilitación, organizada por los siete estándares.',newBtn('hab','Nuevo criterio'))+
- `<div class="tiles"><div class="tile ${pcls(tc)}"><div class="v">${tc}%</div><div class="l">Cumplimiento general de la autoevaluación</div></div><div class="tile bad"><div class="v">${DB.hab.filter(h=>h.est==='NC').length}</div><div class="l">Criterios que no cumplen</div></div><div class="tile"><div class="v">${DB.hab.length}</div><div class="l">Criterios evaluados</div></div><button class="tile" data-act="hab-reps"><div class="v">${DB.habsrv.filter(hsHab).length}</div><div class="l">Servicios habilitados en el REPS</div></button></div>
+ const home=S.habHome==='std'?'std':'reps',tot=DB.hab.filter(h=>h.est!=='NA'),tc=pc(tot.filter(h=>h.est==='C').length,tot.length),hc=hcLast();
+ return pageHead('Habilitación (Res. 3100 de 2019)',home==='reps'?'Servicios habilitados según la constancia de inscripción en el REPS, con su distintivo.':'Autoevaluación de las condiciones de habilitación, organizada por los siete estándares.',home==='std'?newBtn('hab','Nuevo criterio'):isAdmin()?`<button class="btn ghost" data-act="hrc-new">${ico('plus')}Actualizar constancia REPS</button>`:'')+
+ `<div class="tabs" role="tablist" style="margin:4px 0 16px">${[['reps','Servicios habilitados (REPS)'],['std','Estándares de habilitación']].map(([k,l])=>`<button class="tab ${home===k?'on':''}" role="tab" aria-selected="${home===k}" data-act="hab-home" data-id="${k}">${l}</button>`).join('')}</div>`+
+ (home==='reps'?hrConst()+habReps():
+ `<div class="tiles"><div class="tile ${pcls(tc)}"><div class="v">${tc}%</div><div class="l">Cumplimiento general de la autoevaluación</div></div><div class="tile bad"><div class="v">${DB.hab.filter(h=>h.est==='NC').length}</div><div class="l">Criterios que no cumplen</div></div><div class="tile"><div class="v">${DB.hab.length}</div><div class="l">Criterios evaluados</div></div></div>
  <div class="stdgrid">${HAB_STD.map(([s,ic,dsc],k)=>{const it=DB.hab.filter(h=>h.std===s),ap=it.filter(h=>h.est!=='NA'),v=ap.length?pc(ap.filter(h=>h.est==='C').length,ap.length):null;
-  const H=DB.habsrv.filter(hsHab),items=s==='Talento humano'?[['Servicios habilitados en el REPS',`${H.length} · ${H.filter(x=>x.archivo).length} con distintivo`],['Capacidad instalada y suficiencia del talento humano',hc?`GC-FO-018 v${esc(hc.version||'')}`:'Sin cargar'],...(isAdmin()?[['Especialistas y soportes',`${hpAct().length} registrado${hpAct().length===1?'':'s'}`]]:[])]:[];
+  const items=s==='Talento humano'?[['Capacidad instalada y suficiencia del talento humano',hc?`GC-FO-018 v${esc(hc.version||'')}`:'Sin cargar'],...(isAdmin()?[['Especialistas y soportes',`${hpAct().length} registrado${hpAct().length===1?'':'s'}`]]:[])]:[];
   return `<button class="stdcard" data-act="hab-std" data-id="${esc(s)}"><span class="stdn">${k+1}</span><span class="stdi">${ico(ic)}</span><b>${esc(s)}</b><small class="muted">${esc(dsc)}</small>
    <span class="stdm">${it.length?`${prog(v??0,pcls(v??0))}<small>${it.length} criterio${it.length===1?'':'s'} de autoevaluación</small>`:'<small class="muted">Sin criterios de autoevaluación</small>'}</span>
    ${items.length?`<span class="stdit">${items.map(([a,b])=>`<span>${ico('file')}${esc(a)} <small class="muted">· ${b}</small></span>`).join('')}</span>`:''}</button>`}).join('')}</div>`+
- docRepo(d=>d.sec==='habilitacion',{def:'calidad|habilitacion',title:'Documentos de habilitación'})}
-function vHabStd(std){const tabs=std==='Talento humano'?[['reps','Servicios REPS habilitados'],['cap','Capacidad instalada y suficiencia del TH'],...(isAdmin()?[['per','Especialistas y soportes']]:[]),['auto','Autoevaluación']]:[['auto','Autoevaluación']];const tab=tabs.some(t=>t[0]===S.habTab)?S.habTab:tabs[0][0];
+ docRepo(d=>d.sec==='habilitacion',{def:'calidad|habilitacion',title:'Documentos de habilitación'}))}
+function vHabStd(std){const tabs=std==='Talento humano'?[['cap','Capacidad instalada y suficiencia del TH'],...(isAdmin()?[['per','Especialistas y soportes']]:[]),['auto','Autoevaluación']]:[['auto','Autoevaluación']];const tab=tabs.some(t=>t[0]===S.habTab)?S.habTab:tabs[0][0];
  return `<div style="margin-bottom:10px"><button class="btn sm ghost" data-act="hab-back">← Volver a los estándares</button></div>`+pageHead('Estándar: '+std,'Habilitación (Res. 3100 de 2019) · condiciones de habilitación del estándar de '+std.toLowerCase()+'.',std==='Talento humano'&&tab==='cap'&&isAdmin()?`<button class="btn ghost" data-act="hc-imp">${ico('dl')}Importar GC-FO-018 (Excel)</button>`:tab==='auto'?newBtn('hab','Nuevo criterio'):'')+
  (tabs.length>1?`<div class="tabs" role="tablist" style="margin:4px 0 16px">${tabs.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" role="tab" aria-selected="${tab===k}" data-act="hab-tab" data-id="${k}">${esc(l)}</button>`).join('')}</div>`:'')+
- (tab==='reps'?habReps():tab==='cap'?hcView():tab==='per'?habPer():habAuto(std))}
+ (tab==='cap'?hcView():tab==='per'?habPer():habAuto(std))}
 function habAuto(std){const L={C:'Cumple',NC:'No cumple',NA:'No aplica'},it=DB.hab.filter(h=>h.std===std).sort((a,b)=>(a.orden||0)-(b.orden||0)),ap=it.filter(h=>h.est!=='NA'),v=pc(ap.filter(h=>h.est==='C').length,ap.length);
  if(!it.length)return `<p class="card muted">Aún no hay criterios de autoevaluación para este estándar. Use «Nuevo criterio».</p>`;
  return `<section class="card" style="display:grid;gap:12px">${prog(v,pcls(v))}<div class="list">${it.map(h=>`<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;border-top:1px solid var(--line);padding-top:10px"><span style="flex:1 1 180px">${esc(h.item)}</span>${can('edit')?`<span style="display:flex;gap:4px"><select data-hab="${h.id}" style="width:auto;min-height:38px;font-size:14px" aria-label="Estado del criterio">${Object.entries(L).map(([k,l])=>`<option value="${k}"${h.est===k?' selected':''}>${l}</option>`).join('')}</select><button class="btn sm ghost ic" data-act="ent-edit" data-e="hab" data-id="${h.id}" title="Editar criterio" aria-label="Editar criterio">${ico('edit')}</button></span>`:badge(L[h.est])}</div>`).join('')}</div></section>`}
@@ -1630,6 +1632,28 @@ function hpEst(p){const D=hpDocs(p.id),req=HP_DOCS.filter(x=>x[2]&&x[2](p));
  return {req:req.length,ok,falta,venc,pronto,pct:req.length?Math.round(ok*100/req.length):100,cls,lbl}}
 const hpAct=()=>DB.habper.filter(p=>p.activo!==false);
 const hpBySrv=c=>hpAct().filter(p=>(p.servicios||[]).map(String).includes(String(c)));
+
+/* --- Constancia REPS y servicios habilitados --- */
+const hrcLast=()=>[...DB.habrc].sort((a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||''))||String(b.creado).localeCompare(String(a.creado)))[0];
+function hrConst(){const c=hrcLast(),ad=isAdmin();
+ if(!c)return ad?`<div class="alertbar info"><span>Registre la constancia de habilitación del REPS (PDF) con su fecha y el vencimiento de la inscripción.</span><button class="btn sm pri" data-act="hrc-new">${ico('plus')}Registrar constancia</button></div>`:'';
+ const dl=c.vence?Math.round((new Date(c.vence+'T12:00')-new Date(today()+'T12:00'))/864e5):null,cls=dl==null?'neu':dl<0?'bad':dl<=180?'warn':'ok';
+ const cap=(c.capacidad||[]).filter(x=>x&&x.c),hist=DB.habrc.filter(x=>x.id!==c.id).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+ return `${dl!=null&&dl<=180?`<div class="alertbar ${dl<0?'bad':'warn'}"><span>${dl<0?`La inscripción en el REPS venció el ${fd(c.vence)}.`:`La inscripción en el REPS vence el ${fd(c.vence)} (faltan ${dl} días). Programe la renovación y la autoevaluación.`}</span></div>`:''}
+ <section class="card hrc"><div class="sec-h"><div><span class="muted small">Constancia de habilitación · Registro Especial de Prestadores de Servicios de Salud</span><h3 style="margin-top:2px">${esc(c.prestador||'Prestador')}</h3>
+ <p class="small" style="margin-top:2px">${[c.cod_prestador?'Código '+c.cod_prestador:'',c.sede?'Sede '+c.sede:''].filter(Boolean).map(esc).join(' · ')}</p></div>
+ <div class="acts">${c.archivo?`<button class="btn sm ghost" data-act="hrc-ver" data-id="${c.id}">${ico('eye')}Ver constancia</button>`:ad?`<button class="btn sm pri" data-act="hrc-edit" data-id="${c.id}">${ico('plus')}Adjuntar PDF</button>`:''}${ad?`<button class="btn sm ghost ic" data-act="hrc-edit" data-id="${c.id}" title="Editar datos de la constancia" aria-label="Editar datos de la constancia">${ico('edit')}</button>`:''}</div></div>
+ <dl class="pldl">${c.f_inscripcion?`<div><dt>Fecha de inscripción</dt><dd>${fd(c.f_inscripcion)}</dd></div>`:''}${c.vence?`<div><dt>Inscripción vigente hasta</dt><dd>${fd(c.vence)} <span class="sem ${cls}">${dl<0?'Vencida':`${dl} días`}</span></dd></div>`:''}${c.fecha?`<div><dt>Fecha de expedición de la constancia</dt><dd>${fd(c.fecha)}</dd></div>`:''}${cap.length?`<div><dt>Capacidad instalada (REPS)</dt><dd>${cap.map(x=>`<b>${esc(x.n)}</b> ${esc(x.c)}`).join(' · ')}</dd></div>`:''}</dl>
+ ${hist.length?`<details class="small" style="margin-top:8px"><summary>Constancias anteriores (${hist.length})</summary>${hist.map(h=>`<div style="padding:4px 0">${fd(h.fecha)}${h.archivo?` · <button class="linkb" data-act="hrc-ver" data-id="${h.id}">${ico('eye')}Ver</button>`:''}</div>`).join('')}</details>`:''}</section>`}
+function hrcForm(id){const c=id?DB.habrc.find(x=>x.id===id):null,b=c||hrcLast()||{};
+ openForm(c?'Datos de la constancia REPS':'Nueva constancia de habilitación REPS',[...(c?[]:[['info','Suba la constancia descargada del REPS. La anterior queda en el historial. Revise después los servicios: si se abrió o cerró alguno, actualícelo en la lista.','info']]),['fecha','Fecha de expedición de la constancia','date'],['vence','Inscripción vigente hasta (fecha de vencimiento)','date',null,1],['f_inscripcion','Fecha de inscripción','date',null,1],['prestador','Nombre del prestador','text',null,1],['cod_prestador','Código del prestador','text',null,1],['sede','Sede','text',null,1],
+  ['capacidad','Capacidad instalada (una línea por concepto: cantidad concepto)','textarea',null,1],['archivo',c&&c.archivo?'Reemplazar PDF de la constancia (opcional)':'PDF de la constancia','file',null,c?1:0]],
+  {fecha:c?c.fecha:today(),vence:b.vence||'',f_inscripcion:b.f_inscripcion||'',prestador:b.prestador||'',cod_prestador:b.cod_prestador||'',sede:b.sede||'',capacidad:(b.capacidad||[]).map(x=>`${x.n} ${x.c}`).join('\n')},async v=>{
+  const fl=v.archivo;delete v.archivo;if(!c&&!fl){toast('Adjunte el PDF de la constancia.','bad');return false}
+  v.capacidad=String(v.capacidad||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(\d+)\s+(.+)$/)||l.match(/^(.+?)\s*[=:]\s*(\d+)$/);return m?(/^\d+$/.test(m[1])?{n:+m[1],c:m[2]}:{n:+m[2],c:m[1]}):{n:'',c:l}});
+  for(const k of ['vence','f_inscripcion'])if(!v[k])v[k]=null;let old=null;
+  if(fl){const p=`reps/${Date.now()}-${safeFn(fl.name)}`;if(!await habUp(p,fl))return false;old=c&&c.archivo;v.archivo=p;v.archivo_nom=fl.name}
+  const ok=await dbSave('habrc',v,id);if(!ok)return false;if(old)habRm(old);toast(c?'Constancia actualizada.':'Constancia registrada.');render();return true},c?'Guardar':'Registrar constancia')}
 
 /* --- Servicios REPS habilitados --- */
 function habReps(){const L=hsOrd(),H=L.filter(hsHab),con=H.filter(s=>s.archivo).length,ad=isAdmin();S.hsF=S.hsF||{q:'',g:'',d:''};const F=S.hsF;
@@ -2895,11 +2919,15 @@ document.addEventListener('click',async e=>{if(S.novOpen&&!e.target.closest('.no
  case 'amfe-dl':dlAmfe().catch(e=>{console.error(e);toast('No se pudo generar el Excel: '+errMsg(e),'bad')});break;
  case 'spv-edit':if(isAdmin())spvForm(Number(id));break;
  case 'hab-std':S.sub='std:'+id;S.habTab=null;render();window.scrollTo(0,0);break;
- case 'hab-back':S.sub=null;render();break;
+ case 'hab-back':S.sub=null;S.habHome='std';render();break;
+ case 'hab-home':S.habHome=id;render();break;
+ case 'hrc-new':if(isAdmin())hrcForm();break;
+ case 'hrc-edit':if(isAdmin())hrcForm(id);break;
+ case 'hrc-ver':{const c=DB.habrc.find(v=>v.id===id);if(c&&c.archivo)habView(c.archivo,c.archivo_nom,`Constancia de habilitación REPS · ${fd(c.fecha)}`)}break;
  case 'hab-tab':S.habTab=id;S.hpId=null;render();break;
  case 'hc-imp':if(isAdmin())hcImport();break;
  case 'hc-plan':hcPlan(id);break;
- case 'hab-reps':S.sub='std:Talento humano';S.habTab='reps';render();window.scrollTo(0,0);break;
+ case 'hab-reps':S.sub=null;S.habHome='reps';render();window.scrollTo(0,0);break;
  case 'hs-new':if(isAdmin())hsForm();break;
  case 'hs-edit':if(isAdmin())hsForm(id);break;
  case 'hs-up':if(isAdmin())hsUp(id);break;
