@@ -1488,18 +1488,12 @@ const semCls=s=>{s=paNorm(s);return /^cumple/.test(s)?'ok':/^riesgo/.test(s)?'wa
 const semB=s=>s?`<span class="sem ${semCls(s)}">${esc(s)}</span>`:'<span class="muted">—</span>';
 const nf1=v=>v==null||v===''||!isFinite(Number(v))?'—':(Math.round(Number(v)*10)/10).toLocaleString('es-CO');
 const pct1=v=>v==null||v===''||!isFinite(Number(v))?'—':Math.round(Number(v)*100)+'%';
-function vHab(){if(S.sub&&S.sub.startsWith('std:'))return vHabStd(S.sub.slice(4));
- const home=S.habHome==='std'?'std':'reps',tot=DB.hab.filter(h=>h.est!=='NA'),tc=pc(tot.filter(h=>h.est==='C').length,tot.length),hc=hcLast();
- return pageHead('Habilitación (Res. 3100 de 2019)',home==='reps'?'Servicios habilitados según la constancia de inscripción en el REPS, con su distintivo.':'Autoevaluación de las condiciones de habilitación, organizada por los siete estándares.',home==='std'?newBtn('hab','Nuevo criterio'):'')+
- `<div class="tabs" role="tablist" style="margin:4px 0 16px">${[['reps','Servicios habilitados (REPS)'],['std','Estándares de habilitación']].map(([k,l])=>`<button class="tab ${home===k?'on':''}" role="tab" aria-selected="${home===k}" data-act="hab-home" data-id="${k}">${l}</button>`).join('')}</div>`+
- (home==='reps'?habReps():
- `<div class="tiles"><div class="tile ${pcls(tc)}"><div class="v">${tc}%</div><div class="l">Cumplimiento general de la autoevaluación</div></div><div class="tile bad"><div class="v">${DB.hab.filter(h=>h.est==='NC').length}</div><div class="l">Criterios que no cumplen</div></div><div class="tile"><div class="v">${DB.hab.length}</div><div class="l">Criterios evaluados</div></div></div>
- <div class="stdgrid">${HAB_STD.map(([s,ic,dsc],k)=>{const it=DB.hab.filter(h=>h.std===s),ap=it.filter(h=>h.est!=='NA'),v=ap.length?pc(ap.filter(h=>h.est==='C').length,ap.length):null;
-  const items=s==='Talento humano'?[['Capacidad instalada y suficiencia del talento humano',hc?`GC-FO-018 v${esc(hc.version||'')}`:'Sin cargar'],...(isAdmin()?[['Especialistas y soportes',`${hpAct().length} registrado${hpAct().length===1?'':'s'}`]]:[])]:[];
-  return `<button class="stdcard" data-act="hab-std" data-id="${esc(s)}"><span class="stdn">${k+1}</span><span class="stdi">${ico(ic)}</span><b>${esc(s)}</b><small class="muted">${esc(dsc)}</small>
-   <span class="stdm">${it.length?`${prog(v??0,pcls(v??0))}<small>${it.length} criterio${it.length===1?'':'s'} de autoevaluación</small>`:'<small class="muted">Sin criterios de autoevaluación</small>'}</span>
-   ${items.length?`<span class="stdit">${items.map(([a,b])=>`<span>${ico('file')}${esc(a)} <small class="muted">· ${b}</small></span>`).join('')}</span>`:''}</button>`}).join('')}</div>`+
- docRepo(d=>d.sec==='habilitacion',{def:'calidad|habilitacion',title:'Documentos de habilitación'}))}
+function vHab(){if(S.sub&&S.sub.startsWith('std:')){S.habHome=['cap','per'].includes(S.habTab)?S.habTab:S.habHome;S.sub=null}
+ const tabs=[['reps','Servicios habilitados (REPS)'],['cap','Capacidad instalada y suficiencia del TH'],...(isAdmin()?[['per','Especialistas y soportes']]:[])],home=tabs.some(t=>t[0]===S.habHome)?S.habHome:'reps';
+ const sub={reps:'Servicios habilitados según la constancia de inscripción en el REPS, con su distintivo y el certificado de habilitación.',cap:'Capacidad instalada por unidad funcional y suficiencia del talento humano (GC-FO-018).',per:'Especialistas de la institución con los soportes que se verifican en habilitación.'}[home];
+ return pageHead('Habilitación (Res. 3100 de 2019)',sub,home==='cap'&&isAdmin()?`<button class="btn ghost" data-act="hc-imp">${ico('dl')}Importar GC-FO-018 (Excel)</button>`:'')+
+ `<div class="tabs" role="tablist" style="margin:4px 0 16px">${tabs.map(([k,l])=>`<button class="tab ${home===k?'on':''}" role="tab" aria-selected="${home===k}" data-act="hab-home" data-id="${k}">${esc(l)}</button>`).join('')}</div>`+
+ (home==='cap'?hcView():home==='per'?habPer():habReps()+`<div style="margin-top:18px">${docRepo(d=>d.sec==='habilitacion',{def:'calidad|habilitacion',title:'Documentos de habilitación'})}</div>`)}
 function vHabStd(std){const tabs=std==='Talento humano'?[['cap','Capacidad instalada y suficiencia del TH'],...(isAdmin()?[['per','Especialistas y soportes']]:[]),['auto','Autoevaluación']]:[['auto','Autoevaluación']];const tab=tabs.some(t=>t[0]===S.habTab)?S.habTab:tabs[0][0];
  return `<div style="margin-bottom:10px"><button class="btn sm ghost" data-act="hab-back">← Volver a los estándares</button></div>`+pageHead('Estándar: '+std,'Habilitación (Res. 3100 de 2019) · condiciones de habilitación del estándar de '+std.toLowerCase()+'.',std==='Talento humano'&&tab==='cap'&&isAdmin()?`<button class="btn ghost" data-act="hc-imp">${ico('dl')}Importar GC-FO-018 (Excel)</button>`:tab==='auto'?newBtn('hab','Nuevo criterio'):'')+
  (tabs.length>1?`<div class="tabs" role="tablist" style="margin:4px 0 16px">${tabs.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" role="tab" aria-selected="${tab===k}" data-act="hab-tab" data-id="${k}">${esc(l)}</button>`).join('')}</div>`:'')+
@@ -1597,7 +1591,7 @@ function hcImportConfirm(o,fl){const D=o.datos,c=k=>D.servicios.filter(s=>!/cerr
   const safe=fl.name.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.\-]+/g,'_');let path=`habilitacion/${Date.now()}-${safe}`;
   const {error:eu}=await sb.storage.from('fuentes').upload(path,fl,{upsert:false});if(eu){console.warn(eu);path=null;toast('El Excel no se pudo guardar ('+errMsg(eu)+'); se publican los resultados.','bad')}
   const {error}=await sb.from('hab_capacidad').insert({std:'Talento humano',cod:'GC-FO-018',version:o.version||null,fecha:o.fecha||null,datos:D,archivo:path,archivo_nom:fl.name,creado_nombre:S.user.nombre||null});
-  if(error){toast(errMsg(error),'bad');return false}await reload('habcap');await hsSyncFromHC(D).catch(e=>console.warn(e));S.sub='std:Talento humano';S.habTab='cap';toast('GC-FO-018 publicado en Habilitación › Talento humano.');render();return true},'Publicar')}
+  if(error){toast(errMsg(error),'bad');return false}await reload('habcap');await hsSyncFromHC(D).catch(e=>console.warn(e));S.sub=null;S.habHome='cap';toast('GC-FO-018 publicado en Habilitación › Capacidad instalada.');render();return true},'Publicar')}
 function hcPlan(id){const hc=hcLast(),h=(hc?.datos?.hallazgos||[]).find(x=>x.id===id);if(!h)return;
  plForm(null,{origen:'Habilitación',fuente:`GC-FO-018 v${hc.version||''} · hallazgo ${h.id}`,proceso:'',hallazgo:`${h.hallazgo}${h.evidencia?'\n\nEvidencia: '+h.evidencia:''}`,meta:h.recom||''})}
 
@@ -2960,9 +2954,9 @@ document.addEventListener('click',async e=>{if(S.novOpen&&!e.target.closest('.no
  case 'paq-dl':dlMatriz().catch(e=>{console.error(e);toast('No se pudo generar el Excel: '+errMsg(e),'bad')});break;
  case 'amfe-dl':dlAmfe().catch(e=>{console.error(e);toast('No se pudo generar el Excel: '+errMsg(e),'bad')});break;
  case 'spv-edit':if(isAdmin())spvForm(Number(id));break;
- case 'hab-std':S.sub='std:'+id;S.habTab=null;render();window.scrollTo(0,0);break;
- case 'hab-back':S.sub=null;S.habHome='std';render();break;
- case 'hab-home':S.habHome=id;render();break;
+ case 'hab-std':S.sub=null;S.habHome='reps';render();window.scrollTo(0,0);break;
+ case 'hab-back':S.sub=null;S.habHome='reps';render();break;
+ case 'hab-home':S.habHome=id;S.hpId=null;render();break;
  case 'hrc-new':if(isAdmin())hrcForm();break;
  case 'hrc-dl':{const c=DB.habrc.find(v=>v.id===id);if(c&&c.archivo)dlFile('habilitacion',c.archivo,c.archivo_nom||fbase(c.archivo));else toast('Todavía no hay un certificado cargado.','bad')}break;
  case 'hrc-edit':if(isAdmin())hrcForm(id);break;
@@ -2980,7 +2974,7 @@ document.addEventListener('click',async e=>{if(S.novOpen&&!e.target.closest('.no
  case 'hp-imp':hpImport();break;
  case 'hp-ver':S.hpId=id;render();window.scrollTo(0,0);break;
  case 'hp-back':S.hpId=null;render();break;
- case 'hp-srv':S.sub='std:Talento humano';S.habTab='per';S.hpId=null;S.hpF={q:'',p:'',s:id,e:''};render();window.scrollTo(0,0);break;
+ case 'hp-srv':S.sub=null;S.habHome='per';S.hpId=null;S.hpF={q:'',p:'',s:id,e:''};render();window.scrollTo(0,0);break;
  case 'hp-del':{const p=DB.habper.find(v=>v.id===id);if(p)openConfirm('Eliminar especialista',`Se eliminará a ${p.nombre} con todos sus soportes (${hpDocs(id).length} archivo${hpDocs(id).length===1?'':'s'}). Esta acción no se puede deshacer. Si ya no trabaja en la institución, puede marcarlo como inactivo en «Editar datos».`,async()=>{const F=hpDocs(id).map(d=>d.archivo).filter(Boolean);const {error}=await sb.from('hab_personal').delete().eq('id',id);if(error){toast(errMsg(error),'bad');return}if(F.length)sb.storage.from('habilitacion').remove(F).catch(()=>null);S.hpId=null;await reload('habper','habdoc');toast('Especialista eliminado.');render()},'Eliminar')}break;
  case 'hpd-new':hpdForm(id);break;
  case 'hpd-ver':{const d=DB.habdoc.find(v=>v.id===id);if(d&&d.archivo)habView(d.archivo,d.archivo_nom,hpDocL(d.tipo))}break;
