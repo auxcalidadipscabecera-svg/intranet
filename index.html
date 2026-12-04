@@ -376,6 +376,11 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 .tbad{color:var(--bad);font-weight:600}.twarn{color:var(--warn);font-weight:600}
 .hpf{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;padding:3px 0}.hpf+.hpf{border-top:1px dashed var(--line)}.hpf .muted{flex-basis:100%}
 .hpsrv{display:flex;flex-wrap:wrap;gap:6px}.hpsrv span{font-size:13px;border:1px solid var(--line);border-radius:8px;padding:4px 9px;background:var(--bg)}
+.certbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.certinfo{display:flex;gap:10px;align-items:flex-start;min-width:0;flex:1 1 280px}.certinfo>svg{width:22px;height:22px;flex:none;color:var(--pri);margin-top:2px}.certinfo>div{display:grid;gap:2px;min-width:0}.certinfo .small{overflow-wrap:anywhere}
+.certbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.certbtns .btn:not([disabled]):hover{filter:brightness(.96);box-shadow:0 1px 4px rgba(0,0,0,.12)}.certbtns .btn[disabled]{background:transparent;filter:grayscale(1)}
+.hrcdl{margin:0}.hrcdl .wide{grid-column:1/-1}
+@media(max-width:640px){.certbtns{width:100%}.certbtns .btn:not(.ic){flex:1 1 auto;justify-content:center}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div id="app"></div>
 <div id="modal"></div>
@@ -399,6 +404,7 @@ const mesL=p=>{if(!p)return '—';const [y,m]=String(p).split('-');return `${ML[
 const mesC=p=>{if(!p)return '';const [y,m]=String(p).split('-');return `${MN[Number(m)-1]||''} ${String(y).slice(2)}`};
 
 const IC={
+ up:'<path d="M12 16V5M7 10l5-5 5 5M5 20h14"/>',
 indicadores:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
 bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21a2 2 0 0 0 4 0"/>',sidebar:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
 mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',eyeoff:'<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
@@ -554,7 +560,7 @@ function fieldHTML(f,v){const [k,l,t,o,opt]=f;let val=v??'';
  if(t==='select')return `<label class="fld"><span>${esc(l)}</span><select name="${k}">${o.map(x=>{const [a,b,dis]=Array.isArray(x)?x:[x,x];return `<option value="${esc(a)}"${String(val)===String(a)?' selected':''}${dis?' disabled':''}>${esc(b)}</option>`}).join('')}</select></label>`;
  if(t==='textarea')return `<label class="fld full"><span>${esc(l)}${opt?' <small>(opcional)</small>':''}</span><textarea name="${k}" rows="3"${opt?'':' required'}>${esc(val)}</textarea></label>`;
  if(t==='check')return `<label class="chk full"><input type="checkbox" name="${k}"${val?' checked':''}><span>${esc(l)}</span></label>`;
- if(t==='file'||t==='files')return dzHTML(k,t==='files'?`${esc(l)} <small>(opcional, puede elegir varios)</small>`:esc(l),t==='files',t==='files'?'.pdf,.xls,.xlsx,.csv,.doc,.docx,.png,.jpg,.jpeg':'.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg');
+ if(t==='file'||t==='files')return dzHTML(k,t==='files'?`${esc(l)} <small>(opcional, puede elegir varios)</small>`:esc(l),t==='files',t==='files'?'.pdf,.xls,.xlsx,.csv,.doc,.docx,.png,.jpg,.jpeg':(typeof o==='string'?o:'.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg'));
  if(t==='note')return `<p class="note full">${esc(l)}</p>`;
  if(t==='html')return `<div class="full">${l}</div>`;
  if(t==='checks')return `<div class="fld full"><span>${esc(l)}</span><div class="cargos">${o.map(([a,b2])=>`<label class="chk"><input type="checkbox" name="${k}" value="${esc(a)}"${(Array.isArray(val)?val:[]).includes(a)?' checked':''}><span>${esc(b2)}</span></label>`).join('')}</div></div>`;
@@ -1484,9 +1490,9 @@ const nf1=v=>v==null||v===''||!isFinite(Number(v))?'—':(Math.round(Number(v)*1
 const pct1=v=>v==null||v===''||!isFinite(Number(v))?'—':Math.round(Number(v)*100)+'%';
 function vHab(){if(S.sub&&S.sub.startsWith('std:'))return vHabStd(S.sub.slice(4));
  const home=S.habHome==='std'?'std':'reps',tot=DB.hab.filter(h=>h.est!=='NA'),tc=pc(tot.filter(h=>h.est==='C').length,tot.length),hc=hcLast();
- return pageHead('Habilitación (Res. 3100 de 2019)',home==='reps'?'Servicios habilitados según la constancia de inscripción en el REPS, con su distintivo.':'Autoevaluación de las condiciones de habilitación, organizada por los siete estándares.',home==='std'?newBtn('hab','Nuevo criterio'):isAdmin()?`<button class="btn ghost" data-act="hrc-new">${ico('plus')}Actualizar constancia REPS</button>`:'')+
+ return pageHead('Habilitación (Res. 3100 de 2019)',home==='reps'?'Servicios habilitados según la constancia de inscripción en el REPS, con su distintivo.':'Autoevaluación de las condiciones de habilitación, organizada por los siete estándares.',home==='std'?newBtn('hab','Nuevo criterio'):'')+
  `<div class="tabs" role="tablist" style="margin:4px 0 16px">${[['reps','Servicios habilitados (REPS)'],['std','Estándares de habilitación']].map(([k,l])=>`<button class="tab ${home===k?'on':''}" role="tab" aria-selected="${home===k}" data-act="hab-home" data-id="${k}">${l}</button>`).join('')}</div>`+
- (home==='reps'?hrConst()+habReps():
+ (home==='reps'?habReps():
  `<div class="tiles"><div class="tile ${pcls(tc)}"><div class="v">${tc}%</div><div class="l">Cumplimiento general de la autoevaluación</div></div><div class="tile bad"><div class="v">${DB.hab.filter(h=>h.est==='NC').length}</div><div class="l">Criterios que no cumplen</div></div><div class="tile"><div class="v">${DB.hab.length}</div><div class="l">Criterios evaluados</div></div></div>
  <div class="stdgrid">${HAB_STD.map(([s,ic,dsc],k)=>{const it=DB.hab.filter(h=>h.std===s),ap=it.filter(h=>h.est!=='NA'),v=ap.length?pc(ap.filter(h=>h.est==='C').length,ap.length):null;
   const items=s==='Talento humano'?[['Capacidad instalada y suficiencia del talento humano',hc?`GC-FO-018 v${esc(hc.version||'')}`:'Sin cargar'],...(isAdmin()?[['Especialistas y soportes',`${hpAct().length} registrado${hpAct().length===1?'':'s'}`]]:[])]:[];
@@ -1635,32 +1641,68 @@ const hpBySrv=c=>hpAct().filter(p=>(p.servicios||[]).map(String).includes(String
 
 /* --- Constancia REPS y servicios habilitados --- */
 const hrcLast=()=>[...DB.habrc].sort((a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||''))||String(b.creado).localeCompare(String(a.creado)))[0];
-function hrConst(){const c=hrcLast(),ad=isAdmin();
- if(!c)return ad?`<div class="alertbar info"><span>Registre la constancia de habilitación del REPS (PDF) con su fecha y el vencimiento de la inscripción.</span><button class="btn sm pri" data-act="hrc-new">${ico('plus')}Registrar constancia</button></div>`:'';
+// Barra del certificado: cargar (solo Calidad) y descargar (todos; deshabilitado si no hay PDF)
+function hrcBar(){const c=hrcLast(),ad=isAdmin(),f=c&&c.archivo;
+ return `<div class="certbar" role="group" aria-label="Certificado de habilitación"><div class="certinfo">${ico('file')}<div>${f?`<b>Certificado de habilitación vigente</b><span class="small">${esc(c.archivo_nom||fbase(c.archivo))} · expedido el ${fd(c.fecha)} · cargado el ${fd(String(c.editado||c.creado||'').slice(0,10))}${c.editado_nombre||c.creado_nombre?' por '+esc(c.editado_nombre||c.creado_nombre):''}</span>`:`<b>Certificado de habilitación</b><span class="small muted">Aún no se ha cargado la constancia de habilitación del REPS (PDF).</span>`}</div></div>
+ <div class="certbtns">${ad?`<button class="btn pri" data-act="hrc-new" title="Subir la constancia de habilitación del REPS en PDF">${ico('up')}Cargar certificado</button>`:''}<button class="btn ghost" data-act="hrc-dl"${f?` data-id="${c.id}" title="Descargar ${esc(c.archivo_nom||'certificado')}"`:' disabled title="Todavía no hay un certificado cargado"'}>${ico('dl')}Descargar certificado</button>${f?`<button class="btn ghost ic" data-act="hrc-ver" data-id="${c.id}" title="Ver el certificado" aria-label="Ver el certificado">${ico('eye')}</button>`:''}</div></div>`}
+// Datos de la inscripción tomados de la constancia (vigencia, prestador, capacidad instalada)
+function hrConst(){const c=hrcLast(),ad=isAdmin();if(!c)return '';
  const dl=c.vence?Math.round((new Date(c.vence+'T12:00')-new Date(today()+'T12:00'))/864e5):null,cls=dl==null?'neu':dl<0?'bad':dl<=180?'warn':'ok';
  const cap=(c.capacidad||[]).filter(x=>x&&x.c),hist=DB.habrc.filter(x=>x.id!==c.id).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
  return `${dl!=null&&dl<=180?`<div class="alertbar ${dl<0?'bad':'warn'}"><span>${dl<0?`La inscripción en el REPS venció el ${fd(c.vence)}.`:`La inscripción en el REPS vence el ${fd(c.vence)} (faltan ${dl} días). Programe la renovación y la autoevaluación.`}</span></div>`:''}
- <section class="card hrc"><div class="sec-h"><div><span class="muted small">Constancia de habilitación · Registro Especial de Prestadores de Servicios de Salud</span><h3 style="margin-top:2px">${esc(c.prestador||'Prestador')}</h3>
- <p class="small" style="margin-top:2px">${[c.cod_prestador?'Código '+c.cod_prestador:'',c.sede?'Sede '+c.sede:''].filter(Boolean).map(esc).join(' · ')}</p></div>
- <div class="acts">${c.archivo?`<button class="btn sm ghost" data-act="hrc-ver" data-id="${c.id}">${ico('eye')}Ver constancia</button>`:ad?`<button class="btn sm pri" data-act="hrc-edit" data-id="${c.id}">${ico('plus')}Adjuntar PDF</button>`:''}${ad?`<button class="btn sm ghost ic" data-act="hrc-edit" data-id="${c.id}" title="Editar datos de la constancia" aria-label="Editar datos de la constancia">${ico('edit')}</button>`:''}</div></div>
- <dl class="pldl">${c.f_inscripcion?`<div><dt>Fecha de inscripción</dt><dd>${fd(c.f_inscripcion)}</dd></div>`:''}${c.vence?`<div><dt>Inscripción vigente hasta</dt><dd>${fd(c.vence)} <span class="sem ${cls}">${dl<0?'Vencida':`${dl} días`}</span></dd></div>`:''}${c.fecha?`<div><dt>Fecha de expedición de la constancia</dt><dd>${fd(c.fecha)}</dd></div>`:''}${cap.length?`<div><dt>Capacidad instalada (REPS)</dt><dd>${cap.map(x=>`<b>${esc(x.n)}</b> ${esc(x.c)}`).join(' · ')}</dd></div>`:''}</dl>
- ${hist.length?`<details class="small" style="margin-top:8px"><summary>Constancias anteriores (${hist.length})</summary>${hist.map(h=>`<div style="padding:4px 0">${fd(h.fecha)}${h.archivo?` · <button class="linkb" data-act="hrc-ver" data-id="${h.id}">${ico('eye')}Ver</button>`:''}</div>`).join('')}</details>`:''}</section>`}
-function hrcForm(id){const c=id?DB.habrc.find(x=>x.id===id):null,b=c||hrcLast()||{};
- openForm(c?'Datos de la constancia REPS':'Nueva constancia de habilitación REPS',[...(c?[]:[['info','Suba la constancia descargada del REPS. La anterior queda en el historial. Revise después los servicios: si se abrió o cerró alguno, actualícelo en la lista.','info']]),['fecha','Fecha de expedición de la constancia','date'],['vence','Inscripción vigente hasta (fecha de vencimiento)','date',null,1],['f_inscripcion','Fecha de inscripción','date',null,1],['prestador','Nombre del prestador','text',null,1],['cod_prestador','Código del prestador','text',null,1],['sede','Sede','text',null,1],
-  ['capacidad','Capacidad instalada (una línea por concepto: cantidad concepto)','textarea',null,1],['archivo',c&&c.archivo?'Reemplazar PDF de la constancia (opcional)':'PDF de la constancia','file',null,c?1:0]],
-  {fecha:c?c.fecha:today(),vence:b.vence||'',f_inscripcion:b.f_inscripcion||'',prestador:b.prestador||'',cod_prestador:b.cod_prestador||'',sede:b.sede||'',capacidad:(b.capacidad||[]).map(x=>`${x.n} ${x.c}`).join('\n')},async v=>{
-  const fl=v.archivo;delete v.archivo;if(!c&&!fl){toast('Adjunte el PDF de la constancia.','bad');return false}
-  v.capacidad=String(v.capacidad||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(\d+)\s+(.+)$/)||l.match(/^(.+?)\s*[=:]\s*(\d+)$/);return m?(/^\d+$/.test(m[1])?{n:+m[1],c:m[2]}:{n:+m[2],c:m[1]}):{n:'',c:l}});
-  for(const k of ['vence','f_inscripcion'])if(!v[k])v[k]=null;let old=null;
-  if(fl){const p=`reps/${Date.now()}-${safeFn(fl.name)}`;if(!await habUp(p,fl))return false;old=c&&c.archivo;v.archivo=p;v.archivo_nom=fl.name}
-  const ok=await dbSave('habrc',v,id);if(!ok)return false;if(old)habRm(old);toast(c?'Constancia actualizada.':'Constancia registrada.');render();return true},c?'Guardar':'Registrar constancia')}
+ <dl class="pldl hrcdl">${c.prestador?`<div><dt>Prestador</dt><dd>${esc(c.prestador)}${c.cod_prestador?` <small class="muted">· código ${esc(c.cod_prestador)}</small>`:''}</dd></div>`:''}${c.sede?`<div><dt>Sede</dt><dd>${esc(c.sede)}</dd></div>`:''}${c.f_inscripcion?`<div><dt>Fecha de inscripción</dt><dd>${fd(c.f_inscripcion)}</dd></div>`:''}${c.vence?`<div><dt>Inscripción vigente hasta</dt><dd>${fd(c.vence)} <span class="sem ${cls}">${dl<0?'Vencida':`${dl} días`}</span></dd></div>`:''}${cap.length?`<div class="wide"><dt>Capacidad instalada (REPS)</dt><dd>${cap.map(x=>`<b>${esc(x.n)}</b> ${esc(x.c)}`).join(' · ')}</dd></div>`:''}${ad?`<div class="wide"><dd><button class="linkb" data-act="hrc-edit" data-id="${c.id}">${ico('edit')}Corregir datos</button></dd></div>`:''}</dl>
+ ${hist.length?`<details class="small"><summary>Certificados anteriores (${hist.length})</summary>${hist.map(h=>`<div style="padding:4px 0">Expedido el ${fd(h.fecha)}${h.archivo?` · <button class="linkb" data-act="hrc-ver" data-id="${h.id}">${ico('eye')}Ver</button> · <button class="linkb" data-act="hrc-dl" data-id="${h.id}">${ico('dl')}Descargar</button>`:''}</div>`).join('')}</details>`:''}`}
+// Lectura del PDF de la constancia REPS
+async function pdfText(buf){const pdfjs=await import('./lib/pdfjs/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='lib/pdfjs/pdf.worker.min.mjs';
+ const doc=await pdfjs.getDocument({data:new Uint8Array(buf),useSystemFonts:true}).promise;let t='';
+ for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),tc=await pg.getTextContent();t+=tc.items.map(x=>x.str).join(' ')+'\n'}return t.replace(/[ \t ]+/g,' ')}
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function hrcParse(t){const T=t.replace(/\s+/g,' '),d8=x=>x?`${x.slice(0,4)}-${x.slice(4,6)}-${x.slice(6,8)}`:null,ymd=m=>m?`${m[1]}-${m[2]}-${m[3]}`:null,o={};
+ o.vence=ymd(T.match(/Fecha de vencimiento:?\s*(\d{4})\/(\d{2})\/(\d{2})/i));
+ o.f_inscripcion=ymd(T.match(/Fecha de inscripci[oó]n:?\s*(\d{4})\/(\d{2})\/(\d{2})/i));
+ let m=T.match(/Fecha de impresi[oó]n:?\s*\S+\s+(\d{1,2}) de (\S+) de (\d{4})/i)||T.match(/Dada el d[ií]a\s*\S+\s+(\d{1,2}) de (\S+) de (\d{4})/i);
+ if(m){const k=MESES.indexOf(paNorm(m[2]));if(k>=0)o.fecha=`${m[3]}-${String(k+1).padStart(2,'0')}-${m[1].padStart(2,'0')}`}
+ m=T.match(/C[oó]digo y Nombre del Prestador:?\s*(\d{6,12})\s*-\s*(.+?)\s+(?:NI:|Nit)/i);if(m){o.cod_prestador=m[1];o.prestador=m[2].trim()}
+ m=T.match(/C[oó]digo y Nombre Sede Principal:?\s*(\d{6,14})\s*-\s*(.+?)\s+Direcci/i);if(m)o.sede=`${m[1]} - ${m[2].trim()}`;
+ o.capacidad=[];const ci=T.search(/GRUPO CAPACIDAD CONCEPTO CANTIDAD/i);if(ci>=0){const seg=T.slice(ci+34,ci+600).split(/CAPACIDAD INSTALADA|DETALLE AMBULANCIAS|La presente/i)[0];for(const x of seg.matchAll(/(CONSULTORIOS|SALAS|CAMAS|CAMILLAS|SILLAS)\s+(.+?)\s+(\d+)(?=\s|$)/gi))o.capacidad.push({n:+x[3],c:`${x[1]} · ${x[2]}`.replace(/^(\S+) · \1\b/i,'$1')})}
+ const SN='(?:SI|NO)',srv=new Map();
+ for(const x of T.matchAll(new RegExp(`\\b(\\d{3})\\s+([A-ZÁÉÍÓÚÑÜ][^]{2,90}?)\\s+${SN}(?:\\s+${SN}){13}\\s+(SC|B|M|A)\\s+(\\d{8})\\s+(DHSS\\d+)`,'g')))srv.set(x[1],{cod:x[1],nombre:x[2].trim(),complejidad:x[3],f_apertura:d8(x[4]),distintivo:x[5],estado:'Habilitado'});
+ const ce=T.search(/CERRADOS TEMPORALMENTE/i);if(ce>=0){const seg=T.slice(ce,ce+4000).split(/HORARIOS DE LOS SERVICIOS/i)[0];for(const x of seg.matchAll(new RegExp(`\\b(\\d{3})\\s+([A-ZÁÉÍÓÚÑÜ][^]{2,90}?)\\s+${SN}(?:\\s+${SN}){9}\\s+(\\d{8})\\s+(\\d{8})`,'g')))srv.set(x[1],{cod:x[1],nombre:x[2].trim(),f_apertura:d8(x[3]),cierre:d8(x[4]),estado:'Cerrado temporalmente'})}
+ o.servicios=[...srv.values()];return o}
+function hrcForm(id){const c=id?DB.habrc.find(x=>x.id===id):null;
+ if(!c)return openForm('Cargar certificado de habilitación',[['info','Suba la constancia de habilitación descargada del REPS (PDF). Se leen la vigencia, el prestador, la capacidad instalada y los servicios para que los revise antes de guardar. El certificado anterior queda en el historial.','info'],['archivo','Certificado de habilitación (solo PDF)','file','.pdf']],{},async v=>{
+  const fl=v.archivo;if(!fl){toast('Seleccione o arrastre el PDF del certificado.','bad');return false}if(!/\.pdf$/i.test(fl.name)&&fl.type!=='application/pdf'){toast('El certificado debe estar en PDF.','bad');return false}
+  let o={servicios:[],capacidad:[]};try{o=hrcParse(await pdfText(await fl.arrayBuffer()))}catch(e){console.warn(e)}
+  setTimeout(()=>hrcConfirm(fl,o),30);return true},'Revisar certificado');
+ openForm('Datos del certificado de habilitación',hrcFields(true),{fecha:c.fecha,vence:c.vence||'',f_inscripcion:c.f_inscripcion||'',prestador:c.prestador||'',cod_prestador:c.cod_prestador||'',sede:c.sede||'',capacidad:(c.capacidad||[]).map(x=>`${x.n} ${x.c}`).join('\n')},async v=>{
+  const fl=v.archivo;delete v.archivo;hrcClean(v);let old=null;
+  if(fl){if(!/\.pdf$/i.test(fl.name)){toast('El certificado debe estar en PDF.','bad');return false}const p=`reps/${Date.now()}-${safeFn(fl.name)}`;if(!await habUp(p,fl))return false;old=c.archivo;v.archivo=p;v.archivo_nom=fl.name}
+  const ok=await dbSave('habrc',v,id);if(!ok)return false;if(old)habRm(old);toast('Datos del certificado actualizados.');render();return true},'Guardar')}
+const hrcFields=ed=>[['fecha','Fecha de expedición del certificado','date'],['vence','Inscripción vigente hasta (fecha de vencimiento)','date',null,1],['f_inscripcion','Fecha de inscripción','date',null,1],['prestador','Nombre del prestador','text',null,1],['cod_prestador','Código del prestador','text',null,1],['sede','Sede','text',null,1],['capacidad','Capacidad instalada (una línea por concepto: cantidad concepto)','textarea',null,1],...(ed?[['archivo','Reemplazar el PDF (opcional)','file','.pdf']]:[])];
+function hrcClean(v){v.capacidad=String(v.capacidad||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(\d+)\s+(.+)$/)||l.match(/^(.+?)\s*[=:]\s*(\d+)$/);return m?(/^\d+$/.test(m[1])?{n:+m[1],c:m[2]}:{n:+m[2],c:m[1]}):{n:'',c:l}});for(const k of ['vence','f_inscripcion'])if(!v[k])v[k]=null}
+function hrcConfirm(fl,o){const b=hrcLast()||{},P=o.servicios||[],cod=new Set(P.map(x=>x.cod));
+ const nuevos=P.filter(x=>!hsBy(x.cod)),camb=P.filter(x=>{const e=hsBy(x.cod);return e&&((x.distintivo&&x.distintivo!==e.distintivo)||(x.f_apertura&&x.f_apertura!==e.f_apertura)||x.estado!==e.estado)}),falt=P.length?DB.habsrv.filter(s=>!cod.has(String(s.cod))&&s.estado!=='Inactivo'):[];
+ const nH=P.filter(x=>x.estado==='Habilitado').length,nC=P.length-nH,li=(L,f)=>L.map(x=>`<li><b>${esc(x.cod)}</b> ${esc(x.nombre||'')}${f?' — '+f(x):''}</li>`).join('');
+ const res=P.length?`<div class="small" style="display:grid;gap:6px"><p>El certificado registra <b>${nH}</b> servicio${nH===1?'':'s'} habilitado${nH===1?'':'s'}${nC?` y <b>${nC}</b> cerrado${nC===1?'':'s'} temporalmente`:''}.</p>${!nuevos.length&&!camb.length&&!falt.length?'<p class="sem ok" style="justify-self:start">La lista de servicios coincide con el certificado.</p>':''}
+  ${nuevos.length?`<details open><summary>${nuevos.length} servicio${nuevos.length===1?'':'s'} nuevo${nuevos.length===1?'':'s'}</summary><ul>${li(nuevos)}</ul></details>`:''}${camb.length?`<details open><summary>${camb.length} servicio${camb.length===1?'':'s'} con cambios</summary><ul>${li(camb,x=>{const e=hsBy(x.cod);return [x.estado!==e.estado?`${esc(e.estado)} → ${esc(x.estado)}`:'',x.distintivo&&x.distintivo!==e.distintivo?`distintivo ${esc(x.distintivo)}`:'',x.f_apertura&&x.f_apertura!==e.f_apertura?`apertura ${fd(x.f_apertura)}`:''].filter(Boolean).join(' · ')})}</ul></details>`:''}
+  ${falt.length?`<details open><summary>${falt.length} servicio${falt.length===1?'':'s'} de la lista que no aparece${falt.length===1?'':'n'} en el certificado</summary><ul>${li(falt)}</ul></details>`:''}</div>`:`<p class="small muted">No se pudo leer la lista de servicios del PDF. Revise los datos y, si hace falta, actualice los servicios a mano.</p>`;
+ const F=[['html',res,'html'],...hrcFields(false),...(nuevos.length||camb.length||falt.length?[['sync',`Actualizar la lista de servicios con el certificado${falt.length?' (los que no aparecen quedan como inactivos)':''}`,'check']]:[])];
+ openForm(`Revisar certificado · ${fl.name}`,F,{fecha:o.fecha||today(),vence:o.vence||b.vence||'',f_inscripcion:o.f_inscripcion||b.f_inscripcion||'',prestador:o.prestador||b.prestador||'',cod_prestador:o.cod_prestador||b.cod_prestador||'',sede:o.sede||b.sede||'',capacidad:(o.capacidad&&o.capacidad.length?o.capacidad:b.capacidad||[]).map(x=>`${x.n} ${x.c}`).join('\n'),sync:true},async v=>{
+  const sync=v.sync;delete v.sync;hrcClean(v);const p=`reps/${Date.now()}-${safeFn(fl.name)}`;if(!await habUp(p,fl))return false;v.archivo=p;v.archivo_nom=fl.name;
+  const {error}=await sb.from('hab_constancias').insert(v);if(error){habRm(p);toast(errMsg(error),'bad');return false}
+  let n=0;if(sync){let ord=Math.max(0,...DB.habsrv.map(x=>x.orden||0));
+   for(const x of nuevos){const {error}=await sb.from('hab_servicios').insert({cod:x.cod,nombre:x.nombre,grupo:({1:'INTERNACIÓN',2:'QUIRÚRGICOS',3:'CONSULTA EXTERNA',5:'ATENCIÓN INMEDIATA',7:'APOYO DIAGNÓSTICO Y COMPLEMENTACIÓN TERAPÉUTICA'})[x.cod[0]]||null,complejidad:x.complejidad||null,f_apertura:x.f_apertura,distintivo:x.distintivo||null,estado:x.estado,modalidad:'Intramural',orden:++ord,obs:x.cierre?`Cierre temporal desde el ${fd(x.cierre)}.`:null});if(!error)n++}
+   for(const x of camb){const r={estado:x.estado};if(x.distintivo)r.distintivo=x.distintivo;if(x.f_apertura)r.f_apertura=x.f_apertura;if(x.cierre)r.obs=`Cierre temporal desde el ${fd(x.cierre)}.`;const {error}=await sb.from('hab_servicios').update(r).eq('id',hsBy(x.cod).id);if(!error)n++}
+   for(const s of falt){const {error}=await sb.from('hab_servicios').update({estado:'Inactivo'}).eq('id',s.id);if(!error)n++}}
+  await reload('habrc','habsrv');toast(`Certificado cargado${n?` · ${n} servicio${n===1?'':'s'} actualizado${n===1?'':'s'}`:''}.`);render();return true},'Guardar certificado')}
 
 /* --- Servicios REPS habilitados --- */
 function habReps(){const L=hsOrd(),H=L.filter(hsHab),con=H.filter(s=>s.archivo).length,ad=isAdmin();S.hsF=S.hsF||{q:'',g:'',d:''};const F=S.hsF;
- if(!L.length)return `<section class="card"><h3>Servicios habilitados en el REPS</h3><p class="muted" style="margin-top:6px">Aún no hay servicios registrados. ${ad?'Use «Nuevo servicio» o importe el GC-FO-018.':''}</p></section>`;
+ const head=`<div class="sec-h"><div><h2>Servicios habilitados según el REPS</h2><p class="small muted" style="margin-top:2px">Constancia de inscripción en el Registro Especial de Prestadores de Servicios de Salud. Cada servicio lleva su distintivo de habilitación.</p></div></div>${hrcBar()}${hrConst()}`;
+ if(!L.length)return `<section class="card" style="display:grid;gap:12px">${head}<p class="muted">Aún no hay servicios registrados. ${ad?'Cargue el certificado de habilitación, use «Nuevo servicio» o importe el GC-FO-018.':''}</p></section>`;
  const grupos=[...new Set(L.map(s=>s.grupo||'Sin grupo'))];
- return `<div class="tiles"><div class="tile"><div class="v">${H.length}</div><div class="l">Servicios habilitados en el REPS</div></div><div class="tile ${con===H.length?'ok':'warn'}"><div class="v">${con}/${H.length}</div><div class="l">Con distintivo cargado</div></div><div class="tile ${H.length-con?'bad':'ok'}"><div class="v">${H.length-con}</div><div class="l">Distintivos pendientes por subir</div></div>${L.length-H.length?`<div class="tile"><div class="v">${L.length-H.length}</div><div class="l">Cerrados o inactivos</div></div>`:''}</div>
- <section class="card" style="display:grid;gap:12px"><div class="sec-h"><div><h2>Servicios habilitados y distintivos</h2><p class="small muted" style="margin-top:2px">Según la constancia de inscripción en el REPS. Cada servicio lleva su distintivo de habilitación (PDF o imagen).</p></div>${ad?`<div class="acts"><button class="btn ghost" data-act="hs-new">${ico('plus')}Nuevo servicio</button></div>`:''}</div>
+ return `<section class="card" style="display:grid;gap:12px">${head}<div class="tiles"><div class="tile"><div class="v">${H.length}</div><div class="l">Servicios habilitados en el REPS</div></div><div class="tile ${con===H.length?'ok':'warn'}"><div class="v">${con}/${H.length}</div><div class="l">Con distintivo cargado</div></div><div class="tile ${H.length-con?'bad':'ok'}"><div class="v">${H.length-con}</div><div class="l">Distintivos pendientes por subir</div></div>${L.length-H.length?`<div class="tile"><div class="v">${L.length-H.length}</div><div class="l">Cerrados o inactivos</div></div>`:''}</div>
+ <div class="sec-h"><h3>Listado de servicios y distintivos</h3>${ad?`<div class="acts"><button class="btn sm ghost" data-act="hs-new">${ico('plus')}Nuevo servicio</button></div>`:''}</div>
  <div class="filters"><label class="fld fq"><span>Buscar</span><input type="search" data-hsf="q" value="${esc(F.q)}" placeholder="Código, servicio o distintivo"></label>
  <label class="fld"><span>Grupo</span><select data-hsf="g"><option value="">Todos</option>${grupos.map(g=>`<option${F.g===g?' selected':''}>${esc(g)}</option>`).join('')}</select></label>
  <label class="fld"><span>Distintivo</span><select data-hsf="d"><option value="">Todos</option><option value="si"${F.d==='si'?' selected':''}>Cargado</option><option value="no"${F.d==='no'?' selected':''}>Pendiente</option></select></label></div>
@@ -2922,6 +2964,7 @@ document.addEventListener('click',async e=>{if(S.novOpen&&!e.target.closest('.no
  case 'hab-back':S.sub=null;S.habHome='std';render();break;
  case 'hab-home':S.habHome=id;render();break;
  case 'hrc-new':if(isAdmin())hrcForm();break;
+ case 'hrc-dl':{const c=DB.habrc.find(v=>v.id===id);if(c&&c.archivo)dlFile('habilitacion',c.archivo,c.archivo_nom||fbase(c.archivo));else toast('Todavía no hay un certificado cargado.','bad')}break;
  case 'hrc-edit':if(isAdmin())hrcForm(id);break;
  case 'hrc-ver':{const c=DB.habrc.find(v=>v.id===id);if(c&&c.archivo)habView(c.archivo,c.archivo_nom,`Constancia de habilitación REPS · ${fd(c.fecha)}`)}break;
  case 'hab-tab':S.habTab=id;S.hpId=null;render();break;
