@@ -371,6 +371,11 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 .ufl{display:grid;gap:12px}.ufc>summary{cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;list-style:none}.ufc>summary::-webkit-details-marker{display:none}.ufc>summary h3{margin:0}.ufc[open]>summary{margin-bottom:6px}.ufsem{display:flex;gap:6px;flex-wrap:wrap}.ufc td.c,.hchead td.c{text-align:center}
 .hckv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px 16px;margin:12px 0 4px;padding:10px 12px;background:var(--bg);border-radius:10px}.hckv dt{font-size:12px;color:var(--mute)}.hckv dd{font-size:14px;font-weight:600;margin:2px 0 0}
 .metod{display:grid;gap:6px;margin-top:10px;font-size:14px}.metod h4{margin-top:8px}
+.linkb{font:inherit;background:none;border:0;padding:0;color:var(--pri);cursor:pointer;display:inline-flex;gap:4px;align-items:center;text-align:left;text-decoration:underline;text-underline-offset:2px}
+.linkb svg{width:14px;height:14px;flex:none}
+.tbad{color:var(--bad);font-weight:600}.twarn{color:var(--warn);font-weight:600}
+.hpf{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;padding:3px 0}.hpf+.hpf{border-top:1px dashed var(--line)}.hpf .muted{flex-basis:100%}
+.hpsrv{display:flex;flex-wrap:wrap;gap:6px}.hpsrv span{font-size:13px;border:1px solid var(--line);border-radius:8px;padding:4px 9px;background:var(--bg)}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div id="app"></div>
 <div id="modal"></div>
@@ -435,7 +440,7 @@ const RCAT=[['apr','Aprovechables','np'],['noa','No aprovechables','np'],['org',
 const RCOL={apr:'#8DB4DE',noa:'#5B87B8',org:'#2E5F94',bio:'#D9534A',cor:'#B42318',ana:'#E8875A',qui:'#F2B65E'};
 const PAQ=[['Detectar, prevenir y reducir infecciones asociadas a la atención en salud','Higiene de manos, aislamientos y prevención de infecciones asociadas a dispositivos.'],['Mejorar la seguridad en la utilización de medicamentos','Prescripción, dispensación y administración segura; medicamentos de alto riesgo y LASA.'],['Procesos para la prevención y reducción de la frecuencia de caídas','Valoración del riesgo, medidas de prevención y seguimiento.'],['Prevenir úlceras por presión','Valoración con escala de riesgo, cambios de posición y cuidado de la piel.'],['Asegurar la correcta identificación del paciente en los procesos asistenciales','Manilla con dos identificadores y verificación en cada procedimiento.'],['Evaluación de la frecuencia con la cual ocurren los eventos adversos','Reporte, análisis y gestión de incidentes y eventos adversos.']];
 
-const T={users:'perfiles',docs:'documentos',planes:'planes',pamec:'pamec',hab:'habilitacion',ind:'indicadores',vals:'indicador_valores',rondas:'rondas',riesgos:'riesgos',eventos:'eventos',rh1:'rh1',limpieza:'limpieza',obs:'observaciones',peligros:'peligros',brigada:'brigada',comites:'comites',miembros:'comite_miembros',reuniones:'comite_reuniones',trainings:'capacitaciones',claves:'capacitacion_claves',att:'intentos',asis:'asistencias',evid:'plan_evidencias',acc:'accidentes',procs:'procesos',tdoc:'tipos_doc',nov:'novedades',hm:'higiene_manos',dver:'documento_versiones',crono:'cronograma',pqp:'posqx_pacientes',pqs:'posqx_seguimientos',pqc:'posqx_casos',pqsin:'posqx_sin_cirugia',pa:'proa_profilaxis',spp:'sp_paquetes',spe:'sp_estrategias',spa:'sp_amfe',placc:'planes_acciones',plseg:'planes_seguimientos',spvig:'sp_vigencias',habcap:'hab_capacidad'};
+const T={users:'perfiles',docs:'documentos',planes:'planes',pamec:'pamec',hab:'habilitacion',ind:'indicadores',vals:'indicador_valores',rondas:'rondas',riesgos:'riesgos',eventos:'eventos',rh1:'rh1',limpieza:'limpieza',obs:'observaciones',peligros:'peligros',brigada:'brigada',comites:'comites',miembros:'comite_miembros',reuniones:'comite_reuniones',trainings:'capacitaciones',claves:'capacitacion_claves',att:'intentos',asis:'asistencias',evid:'plan_evidencias',acc:'accidentes',procs:'procesos',tdoc:'tipos_doc',nov:'novedades',hm:'higiene_manos',dver:'documento_versiones',crono:'cronograma',pqp:'posqx_pacientes',pqs:'posqx_seguimientos',pqc:'posqx_casos',pqsin:'posqx_sin_cirugia',pa:'proa_profilaxis',spp:'sp_paquetes',spe:'sp_estrategias',spa:'sp_amfe',placc:'planes_acciones',plseg:'planes_seguimientos',spvig:'sp_vigencias',habcap:'hab_capacidad',habsrv:'hab_servicios',habper:'hab_personal',habdoc:'hab_personal_docs'};
 let DB=Object.fromEntries(Object.keys(T).map(k=>[k,[]]));
 const S={year:new Date().getFullYear(),side:(()=>{try{return localStorage.getItem('ipsc-side')!=='0'}catch(e){return true}})(),novOpen:false,novPrev:null,user:null,phase:'boot',msg:'',mod:'inicio',sec:null,sub:null,nav:false,tab:'copasst',ctab:'pend',fclas:'',fres:'',repo:null,draft:null,wstep:1,last:null,recovery:false};
 
@@ -1480,17 +1485,17 @@ const pct1=v=>v==null||v===''||!isFinite(Number(v))?'—':Math.round(Number(v)*1
 function vHab(){if(S.sub&&S.sub.startsWith('std:'))return vHabStd(S.sub.slice(4));
  const tot=DB.hab.filter(h=>h.est!=='NA'),tc=pc(tot.filter(h=>h.est==='C').length,tot.length),hc=hcLast();
  return pageHead('Habilitación (Res. 3100 de 2019)','Autoevaluación de las condiciones de habilitación, organizada por los siete estándares.',newBtn('hab','Nuevo criterio'))+
- `<div class="tiles"><div class="tile ${pcls(tc)}"><div class="v">${tc}%</div><div class="l">Cumplimiento general de la autoevaluación</div></div><div class="tile bad"><div class="v">${DB.hab.filter(h=>h.est==='NC').length}</div><div class="l">Criterios que no cumplen</div></div><div class="tile"><div class="v">${DB.hab.length}</div><div class="l">Criterios evaluados</div></div></div>
+ `<div class="tiles"><div class="tile ${pcls(tc)}"><div class="v">${tc}%</div><div class="l">Cumplimiento general de la autoevaluación</div></div><div class="tile bad"><div class="v">${DB.hab.filter(h=>h.est==='NC').length}</div><div class="l">Criterios que no cumplen</div></div><div class="tile"><div class="v">${DB.hab.length}</div><div class="l">Criterios evaluados</div></div><button class="tile" data-act="hab-reps"><div class="v">${DB.habsrv.filter(hsHab).length}</div><div class="l">Servicios habilitados en el REPS</div></button></div>
  <div class="stdgrid">${HAB_STD.map(([s,ic,dsc],k)=>{const it=DB.hab.filter(h=>h.std===s),ap=it.filter(h=>h.est!=='NA'),v=ap.length?pc(ap.filter(h=>h.est==='C').length,ap.length):null;
-  const items=s==='Talento humano'?[['Capacidad instalada y suficiencia del talento humano',hc?`GC-FO-018 v${esc(hc.version||'')}`:'Sin cargar']]:[];
+  const H=DB.habsrv.filter(hsHab),items=s==='Talento humano'?[['Servicios habilitados en el REPS',`${H.length} · ${H.filter(x=>x.archivo).length} con distintivo`],['Capacidad instalada y suficiencia del talento humano',hc?`GC-FO-018 v${esc(hc.version||'')}`:'Sin cargar'],...(isAdmin()?[['Especialistas y soportes',`${hpAct().length} registrado${hpAct().length===1?'':'s'}`]]:[])]:[];
   return `<button class="stdcard" data-act="hab-std" data-id="${esc(s)}"><span class="stdn">${k+1}</span><span class="stdi">${ico(ic)}</span><b>${esc(s)}</b><small class="muted">${esc(dsc)}</small>
    <span class="stdm">${it.length?`${prog(v??0,pcls(v??0))}<small>${it.length} criterio${it.length===1?'':'s'} de autoevaluación</small>`:'<small class="muted">Sin criterios de autoevaluación</small>'}</span>
    ${items.length?`<span class="stdit">${items.map(([a,b])=>`<span>${ico('file')}${esc(a)} <small class="muted">· ${b}</small></span>`).join('')}</span>`:''}</button>`}).join('')}</div>`+
  docRepo(d=>d.sec==='habilitacion',{def:'calidad|habilitacion',title:'Documentos de habilitación'})}
-function vHabStd(std){const tabs=std==='Talento humano'?[['cap','Capacidad instalada y suficiencia del TH'],['auto','Autoevaluación']]:[['auto','Autoevaluación']];const tab=tabs.some(t=>t[0]===S.habTab)?S.habTab:tabs[0][0];
+function vHabStd(std){const tabs=std==='Talento humano'?[['reps','Servicios REPS habilitados'],['cap','Capacidad instalada y suficiencia del TH'],...(isAdmin()?[['per','Especialistas y soportes']]:[]),['auto','Autoevaluación']]:[['auto','Autoevaluación']];const tab=tabs.some(t=>t[0]===S.habTab)?S.habTab:tabs[0][0];
  return `<div style="margin-bottom:10px"><button class="btn sm ghost" data-act="hab-back">← Volver a los estándares</button></div>`+pageHead('Estándar: '+std,'Habilitación (Res. 3100 de 2019) · condiciones de habilitación del estándar de '+std.toLowerCase()+'.',std==='Talento humano'&&tab==='cap'&&isAdmin()?`<button class="btn ghost" data-act="hc-imp">${ico('dl')}Importar GC-FO-018 (Excel)</button>`:tab==='auto'?newBtn('hab','Nuevo criterio'):'')+
  (tabs.length>1?`<div class="tabs" role="tablist" style="margin:4px 0 16px">${tabs.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" role="tab" aria-selected="${tab===k}" data-act="hab-tab" data-id="${k}">${esc(l)}</button>`).join('')}</div>`:'')+
- (tab==='cap'?hcView():habAuto(std))}
+ (tab==='reps'?habReps():tab==='cap'?hcView():tab==='per'?habPer():habAuto(std))}
 function habAuto(std){const L={C:'Cumple',NC:'No cumple',NA:'No aplica'},it=DB.hab.filter(h=>h.std===std).sort((a,b)=>(a.orden||0)-(b.orden||0)),ap=it.filter(h=>h.est!=='NA'),v=pc(ap.filter(h=>h.est==='C').length,ap.length);
  if(!it.length)return `<p class="card muted">Aún no hay criterios de autoevaluación para este estándar. Use «Nuevo criterio».</p>`;
  return `<section class="card" style="display:grid;gap:12px">${prog(v,pcls(v))}<div class="list">${it.map(h=>`<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;border-top:1px solid var(--line);padding-top:10px"><span style="flex:1 1 180px">${esc(h.item)}</span>${can('edit')?`<span style="display:flex;gap:4px"><select data-hab="${h.id}" style="width:auto;min-height:38px;font-size:14px" aria-label="Estado del criterio">${Object.entries(L).map(([k,l])=>`<option value="${k}"${h.est===k?' selected':''}>${l}</option>`).join('')}</select><button class="btn sm ghost ic" data-act="ent-edit" data-e="hab" data-id="${h.id}" title="Editar criterio" aria-label="Editar criterio">${ico('edit')}</button></span>`:badge(L[h.est])}</div>`).join('')}</div></section>`}
@@ -1507,7 +1512,7 @@ function hcView(){const hc=hcLast();if(!hc)return `<section class="card"><h3>Cap
   ${P.cerrado?`<p class="small muted" style="margin-top:8px">Servicio cerrado temporalmente: ${esc(P.cerrado)}</p>`:''}<p class="small muted" style="margin-top:6px">Cargado ${fdh(hc.creado)}${hc.creado_nombre?' por '+esc(hc.creado_nombre):''}.</p></section>`;
  const tiles=`<div class="tiles t6"><div class="tile"><div class="v">${Sv.length}</div><div class="l">Servicios habilitados evaluados</div></div><div class="tile ok"><div class="v">${cnt('ok')}</div><div class="l">Cumplen</div></div><div class="tile warn"><div class="v">${cnt('warn')}</div><div class="l">En riesgo (90–99 %)</div></div><div class="tile bad"><div class="v">${cnt('bad')}</div><div class="l">En déficit (incluye sin TH)</div></div>${(D.indicadores||[]).filter(i=>/riesgo alto/i.test(paNorm(i.l))||/hallazgos/i.test(i.l)).slice(0,1).map(i=>`<div class="tile bad"><div class="v">${nf1(i.v)}</div><div class="l">${esc(i.l)}</div></div>`).join('')}${(D.indicadores||[]).filter(i=>/rethus/i.test(i.l)).slice(0,1).map(i=>`<div class="tile warn"><div class="v">${nf1(i.v)}</div><div class="l">${esc(i.l)}</div></div>`).join('')}</div>`;
  const amb=a=>`<tr><td><b>${esc(a.amb)}</b>${a.obs?`<div class="small muted">${esc(a.obs)}</div>`:''}</td><td class="c">${a.reps??'—'}</td><td class="c">${a.inv??'—'}</td><td class="small">${[['L–V',a.lv],['Sáb',a.sab],['Dom',a.dom]].filter(x=>x[1]).map(x=>`${x[0]} ${esc(x[1])}`).join('<br>')||'—'}</td><td class="c">${nf1(a.hmes)}</td></tr>`;
- const svT=L=>tbl(['Servicio','Personal mínimo requerido (perfil principal)','Horas/sem REPS','Requerido (h/mes)','Oferta (h/mes)','Profesionales identificados','Suficiencia',''],L.map(s=>`<tr><td><b>${esc(s.cod)}</b> ${esc(s.nom)}${s.complejidad?`<div class="small muted">Complejidad ${esc(s.complejidad)}${s.modalidad?' · '+esc(s.modalidad):''}</div>`:''}</td><td class="small">${esc(s.perfil||'—')}</td><td class="c">${nf1(s.h_reps)}</td><td class="c">${nf1(s.req)}</td><td class="c">${nf1(s.oferta)}</td><td class="c">${s.nprof??'—'}</td><td class="c">${pct1(s.pct)}</td><td>${semB(s.sem)}</td></tr>`),'stack');
+ const svT=L=>tbl(['Servicio','Personal mínimo requerido (perfil principal)','Horas/sem REPS','Requerido (h/mes)','Oferta (h/mes)','Profesionales identificados','Suficiencia',''],L.map(s=>`<tr><td><b>${esc(s.cod)}</b> ${esc(s.nom)}${s.complejidad?`<div class="small muted">Complejidad ${esc(s.complejidad)}${s.modalidad?' · '+esc(s.modalidad):''}</div>`:''}</td><td class="small">${esc(s.perfil||'—')}</td><td class="c">${nf1(s.h_reps)}</td><td class="c">${nf1(s.req)}</td><td class="c">${nf1(s.oferta)}</td><td class="c">${s.nprof??'—'}${isAdmin()?(()=>{const P=hpBySrv(s.cod);return P.length?`<div style="margin-top:4px"><button class="chipb" data-act="hp-srv" data-id="${esc(s.cod)}" title="Especialistas registrados en la intranet con soportes completos">${P.filter(p=>hpEst(p).cls==='ok').length}/${P.length} con soportes</button></div>`:''})():''}</td><td class="c">${pct1(s.pct)}</td><td>${semB(s.sem)}</td></tr>`),'stack');
  const roleT=L=>tbl(['Rol','Perfil','Mínimo requerido','Requerido (h/mes)','Oferta (h/mes)','Suficiencia',''],L.map(r=>`<tr><td><b>${esc(r.rol)}</b></td><td class="small">${esc(r.perfil||'')}</td><td class="small">${r.cant!=null&&r.cant!==''?`<b>${esc(r.cant)}</b> por sala en funcionamiento`:esc(r.regla||'—')}</td><td class="c">${nf1(r.req)}</td><td class="c">${nf1(r.oferta)}</td><td class="c">${pct1(r.pct)}</td><td>${semB(r.sem)}</td></tr>`),'stack');
  const kvL=L=>L&&L.length?`<dl class="hckv">${L.map(x=>`<div><dt>${esc(x.l)}</dt><dd>${/^cumple|^riesgo|^deficit/i.test(paNorm(x.v))?semB(x.v):/%/.test(x.l)&&isFinite(Number(x.v))?pct1(x.v):esc(isFinite(Number(x.v))&&x.v!==''?nf1(x.v):x.v)}</dd></div>`).join('')}</dl>`:'';
  const uf=HC_UF.map(([k,nom,sub,fn])=>{const SS=Sv.filter(fn),A=(D.ambientes||[]).filter(a=>hcAmbUF(a,D)===k),R=(D.roles||[]).filter(r=>(k==='qx'&&/cirug/i.test(paNorm(r.area)))||(k==='px'&&/procedim/i.test(paNorm(r.area)))),K=(D.capacidad||{})[k]||[];if(!SS.length&&!A.length)return '';
@@ -1546,9 +1551,9 @@ function hcParse(sheets){const N=paNorm,t=c=>c?String(c.v).trim():'',num=c=>{if(
   for(let j=h+1;j<r.length;j++){const cod=t(r[j][c.cod]);if(/^\d{3}$/.test(cod))nprof[cod]=num(r[j][c.np])}});
  // SERVICIOS_REPS
  {const r=R(sh('servicios_reps')),h=hdr(r,'codigo','servicio habilitado');if(h<0)throw new Error('No se encontró la hoja SERVICIOS_REPS con la columna «Servicio habilitado».');
-  const c=cols(r[h],{cod:'codigo',nom:'servicio habilitado',grupo:'grupo',modalidad:'modalidad',complejidad:'complejidad',ambiente:'ambiente',estado:'estado',hoja:'hoja de calculo',h_reps:'horas/sem reps',h_vig:'horas/sem vigentes',req:'requerimiento th',oferta:'oferta th',pct:'% suficiencia',sem:'semaforo',perfil:'perfil principal'});
+  const c=cols(r[h],{cod:'codigo',nom:'servicio habilitado',grupo:'grupo',modalidad:'modalidad',complejidad:'complejidad',ambiente:'ambiente',estado:'estado',hoja:'hoja de calculo',h_reps:'horas/sem reps',h_vig:'horas/sem vigentes',req:'requerimiento th',oferta:'oferta th',pct:'% suficiencia',sem:'semaforo',perfil:'perfil principal',dist:'distintivo',fap:'fecha apertura',espec:'especificidad'});
   for(let j=h+1;j<r.length;j++){const row=r[j],cod=t(row[c.cod]);if(!/^\d{3}$/.test(cod))continue;const g=k=>c[k]>=0?row[c[k]]:null;
-   D.servicios.push({cod,nom:t(g('nom')),grupo:t(g('grupo')),modalidad:t(g('modalidad')),complejidad:t(g('complejidad')),ambiente:t(g('ambiente')),estado:t(g('estado')),hoja:t(g('hoja')),h_reps:num(g('h_reps')),h_vig:num(g('h_vig')),req:num(g('req')),oferta:num(g('oferta')),pct:num(g('pct')),sem:t(g('sem')),perfil:t(g('perfil')),nprof:nprof[cod]??null})}}
+   D.servicios.push({cod,nom:t(g('nom')),grupo:t(g('grupo')),modalidad:t(g('modalidad')),complejidad:t(g('complejidad')),ambiente:t(g('ambiente')),estado:t(g('estado')),hoja:t(g('hoja')),h_reps:num(g('h_reps')),h_vig:num(g('h_vig')),req:num(g('req')),oferta:num(g('oferta')),pct:num(g('pct')),sem:t(g('sem')),perfil:t(g('perfil')),distintivo:t(g('dist'))||null,f_apertura:(m=>m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:null)(t(g('fap')).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/)),especificidad:t(g('espec'))||null,nprof:nprof[cod]??null})}}
  // CAPACIDAD_FISICA
  {const r=R(sh('capacidad_fisica')),h=hdr(r,'ambiente','grupo');if(h>=0){const c=cols(r[h],{amb:'ambiente',grupo:'grupo',reps:'cantidad reps',inv:'cantidad inventario',usada:'cantidad usada',lvi:'l–v inicio',lvf:'l–v fin',si:'sab inicio',sf:'sab fin',di:'dom inicio',df:'dom fin',hsem:'horas/sem totales',hmes:'horas/mes totales',obs:'observacion'});
   if(c.lvi<0){c.lvi=r[h].findIndex(x=>x&&/^l.v inicio/.test(N(t(x))));c.lvf=r[h].findIndex(x=>x&&/^l.v fin/.test(N(t(x))))}
@@ -1584,9 +1589,160 @@ function hcImportConfirm(o,fl){const D=o.datos,c=k=>D.servicios.filter(s=>!/cerr
   const safe=fl.name.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.\-]+/g,'_');let path=`habilitacion/${Date.now()}-${safe}`;
   const {error:eu}=await sb.storage.from('fuentes').upload(path,fl,{upsert:false});if(eu){console.warn(eu);path=null;toast('El Excel no se pudo guardar ('+errMsg(eu)+'); se publican los resultados.','bad')}
   const {error}=await sb.from('hab_capacidad').insert({std:'Talento humano',cod:'GC-FO-018',version:o.version||null,fecha:o.fecha||null,datos:D,archivo:path,archivo_nom:fl.name,creado_nombre:S.user.nombre||null});
-  if(error){toast(errMsg(error),'bad');return false}await reload('habcap');S.sub='std:Talento humano';S.habTab='cap';toast('GC-FO-018 publicado en Habilitación › Talento humano.');render();return true},'Publicar')}
+  if(error){toast(errMsg(error),'bad');return false}await reload('habcap');await hsSyncFromHC(D).catch(e=>console.warn(e));S.sub='std:Talento humano';S.habTab='cap';toast('GC-FO-018 publicado en Habilitación › Talento humano.');render();return true},'Publicar')}
 function hcPlan(id){const hc=hcLast(),h=(hc?.datos?.hallazgos||[]).find(x=>x.id===id);if(!h)return;
  plForm(null,{origen:'Habilitación',fuente:`GC-FO-018 v${hc.version||''} · hallazgo ${h.id}`,proceso:'',hallazgo:`${h.hallazgo}${h.evidencia?'\n\nEvidencia: '+h.evidencia:''}`,meta:h.recom||''})}
+
+// ===== Servicios REPS habilitados (distintivos) y especialistas con soportes de habilitación =====
+const hsHab=s=>/^habilitado/i.test(s.estado||'');
+const hsOrd=()=>[...DB.habsrv].sort((a,b)=>(a.orden||0)-(b.orden||0)||String(a.cod).localeCompare(String(b.cod)));
+const hsBy=c=>DB.habsrv.find(s=>String(s.cod)===String(c));
+const safeFn=n=>String(n||'archivo').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.\-]+/g,'_');
+async function habUp(path,fl){const {error}=await sb.storage.from('habilitacion').upload(path,fl,{upsert:false});if(error){toast('No se pudo subir el archivo: '+errMsg(error),'bad');return false}return true}
+const habRm=p=>p?sb.storage.from('habilitacion').remove([p]).catch(()=>null):null;
+const habView=(path,name,title)=>{closeModal();viewFile({bucket:'habilitacion',path,name:name||fbase(path),title,dl:()=>dlFile('habilitacion',path,name)})};
+const HP_PERF=['Médico especialista','Anestesiólogo(a)','Médico general','Enfermero(a)','Auxiliar de enfermería','Instrumentador(a) quirúrgico(a)','Ayudante quirúrgico','Químico(a) farmacéutico(a)','Regente de farmacia','Tecnólogo(a)','Otro'];
+const HP_VINC=['Contrato laboral (planta)','Prestación de servicios','A través de un tercero (persona jurídica)','Otro'];
+const hpEsp=p=>/especialista|anestesi/.test(paNorm(p.perfil||''));
+const hpAux=p=>/auxiliar|ayudante/.test(paNorm(p.perfil||''));
+// [clave, documento, ¿obligatorio para este perfil?, ¿tiene vencimiento?, ayuda]
+const HP_DOCS=[
+ ['ident','Documento de identidad',p=>true,0,'Copia de la cédula de ciudadanía o de extranjería.'],
+ ['hv','Hoja de vida',p=>true,0,'Hoja de vida actualizada.'],
+ ['pre','Título profesional de pregrado (diploma o acta de grado)',p=>!hpAux(p),0,'Título que habilita el ejercicio de la profesión.'],
+ ['aux','Certificado de aptitud ocupacional (técnico o auxiliar)',p=>hpAux(p),0,'Certificado de la institución de formación para el trabajo.'],
+ ['esp','Título de especialización (diploma o acta de grado)',p=>hpEsp(p),0,'Título de la especialidad que ejerce en los servicios asignados.'],
+ ['conv','Convalidación del título (Ministerio de Educación)',null,0,'Solo cuando el título se obtuvo en el exterior.'],
+ ['rethus','Registro en el ReTHUS (consulta impresa)',p=>true,0,'Pantallazo o certificado de la consulta en el ReTHUS.'],
+ ['tarj','Tarjeta profesional o resolución de autorización del ejercicio',null,0,'Tarjeta profesional o resolución de la Secretaría de Salud.'],
+ ['cursos','Certificados de formación complementaria',null,1,'Soporte vital, atención a víctimas de violencia sexual u otros que exija el servicio.'],
+ ['contrato','Contrato o soporte de vinculación',p=>true,1,'Contrato laboral, de prestación de servicios o con el tercero.'],
+ ['poliza','Póliza de responsabilidad civil',p=>hpEsp(p),1,'Póliza vigente del profesional.'],
+ ['otro','Otros soportes',null,1,'']];
+const hpDocL=k=>(HP_DOCS.find(x=>x[0]===k)||[k,k])[1];
+const hpDocs=id=>DB.habdoc.filter(d=>d.per_id===id);
+const dVen=d=>!d||d.na||!d.f_vence?'':d.f_vence<today()?'venc':d.f_vence<=addDays(today(),30)?'pronto':'';
+function hpEst(p){const D=hpDocs(p.id),req=HP_DOCS.filter(x=>x[2]&&x[2](p));
+ const falta=req.filter(x=>!D.some(d=>d.tipo===x[0]&&(d.na||(d.archivo&&dVen(d)!=='venc'))));
+ const venc=D.filter(d=>dVen(d)==='venc'),pronto=D.filter(d=>dVen(d)==='pronto'),ok=req.length-falta.length;
+ const cls=venc.length?'bad':falta.length||pronto.length?'warn':'ok';
+ const lbl=venc.length?`${venc.length} vencido${venc.length===1?'':'s'}`:falta.length?`Falta${falta.length===1?'':'n'} ${falta.length}`:pronto.length?'Por vencer':'Completo';
+ return {req:req.length,ok,falta,venc,pronto,pct:req.length?Math.round(ok*100/req.length):100,cls,lbl}}
+const hpAct=()=>DB.habper.filter(p=>p.activo!==false);
+const hpBySrv=c=>hpAct().filter(p=>(p.servicios||[]).map(String).includes(String(c)));
+
+/* --- Servicios REPS habilitados --- */
+function habReps(){const L=hsOrd(),H=L.filter(hsHab),con=H.filter(s=>s.archivo).length,ad=isAdmin();S.hsF=S.hsF||{q:'',g:'',d:''};const F=S.hsF;
+ if(!L.length)return `<section class="card"><h3>Servicios habilitados en el REPS</h3><p class="muted" style="margin-top:6px">Aún no hay servicios registrados. ${ad?'Use «Nuevo servicio» o importe el GC-FO-018.':''}</p></section>`;
+ const grupos=[...new Set(L.map(s=>s.grupo||'Sin grupo'))];
+ return `<div class="tiles"><div class="tile"><div class="v">${H.length}</div><div class="l">Servicios habilitados en el REPS</div></div><div class="tile ${con===H.length?'ok':'warn'}"><div class="v">${con}/${H.length}</div><div class="l">Con distintivo cargado</div></div><div class="tile ${H.length-con?'bad':'ok'}"><div class="v">${H.length-con}</div><div class="l">Distintivos pendientes por subir</div></div>${L.length-H.length?`<div class="tile"><div class="v">${L.length-H.length}</div><div class="l">Cerrados o inactivos</div></div>`:''}</div>
+ <section class="card" style="display:grid;gap:12px"><div class="sec-h"><div><h2>Servicios habilitados y distintivos</h2><p class="small muted" style="margin-top:2px">Según la constancia de inscripción en el REPS. Cada servicio lleva su distintivo de habilitación (PDF o imagen).</p></div>${ad?`<div class="acts"><button class="btn ghost" data-act="hs-new">${ico('plus')}Nuevo servicio</button></div>`:''}</div>
+ <div class="filters"><label class="fld fq"><span>Buscar</span><input type="search" data-hsf="q" value="${esc(F.q)}" placeholder="Código, servicio o distintivo"></label>
+ <label class="fld"><span>Grupo</span><select data-hsf="g"><option value="">Todos</option>${grupos.map(g=>`<option${F.g===g?' selected':''}>${esc(g)}</option>`).join('')}</select></label>
+ <label class="fld"><span>Distintivo</span><select data-hsf="d"><option value="">Todos</option><option value="si"${F.d==='si'?' selected':''}>Cargado</option><option value="no"${F.d==='no'?' selected':''}>Pendiente</option></select></label></div>
+ <div id="hs-body">${hsBody()}</div></section>`}
+function hsBody(){const F=S.hsF||{},q=paNorm(F.q||''),ad=isAdmin();
+ const L=hsOrd().filter(s=>(!q||paNorm(`${s.cod} ${s.nombre} ${s.distintivo||''}`).includes(q))&&(!F.g||(s.grupo||'Sin grupo')===F.g)&&(!F.d||(F.d==='si')===!!s.archivo));
+ if(!L.length)return `<div class="tw"><div class="empty">Ningún servicio coincide con el filtro.</div></div>`;
+ const G=[...new Set(L.map(s=>s.grupo||'Sin grupo'))];
+ return G.map(g=>{const R=L.filter(s=>(s.grupo||'Sin grupo')===g);return `<h3 class="plh3" style="margin-top:6px">${esc(g)} <small class="muted">· ${R.filter(hsHab).length} habilitado${R.filter(hsHab).length===1?'':'s'}</small></h3>`+
+  tbl(['Código','Servicio','Apertura','Distintivo',ad?'Especialistas':'','Estado',''].filter((x,i)=>x||i!==4),R.map(s=>{const n=hpBySrv(s.cod).length;
+   return `<tr><td><b>${esc(s.cod)}</b></td><td><b>${esc(s.nombre)}</b><div class="small muted">${[s.modalidad,s.complejidad?'Complejidad '+s.complejidad:'',s.especificidad].filter(Boolean).map(esc).join(' · ')}</div>${s.obs?`<div class="small muted">${esc(s.obs)}</div>`:''}</td><td class="small">${s.f_apertura?fd(s.f_apertura):'—'}</td>
+   <td><span class="small">${esc(s.distintivo||'Sin código')}</span><div style="margin-top:4px">${s.archivo?`<button class="btn sm ghost" data-act="hs-ver" data-id="${s.id}">${ico('eye')}Ver distintivo</button>`:'<span class="sem bad">Sin archivo</span>'}</div></td>
+   ${ad?`<td class="c">${n?`<button class="chipb" data-act="hp-srv" data-id="${esc(s.cod)}">${n}</button>`:'<span class="muted">0</span>'}</td>`:''}
+   <td>${hsHab(s)?'<span class="sem ok">Habilitado</span>':`<span class="sem neu">${esc(s.estado)}</span>`}</td>
+   <td class="ra">${ad?`<span style="display:inline-flex;gap:4px;flex-wrap:nowrap"><button class="btn sm${s.archivo?' ghost':' pri'}" data-act="hs-up" data-id="${s.id}">${ico('plus')}${s.archivo?'Reemplazar':'Subir distintivo'}</button><button class="btn sm ghost ic" data-act="hs-edit" data-id="${s.id}" title="Editar servicio" aria-label="Editar servicio">${ico('edit')}</button></span>`:''}</td></tr>`}),'stack')}).join('')}
+function hsForm(id){const s=id?DB.habsrv.find(x=>x.id===id):null;
+ openForm(s?`Editar servicio ${s.cod}`:'Nuevo servicio habilitado',[['cod','Código REPS del servicio','text'],['nombre','Nombre del servicio','text'],['grupo','Grupo','select',['CONSULTA EXTERNA','QUIRÚRGICOS','APOYO DIAGNÓSTICO Y COMPLEMENTACIÓN TERAPÉUTICA','INTERNACIÓN','URGENCIAS','ATENCIÓN INMEDIATA','OTRO']],['modalidad','Modalidad','text',null,1],['complejidad','Complejidad','select',[['','—'],['B','Baja (B)'],['M','Mediana (M)'],['A','Alta (A)'],['SC','Sin complejidad (SC)']]],['f_apertura','Fecha de apertura','date',null,1],['distintivo','Código del distintivo (DHSS…)','text',null,1],['especificidad','Especificidad','text',null,1],['estado','Estado','select',['Habilitado','Cerrado temporalmente','Inactivo']],['obs','Observaciones','textarea',null,1],...(s?[]:[['archivo','Distintivo de habilitación (PDF o imagen)','file']])],
+  s||{grupo:'CONSULTA EXTERNA',modalidad:'Intramural',estado:'Habilitado'},async v=>{const fl=v.archivo;delete v.archivo;v.cod=String(v.cod).trim();if(!/^\d{3}$/.test(v.cod)){toast('El código REPS tiene 3 dígitos (ej. 301).','bad');return false}
+   if(DB.habsrv.some(x=>x.cod===v.cod&&x.id!==id)){toast(`Ya existe el servicio ${v.cod}.`,'bad');return false}if(!v.complejidad)v.complejidad=null;
+   if(!s){v.orden=Math.max(0,...DB.habsrv.map(x=>x.orden||0))+1;if(fl){const p=`distintivos/${v.cod}/${Date.now()}-${safeFn(fl.name)}`;if(await habUp(p,fl)){v.archivo=p;v.archivo_nom=fl.name}}}
+   const ok=await dbSave('habsrv',v,id);if(ok){toast(s?'Servicio actualizado.':'Servicio registrado.');render()}return ok})}
+function hsUp(id){const s=DB.habsrv.find(x=>x.id===id);if(!s)return;
+ openForm(`Distintivo · ${s.cod} ${s.nombre}`,[['info',s.archivo?`Ya hay un distintivo cargado (${s.archivo_nom||fbase(s.archivo)}). El archivo nuevo lo reemplaza.`:'Suba el distintivo de habilitación del servicio, descargado del REPS o escaneado (PDF o imagen).','info'],['distintivo','Código del distintivo (DHSS…)','text',null,1],['archivo','Distintivo de habilitación (PDF o imagen)','file']],{distintivo:s.distintivo||''},async v=>{
+  if(!v.archivo){toast('Seleccione o arrastre el archivo del distintivo.','bad');return false}const p=`distintivos/${s.cod}/${Date.now()}-${safeFn(v.archivo.name)}`;if(!await habUp(p,v.archivo))return false;
+  const old=s.archivo,ok=await dbSave('habsrv',{archivo:p,archivo_nom:v.archivo.name,distintivo:v.distintivo||s.distintivo||null},id);if(!ok){habRm(p);return false}if(old)habRm(old);toast('Distintivo cargado.');render();return true},'Subir distintivo')}
+// Servicios del GC-FO-018: se agregan los que falten y se actualizan sus datos del REPS (sin tocar los distintivos cargados)
+async function hsSyncFromHC(D){if(!isAdmin()||!(D.servicios||[]).length)return 0;let n=0,ord=Math.max(0,...DB.habsrv.map(x=>x.orden||0));
+ for(const s of D.servicios){const e=hsBy(s.cod),est=/cerrad/i.test(s.estado||'')?'Cerrado temporalmente':/inactiv/i.test(s.estado||'')?'Inactivo':'Habilitado';
+  const row={nombre:s.nom||e?.nombre,grupo:s.grupo||null,modalidad:s.modalidad||null,complejidad:s.complejidad||null,especificidad:s.especificidad||null,estado:est};if(s.f_apertura)row.f_apertura=s.f_apertura;if(s.distintivo)row.distintivo=s.distintivo;
+  const {error}=e?await sb.from('hab_servicios').update(row).eq('id',e.id):await sb.from('hab_servicios').insert(Object.assign({cod:String(s.cod),orden:++ord},row));if(!error)n++}
+ await reload('habsrv');return n}
+
+/* --- Especialistas y soportes de habilitación (solo Calidad) --- */
+function habPer(){if(!isAdmin())return `<p class="card muted">Esta sección la administra Calidad.</p>`;
+ if(S.hpId){const p=DB.habper.find(x=>x.id===S.hpId);if(p)return hpDet(p);S.hpId=null}
+ const L=DB.habper,A=hpAct(),E=A.map(hpEst);S.hpF=S.hpF||{q:'',p:'',s:'',e:''};const F=S.hpF;
+ const perfs=[...new Set(L.map(p=>p.perfil))],srv=hsOrd().filter(s=>L.some(p=>(p.servicios||[]).includes(s.cod)));
+ return `<div class="tiles"><div class="tile"><div class="v">${A.filter(hpEsp).length}</div><div class="l">Especialistas activos</div></div><div class="tile"><div class="v">${A.length}</div><div class="l">Personas registradas (activas)</div></div><div class="tile ok"><div class="v">${E.filter(e=>e.cls==='ok').length}</div><div class="l">Con soportes completos</div></div><div class="tile warn"><div class="v">${E.filter(e=>e.falta.length).length}</div><div class="l">Con soportes pendientes</div></div><div class="tile bad"><div class="v">${E.filter(e=>e.venc.length).length}</div><div class="l">Con documentos vencidos</div></div></div>
+ <section class="card" style="display:grid;gap:12px"><div class="sec-h"><div><h2>Especialistas y soportes de habilitación</h2><p class="small muted" style="margin-top:2px">Registre a cada profesional, asígnele los servicios REPS donde atiende y suba los documentos que se verifican en habilitación. Solo Calidad ve esta sección.</p></div>
+ <div class="acts"><button class="btn ghost" data-act="hp-imp">${ico('dl')}Importar nombres del GC-FO-018</button><button class="btn pri" data-act="hp-new">${ico('plus')}Nuevo especialista</button></div></div>
+ ${L.length?`<div class="filters"><label class="fld fq"><span>Buscar</span><input type="search" data-hpf="q" value="${esc(F.q)}" placeholder="Nombre o especialidad"></label>
+ <label class="fld"><span>Perfil</span><select data-hpf="p"><option value="">Todos</option>${perfs.map(x=>`<option${F.p===x?' selected':''}>${esc(x)}</option>`).join('')}</select></label>
+ <label class="fld"><span>Servicio</span><select data-hpf="s"><option value="">Todos</option>${srv.map(s=>`<option value="${esc(s.cod)}"${F.s===s.cod?' selected':''}>${esc(s.cod+' '+s.nombre)}</option>`).join('')}</select></label>
+ <label class="fld"><span>Soportes</span><select data-hpf="e"><option value="">Todos</option>${[['ok','Completos'],['falta','Pendientes'],['venc','Con vencidos'],['inact','Inactivos']].map(([a,b])=>`<option value="${a}"${F.e===a?' selected':''}>${b}</option>`).join('')}</select></label></div>`:''}
+ <div id="hp-body">${hpBody()}</div>
+ <p class="small muted">Documentos obligatorios: identidad, hoja de vida, título de pregrado (o certificado de auxiliar), ReTHUS y soporte de vinculación; además título de especialización y póliza de responsabilidad civil para especialistas. Los demás son opcionales. Se alerta 30 días antes del vencimiento.</p></section>`}
+function hpBody(){const F=S.hpF||{},q=paNorm(F.q||'');
+ const L=DB.habper.filter(p=>(!q||paNorm(`${p.nombre} ${p.especialidad||''}`).includes(q))&&(!F.p||p.perfil===F.p)&&(!F.s||(p.servicios||[]).includes(F.s))).map(p=>[p,hpEst(p)])
+  .filter(([p,e])=>F.e==='inact'?p.activo===false:(p.activo!==false||!F.e)&&(!F.e||(F.e==='ok'?e.cls==='ok':F.e==='falta'?e.falta.length>0:e.venc.length>0)))
+  .sort((a,b)=>(a[0].activo===false)-(b[0].activo===false)||String(a[0].nombre).localeCompare(String(b[0].nombre),'es'));
+ if(!DB.habper.length)return `<div class="tw"><div class="empty">Aún no hay especialistas registrados. Use «Nuevo especialista» o «Importar nombres del GC-FO-018».</div></div>`;
+ return tbl(['Nombre','Perfil y especialidad','Servicios REPS','Soportes','Estado',''],L.map(([p,e])=>`<tr><td><b>${esc(p.nombre)}</b>${p.activo===false?' <span class="sem neu">Inactivo</span>':''}</td><td class="small">${esc(p.perfil)}${p.especialidad?`<div class="muted">${esc(p.especialidad)}</div>`:''}</td>
+  <td class="small">${(p.servicios||[]).map(c=>`<span title="${esc(hsBy(c)?.nombre||'')}">${esc(c)}</span>`).join(', ')||'<span class="muted">Sin asignar</span>'}</td><td style="min-width:120px">${prog(e.pct,e.cls==='ok'?'ok':e.cls==='bad'?'bad':'warn')}<small class="muted">${e.ok} de ${e.req} obligatorios</small></td><td><span class="sem ${e.cls}">${esc(e.lbl)}</span></td>
+  <td class="ra"><button class="btn sm" data-act="hp-ver" data-id="${p.id}">${ico('file')}Soportes</button></td></tr>`),'stack','Ninguna persona coincide con el filtro.')}
+function hpDet(p){const e=hpEst(p),D=hpDocs(p.id);
+ const row=([k,l,rq,ven,hint])=>{const R=D.filter(d=>d.tipo===k).sort((a,b)=>String(b.creado).localeCompare(String(a.creado))),need=rq&&rq(p),na=R.find(d=>d.na),F=R.filter(d=>!d.na);
+  if((k==='otro'&&!F.length)||(!F.length&&!na&&((k==='aux'&&!hpAux(p))||(k==='pre'&&hpAux(p)))))return '';
+  const st=na?'<span class="sem neu">No aplica</span>':F.length?(F.some(d=>dVen(d)==='venc')&&!F.some(d=>d.archivo&&!dVen(d))?'<span class="sem bad">Vencido</span>':F.some(d=>dVen(d)==='pronto')?'<span class="sem warn">Por vencer</span>':'<span class="sem ok">Cargado</span>'):need?'<span class="sem bad">Pendiente</span>':'<span class="sem neu">Opcional</span>';
+  return `<tr><td><b>${esc(l)}</b>${need?' <small class="muted">· obligatorio</small>':''}${hint?`<div class="small muted">${esc(hint)}</div>`:''}</td>
+  <td class="small">${F.map(d=>`<div class="hpf"><button class="linkb" data-act="hpd-ver" data-id="${d.id}">${ico('eye')}${esc(d.archivo_nom||fbase(d.archivo))}</button>${d.f_expedicion?` · exp. ${fd(d.f_expedicion)}`:''}${d.f_vence?` · <span class="${dVen(d)==='venc'?'tbad':dVen(d)==='pronto'?'twarn':''}">vence ${fd(d.f_vence)}</span>`:''}${d.obs?`<div class="muted">${esc(d.obs)}</div>`:''}<button class="btn sm ghost ic" data-act="hpd-del" data-id="${d.id}" title="Eliminar archivo" aria-label="Eliminar archivo">${ico('trash')}</button></div>`).join('')||(na?`<span class="muted">Marcado como no aplica${na.creado_nombre?' por '+esc(na.creado_nombre):''}</span>`:'<span class="muted">—</span>')}</td>
+  <td>${st}</td><td class="ra"><span style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${na?`<button class="btn sm ghost" data-act="hpd-del" data-id="${na.id}">Quitar «no aplica»</button>`:`<button class="btn sm${F.length?' ghost':need?' pri':' ghost'}" data-act="hpd-new" data-id="${k}">${ico('plus')}${F.length&&!ven?'Reemplazar':'Subir'}</button>${!F.length&&k!=='otro'?`<button class="btn sm ghost" data-act="hpd-na" data-id="${k}">No aplica</button>`:''}`}</span></td></tr>`};
+ const srv=(p.servicios||[]).map(c=>hsBy(c)).filter(Boolean);
+ return `<div style="margin-bottom:10px"><button class="btn sm ghost" data-act="hp-back">← Volver al listado</button></div>
+ <section class="card"><div class="sec-h"><div><span class="muted small">${esc(p.perfil)}${p.activo===false?' · inactivo':''}</span><h2 style="margin-top:2px">${esc(p.nombre)}</h2>${p.especialidad?`<p class="small" style="margin-top:2px">${esc(p.especialidad)}</p>`:''}</div>
+ <div class="acts"><button class="btn sm ghost" data-act="hp-edit" data-id="${p.id}">${ico('edit')}Editar datos</button><button class="btn sm ghost" data-act="hp-del" data-id="${p.id}">${ico('trash')}Eliminar</button></div></div>
+ <dl class="pldl">${[['Tipo de vinculación',p.vinculacion],['N° registro ReTHUS',p.rethus],['Observaciones',p.obs]].filter(x=>x[1]).map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}<div><dt>Soportes obligatorios</dt><dd>${e.ok} de ${e.req} · <span class="sem ${e.cls}">${esc(e.lbl)}</span></dd></div></dl>
+ <h4 class="plh3">Servicios REPS donde atiende</h4>${srv.length?`<div class="hpsrv">${srv.map(s=>`<span><b>${esc(s.cod)}</b> ${esc(s.nombre)} <small class="muted">${esc(s.grupo||'')}</small></span>`).join('')}</div>`:'<p class="small muted">Sin servicios asignados. Use «Editar datos» para asignarlos.</p>'}</section>
+ <section class="card" style="margin-top:14px"><div class="sec-h"><h3>Documentos que se verifican en habilitación</h3><button class="btn sm ghost" data-act="hpd-new" data-id="otro">${ico('plus')}Otro soporte</button></div>${prog(e.pct,e.cls==='ok'?'ok':e.cls==='bad'?'bad':'warn')}
+ ${tbl(['Documento','Archivo','Estado',''],HP_DOCS.map(row).filter(Boolean),'stack')}</section>`}
+function hpForm(id){const p=id?DB.habper.find(x=>x.id===id):null,SV=hsOrd();
+ openForm(p?'Editar especialista':'Nuevo especialista',[['nombre','Nombre completo','text'],['perfil','Perfil','select',HP_PERF],['especialidad','Especialidad o título','text',null,1],['vinculacion','Tipo de vinculación','select',[['','—'],...HP_VINC.map(x=>[x,x])]],['rethus','N° de registro ReTHUS','text',null,1],
+  ['servicios','Servicios REPS donde atiende','checks',SV.map(s=>[s.cod,`${s.cod} ${s.nombre}${s.grupo&&/QUIR/i.test(s.grupo)?' (cirugía)':''}${hsHab(s)?'':' · '+s.estado}`])],['activo','Activo en la institución','check'],['obs','Observaciones','textarea',null,1]],
+  p||{perfil:'Médico especialista',activo:true},async v=>{v.nombre=v.nombre.replace(/\s+/g,' ').trim();if(!v.vinculacion)v.vinculacion=null;
+   const dup=DB.habper.find(x=>x.id!==id&&paNorm(x.nombre)===paNorm(v.nombre));if(dup){toast(`Ya está registrado: ${dup.nombre}.`,'bad');return false}
+   const {data,error}=id?await sb.from('hab_personal').update(v).eq('id',id).select().single():await sb.from('hab_personal').insert(v).select().single();if(error){toast(errMsg(error),'bad');return false}
+   await reload('habper');if(!id&&data)S.hpId=data.id;toast(id?'Datos actualizados.':'Especialista registrado. Ahora suba sus soportes.');render();return true})}
+function hpdForm(k){const p=DB.habper.find(x=>x.id===S.hpId);if(!p)return;const d=HP_DOCS.find(x=>x[0]===k)||HP_DOCS[HP_DOCS.length-1];
+ openForm(`${d[1]} · ${p.nombre}`,[['tipo','Documento','select',HP_DOCS.map(x=>[x[0],x[1]])],['archivo','Archivo (PDF o imagen)','file'],['f_expedicion','Fecha de expedición','date',null,1],['f_vence','Fecha de vencimiento (si aplica)','date',null,1],['obs','Observación (ej. nombre del curso, N° de póliza)','text',null,1]],{tipo:d[0]},async v=>{
+  if(!v.archivo){toast('Seleccione o arrastre el archivo.','bad');return false}if(v.f_vence&&v.f_expedicion&&v.f_vence<v.f_expedicion){toast('La fecha de vencimiento es anterior a la de expedición.','bad');return false}
+  const path=`personal/${p.id}/${Date.now()}-${safeFn(v.archivo.name)}`;if(!await habUp(path,v.archivo))return false;
+  const reemp=!(HP_DOCS.find(x=>x[0]===v.tipo)||[])[3],old=reemp?hpDocs(p.id).filter(x=>x.tipo===v.tipo):hpDocs(p.id).filter(x=>x.tipo===v.tipo&&x.na);
+  const {error}=await sb.from('hab_personal_docs').insert({per_id:p.id,tipo:v.tipo,archivo:path,archivo_nom:v.archivo.name,f_expedicion:v.f_expedicion,f_vence:v.f_vence,obs:v.obs||null});if(error){habRm(path);toast(errMsg(error),'bad');return false}
+  for(const o of old){await sb.from('hab_personal_docs').delete().eq('id',o.id);habRm(o.archivo)}
+  await reload('habdoc');toast('Soporte cargado.');render();return true},'Subir soporte')}
+// Importar nombres de la hoja TALENTO_HUMANO del GC-FO-018 (nombre, perfil, especialidad, servicios, vinculación, ReTHUS)
+function hpParse(sheets){const N=paNorm,t=c=>c?String(c.v).trim():'';const s=sheets.find(x=>N(x.name).replace(/\s+/g,'_')==='talento_humano');if(!s)throw new Error('No se encontró la hoja TALENTO_HUMANO.');
+ const R=Array.from(s.rows,r=>r?Array.from(r):[]),h=R.findIndex(r=>r.some(c=>c&&N(t(c)).startsWith('nombre completo')));if(h<0)throw new Error('La hoja TALENTO_HUMANO no tiene la columna «Nombre completo».');
+ const ix=m=>R[h].findIndex(c=>c&&N(t(c)).startsWith(m)),c={nom:ix('nombre completo'),perf:ix('perfil'),esp:ix('especialidad'),cod:ix('codigo servicio'),vin:ix('tipo de vinculacion'),ret:ix('n° registro rethus')};if(c.ret<0)c.ret=R[h].findIndex(x=>x&&/rethus/.test(N(t(x))));
+ const M=new Map();for(let j=h+1;j<R.length;j++){const r=R[j],g=k=>c[k]>=0?t(r[c[k]]):'',n=g('nom').replace(/\s+/g,' ');if(!n||/^(total|sin nombre|por identificar|pendiente|vacante)/i.test(n))continue;const key=N(n);
+  const o=M.get(key)||{nombre:n,perfil:g('perf')||'Otro',esp:new Set(),servicios:new Set(),vinculacion:'',rethus:''};const e=g('esp');if(e)o.esp.add(e);const cd=g('cod');if(/^\d{3}$/.test(cd))o.servicios.add(cd);if(!o.vinculacion&&g('vin'))o.vinculacion=g('vin');if(!o.rethus&&g('ret'))o.rethus=g('ret');M.set(key,o)}
+ return [...M.values()].map(o=>({nombre:o.nombre,perfil:HP_PERF.find(x=>paNorm(x)===paNorm(o.perfil))||o.perfil,especialidad:[...o.esp].join(' / ')||null,servicios:[...o.servicios],vinculacion:o.vinculacion||null,rethus:o.rethus||null}))}
+function hpImport(){openForm('Importar nombres del GC-FO-018',[['info','Suba el Excel GC-FO-018. Se leen los nombres de la hoja TALENTO_HUMANO con su perfil, especialidad y servicios REPS. Después elige qué perfiles registrar. Si la persona ya existe, solo se le agregan los servicios que falten.','info'],['archivos','Archivo de Excel (.xlsx)','files']],{},async v=>{
+  const fl=(v.archivos||[])[0];if(!fl){toast('Seleccione o arrastre el archivo.','bad');return false}if(!/\.xlsx$|\.xlsm$/i.test(fl.name)){toast('Use un archivo .xlsx.','bad');return false}
+  let L;try{const JSZip=await loadJSZip();L=hpParse(await readXlsx(await JSZip.loadAsync(await fl.arrayBuffer()),{all:true}))}catch(e){console.error(e);toast('No se pudo leer el archivo: '+(e.message||errMsg(e)),'bad');return false}
+  if(!L.length){toast('La hoja TALENTO_HUMANO no tiene nombres.','bad');return false}setTimeout(()=>hpImportConfirm(L),30);return true},'Revisar archivo')}
+function hpImportConfirm(L){const P=[...new Set(L.map(x=>x.perfil))],cnt=p=>L.filter(x=>x.perfil===p).length,ex=x=>DB.habper.find(y=>paNorm(y.nombre)===paNorm(x.nombre));
+ openForm('Confirmar importación de especialistas',[['html',`<p class="small">El archivo tiene <b>${L.length}</b> persona${L.length===1?'':'s'}; <b>${L.filter(ex).length}</b> ya está${L.filter(ex).length===1?'':'n'} registrada${L.filter(ex).length===1?'':'s'}. Elija los perfiles que quiere registrar:</p>`,'html'],['perfiles','Perfiles','checks',P.map(p=>[p,`${p} (${cnt(p)})`])]],{perfiles:P.filter(p=>/especialista|anestesi/i.test(paNorm(p)))},async v=>{
+  const sel=L.filter(x=>(v.perfiles||[]).includes(x.perfil));if(!sel.length){toast('Marque al menos un perfil.','bad');return false}
+  const nuevos=sel.filter(x=>!ex(x)),upd=sel.filter(ex);
+  if(nuevos.length){const {error}=await sb.from('hab_personal').insert(nuevos);if(error){toast(errMsg(error),'bad');return false}}
+  let nu=0;for(const x of upd){const e=ex(x),srv=[...new Set([...(e.servicios||[]),...x.servicios])];const row={};if(srv.length!==(e.servicios||[]).length)row.servicios=srv;if(!e.especialidad&&x.especialidad)row.especialidad=x.especialidad;if(!e.rethus&&x.rethus)row.rethus=x.rethus;if(!e.vinculacion&&x.vinculacion)row.vinculacion=x.vinculacion;
+   if(Object.keys(row).length){const {error}=await sb.from('hab_personal').update(row).eq('id',e.id);if(!error)nu++}}
+  await reload('habper');toast(nuevos.length||nu?`${nuevos.length} registrado${nuevos.length===1?'':'s'}${nu?` · ${nu} actualizado${nu===1?'':'s'}`:''}.`:'Sin cambios: todas las personas ya estaban registradas.');render();return true},'Registrar')}
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset||{};
+ if(d.hsf){S.hsF=S.hsF||{};S.hsF[d.hsf]=t.value;const el=document.getElementById('hs-body');if(el)el.innerHTML=hsBody()}
+ else if(d.hpf){S.hpF=S.hpF||{};S.hpF[d.hpf]=t.value;const el=document.getElementById('hp-body');if(el)el.innerHTML=hpBody()}});
 
 function vCodif(){const sin=DB.procs.filter(p=>!p.sigla).length;
  return pageHead('Codificación documental','Siglas de procesos y tipos de documento usadas para generar el código: PROCESO-TIPO-CONSECUTIVO (ej. FA-MN-001).')+
@@ -2740,9 +2896,25 @@ document.addEventListener('click',async e=>{if(S.novOpen&&!e.target.closest('.no
  case 'spv-edit':if(isAdmin())spvForm(Number(id));break;
  case 'hab-std':S.sub='std:'+id;S.habTab=null;render();window.scrollTo(0,0);break;
  case 'hab-back':S.sub=null;render();break;
- case 'hab-tab':S.habTab=id;render();break;
+ case 'hab-tab':S.habTab=id;S.hpId=null;render();break;
  case 'hc-imp':if(isAdmin())hcImport();break;
  case 'hc-plan':hcPlan(id);break;
+ case 'hab-reps':S.sub='std:Talento humano';S.habTab='reps';render();window.scrollTo(0,0);break;
+ case 'hs-new':if(isAdmin())hsForm();break;
+ case 'hs-edit':if(isAdmin())hsForm(id);break;
+ case 'hs-up':if(isAdmin())hsUp(id);break;
+ case 'hs-ver':{const x=DB.habsrv.find(v=>v.id===id);if(x&&x.archivo)habView(x.archivo,x.archivo_nom,`Distintivo · ${x.cod} ${x.nombre}`)}break;
+ case 'hp-new':hpForm();break;
+ case 'hp-edit':hpForm(id);break;
+ case 'hp-imp':hpImport();break;
+ case 'hp-ver':S.hpId=id;render();window.scrollTo(0,0);break;
+ case 'hp-back':S.hpId=null;render();break;
+ case 'hp-srv':S.sub='std:Talento humano';S.habTab='per';S.hpId=null;S.hpF={q:'',p:'',s:id,e:''};render();window.scrollTo(0,0);break;
+ case 'hp-del':{const p=DB.habper.find(v=>v.id===id);if(p)openConfirm('Eliminar especialista',`Se eliminará a ${p.nombre} con todos sus soportes (${hpDocs(id).length} archivo${hpDocs(id).length===1?'':'s'}). Esta acción no se puede deshacer. Si ya no trabaja en la institución, puede marcarlo como inactivo en «Editar datos».`,async()=>{const F=hpDocs(id).map(d=>d.archivo).filter(Boolean);const {error}=await sb.from('hab_personal').delete().eq('id',id);if(error){toast(errMsg(error),'bad');return}if(F.length)sb.storage.from('habilitacion').remove(F).catch(()=>null);S.hpId=null;await reload('habper','habdoc');toast('Especialista eliminado.');render()},'Eliminar')}break;
+ case 'hpd-new':hpdForm(id);break;
+ case 'hpd-ver':{const d=DB.habdoc.find(v=>v.id===id);if(d&&d.archivo)habView(d.archivo,d.archivo_nom,hpDocL(d.tipo))}break;
+ case 'hpd-na':if(S.hpId){sb.from('hab_personal_docs').insert({per_id:S.hpId,tipo:id,na:true}).then(async({error})=>{if(error){toast(errMsg(error),'bad');return}await reload('habdoc');toast('Marcado como «no aplica».');render()})}break;
+ case 'hpd-del':{const d=DB.habdoc.find(v=>v.id===id);if(d)openConfirm(d.na?'Quitar «no aplica»':'Eliminar soporte',d.na?`El documento «${hpDocL(d.tipo)}» volverá a quedar pendiente.`:`Se eliminará el archivo ${d.archivo_nom||fbase(d.archivo)} de «${hpDocL(d.tipo)}». Esta acción no se puede deshacer.`,async()=>{const {error}=await sb.from('hab_personal_docs').delete().eq('id',id);if(error){toast(errMsg(error),'bad');return}habRm(d.archivo);await reload('habdoc');toast(d.na?'Listo.':'Soporte eliminado.');render()},d.na?'Quitar':'Eliminar')}break;
  case 'hc-dl':{const x=DB.habcap.find(v=>v.id===id);if(x&&x.archivo)dlFile('fuentes',x.archivo,x.archivo_nom)}break;
  case 'paq-back':S.sub=null;render();break;
  case 'paq-new':paqForm();break;
