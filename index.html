@@ -381,6 +381,19 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 .certbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.certbtns .btn:not([disabled]):hover{filter:brightness(.96);box-shadow:0 1px 4px rgba(0,0,0,.12)}.certbtns .btn[disabled]{background:transparent;filter:grayscale(1)}
 .hrcdl{margin:0}.hrcdl .wide{grid-column:1/-1}
 @media(max-width:640px){.certbtns{width:100%}.certbtns .btn:not(.ic){flex:1 1 auto;justify-content:center}}
+.fist .fisq{display:grid;gap:6px;align-content:start}.fisn{display:grid;gap:4px}.fisn input{font:inherit;font-size:28px;font-weight:700;width:110px;padding:4px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit}.fisn input:focus{outline:2px solid var(--pri);outline-offset:1px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;justify-self:start;margin-bottom:10px}.segb{font:inherit;font-size:14px;border:0;background:none;padding:7px 12px;border-radius:9px;cursor:pointer;color:var(--mute)}.segb small{font-size:12px;opacity:.8}.segb:hover{color:var(--ink)}.segb.on{background:var(--card);color:var(--pri);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.fiswrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:8px 0}
+.fisg{border-collapse:collapse;width:100%;min-width:620px;font-size:13px;table-layout:fixed}.fisg th,.fisg td{border:1px solid var(--line);text-align:center;padding:0}.fisg thead th{background:var(--bg);padding:8px 4px;font-weight:600;position:sticky;top:0}
+.fisg .fish{width:110px;padding:6px 8px;background:var(--bg);font-weight:500;white-space:nowrap;text-align:left}
+.fisc{height:32px;user-select:none;-webkit-user-select:none;color:var(--card);font-weight:700}.fisc.ed{cursor:pointer;touch-action:none}.fisc.ed:hover{outline:2px solid var(--pri);outline-offset:-2px}.fisc.ed:focus-visible{outline:3px solid var(--pri);outline-offset:-3px}.fisc.on{background:var(--ok)}
+.fisres td.fisr{padding:4px;vertical-align:top}.fisres td.fisr{display:table-cell}.fisb{display:inline-flex;gap:3px;align-items:center;font-size:11.5px;border-radius:6px;padding:2px 6px;margin:1px;white-space:nowrap}.fisb i{font-style:normal;font-weight:700;opacity:.75}
+.fisb.f{background:var(--ok-s);color:var(--ok)}.fisb.m{background:var(--warn-s);color:var(--warn)}.fisb.l{background:var(--bad-s);color:var(--bad)}.fisb.z{background:var(--bg);color:var(--mute);border:1px solid var(--line)}
+.fisleg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fisamb{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.chipb.on{border-style:solid;background:var(--pri);color:var(--on-pri)}.chipb.on small{color:var(--on-pri);opacity:.85}
+.fishd{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between}.fishd .fld{max-width:340px;flex:1 1 240px}
+.fisdet summary{cursor:pointer;padding:6px 0}.fisdet[open] summary{margin-bottom:6px}.acts>.sem{align-self:center;white-space:nowrap}
+.fistools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div id="app"></div>
 <div id="modal"></div>
@@ -446,7 +459,7 @@ const RCAT=[['apr','Aprovechables','np'],['noa','No aprovechables','np'],['org',
 const RCOL={apr:'#8DB4DE',noa:'#5B87B8',org:'#2E5F94',bio:'#D9534A',cor:'#B42318',ana:'#E8875A',qui:'#F2B65E'};
 const PAQ=[['Detectar, prevenir y reducir infecciones asociadas a la atención en salud','Higiene de manos, aislamientos y prevención de infecciones asociadas a dispositivos.'],['Mejorar la seguridad en la utilización de medicamentos','Prescripción, dispensación y administración segura; medicamentos de alto riesgo y LASA.'],['Procesos para la prevención y reducción de la frecuencia de caídas','Valoración del riesgo, medidas de prevención y seguimiento.'],['Prevenir úlceras por presión','Valoración con escala de riesgo, cambios de posición y cuidado de la piel.'],['Asegurar la correcta identificación del paciente en los procesos asistenciales','Manilla con dos identificadores y verificación en cada procedimiento.'],['Evaluación de la frecuencia con la cual ocurren los eventos adversos','Reporte, análisis y gestión de incidentes y eventos adversos.']];
 
-const T={users:'perfiles',docs:'documentos',planes:'planes',pamec:'pamec',hab:'habilitacion',ind:'indicadores',vals:'indicador_valores',rondas:'rondas',riesgos:'riesgos',eventos:'eventos',rh1:'rh1',limpieza:'limpieza',obs:'observaciones',peligros:'peligros',brigada:'brigada',comites:'comites',miembros:'comite_miembros',reuniones:'comite_reuniones',trainings:'capacitaciones',claves:'capacitacion_claves',att:'intentos',asis:'asistencias',evid:'plan_evidencias',acc:'accidentes',procs:'procesos',tdoc:'tipos_doc',nov:'novedades',hm:'higiene_manos',dver:'documento_versiones',crono:'cronograma',pqp:'posqx_pacientes',pqs:'posqx_seguimientos',pqc:'posqx_casos',pqsin:'posqx_sin_cirugia',pa:'proa_profilaxis',spp:'sp_paquetes',spe:'sp_estrategias',spa:'sp_amfe',placc:'planes_acciones',plseg:'planes_seguimientos',spvig:'sp_vigencias',habcap:'hab_capacidad',habsrv:'hab_servicios',habper:'hab_personal',habdoc:'hab_personal_docs',habrc:'hab_constancias'};
+const T={users:'perfiles',docs:'documentos',planes:'planes',pamec:'pamec',hab:'habilitacion',ind:'indicadores',vals:'indicador_valores',rondas:'rondas',riesgos:'riesgos',eventos:'eventos',rh1:'rh1',limpieza:'limpieza',obs:'observaciones',peligros:'peligros',brigada:'brigada',comites:'comites',miembros:'comite_miembros',reuniones:'comite_reuniones',trainings:'capacitaciones',claves:'capacitacion_claves',att:'intentos',asis:'asistencias',evid:'plan_evidencias',acc:'accidentes',procs:'procesos',tdoc:'tipos_doc',nov:'novedades',hm:'higiene_manos',dver:'documento_versiones',crono:'cronograma',pqp:'posqx_pacientes',pqs:'posqx_seguimientos',pqc:'posqx_casos',pqsin:'posqx_sin_cirugia',pa:'proa_profilaxis',spp:'sp_paquetes',spe:'sp_estrategias',spa:'sp_amfe',placc:'planes_acciones',plseg:'planes_seguimientos',spvig:'sp_vigencias',habcap:'hab_capacidad',habsrv:'hab_servicios',habfis:'hab_fisica',habper:'hab_personal',habdoc:'hab_personal_docs',habrc:'hab_constancias'};
 let DB=Object.fromEntries(Object.keys(T).map(k=>[k,[]]));
 const S={year:new Date().getFullYear(),side:(()=>{try{return localStorage.getItem('ipsc-side')!=='0'}catch(e){return true}})(),novOpen:false,novPrev:null,user:null,phase:'boot',msg:'',mod:'inicio',sec:null,sub:null,nav:false,tab:'copasst',ctab:'pend',fclas:'',fres:'',repo:null,draft:null,wstep:1,last:null,recovery:false};
 
@@ -1489,11 +1502,11 @@ const semB=s=>s?`<span class="sem ${semCls(s)}">${esc(s)}</span>`:'<span class="
 const nf1=v=>v==null||v===''||!isFinite(Number(v))?'—':(Math.round(Number(v)*10)/10).toLocaleString('es-CO');
 const pct1=v=>v==null||v===''||!isFinite(Number(v))?'—':Math.round(Number(v)*100)+'%';
 function vHab(){if(S.sub&&S.sub.startsWith('std:')){S.habHome=['cap','per'].includes(S.habTab)?S.habTab:S.habHome;S.sub=null}
- const tabs=[['reps','Servicios habilitados (REPS)'],['cap','Capacidad instalada y suficiencia del TH'],...(isAdmin()?[['per','Especialistas y soportes']]:[])],home=tabs.some(t=>t[0]===S.habHome)?S.habHome:'reps';
- const sub={reps:'Servicios habilitados según la constancia de inscripción en el REPS, con su distintivo y el certificado de habilitación.',cap:'Capacidad instalada por unidad funcional y suficiencia del talento humano (GC-FO-018).',per:'Especialistas de la institución con los soportes que se verifican en habilitación.'}[home];
+ const tabs=[['reps','Servicios habilitados (REPS)'],['fis','Capacidad instalada (física)'],['cap','Capacidad instalada y suficiencia del TH'],...(isAdmin()?[['per','Especialistas y soportes']]:[])],home=tabs.some(t=>t[0]===S.habHome)?S.habHome:'reps';
+ const sub={reps:'Servicios habilitados según la constancia de inscripción en el REPS, con su distintivo y el certificado de habilitación.',cap:'Capacidad instalada por unidad funcional y suficiencia del talento humano (GC-FO-018).',per:'Especialistas de la institución con los soportes que se verifican en habilitación.',fis:'Salas de cirugía, salas de procedimientos y consultorios con su disponibilidad horaria física.'}[home];
  return pageHead('Habilitación (Res. 3100 de 2019)',sub,home==='cap'&&isAdmin()?`<button class="btn ghost" data-act="hc-imp">${ico('dl')}Importar GC-FO-018 (Excel)</button>`:'')+
  `<div class="tabs" role="tablist" style="margin:4px 0 16px">${tabs.map(([k,l])=>`<button class="tab ${home===k?'on':''}" role="tab" aria-selected="${home===k}" data-act="hab-home" data-id="${k}">${esc(l)}</button>`).join('')}</div>`+
- (home==='cap'?hcView():home==='per'?habPer():habReps()+`<div style="margin-top:18px">${docRepo(d=>d.sec==='habilitacion',{def:'calidad|habilitacion',title:'Documentos de habilitación'})}</div>`)}
+ (home==='fis'?habFis():home==='cap'?hcView():home==='per'?habPer():habReps()+`<div style="margin-top:18px">${docRepo(d=>d.sec==='habilitacion',{def:'calidad|habilitacion',title:'Documentos de habilitación'})}</div>`)}
 function vHabStd(std){const tabs=std==='Talento humano'?[['cap','Capacidad instalada y suficiencia del TH'],...(isAdmin()?[['per','Especialistas y soportes']]:[]),['auto','Autoevaluación']]:[['auto','Autoevaluación']];const tab=tabs.some(t=>t[0]===S.habTab)?S.habTab:tabs[0][0];
  return `<div style="margin-bottom:10px"><button class="btn sm ghost" data-act="hab-back">← Volver a los estándares</button></div>`+pageHead('Estándar: '+std,'Habilitación (Res. 3100 de 2019) · condiciones de habilitación del estándar de '+std.toLowerCase()+'.',std==='Talento humano'&&tab==='cap'&&isAdmin()?`<button class="btn ghost" data-act="hc-imp">${ico('dl')}Importar GC-FO-018 (Excel)</button>`:tab==='auto'?newBtn('hab','Nuevo criterio'):'')+
  (tabs.length>1?`<div class="tabs" role="tablist" style="margin:4px 0 16px">${tabs.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" role="tab" aria-selected="${tab===k}" data-act="hab-tab" data-id="${k}">${esc(l)}</button>`).join('')}</div>`:'')+
@@ -1689,6 +1702,73 @@ function hrcConfirm(fl,o){const b=hrcLast()||{},P=o.servicios||[],cod=new Set(P.
    for(const x of camb){const r={estado:x.estado};if(x.distintivo)r.distintivo=x.distintivo;if(x.f_apertura)r.f_apertura=x.f_apertura;if(x.cierre)r.obs=`Cierre temporal desde el ${fd(x.cierre)}.`;const {error}=await sb.from('hab_servicios').update(r).eq('id',hsBy(x.cod).id);if(!error)n++}
    for(const s of falt){const {error}=await sb.from('hab_servicios').update({estado:'Inactivo'}).eq('id',s.id);if(!error)n++}}
   await reload('habrc','habsrv');toast(`Certificado cargado${n?` · ${n} servicio${n===1?'':'s'} actualizado${n===1?'':'s'}`:''}.`);render();return true},'Guardar certificado')}
+
+/* --- Capacidad instalada (física): ambientes y disponibilidad horaria L–S 6:00–19:00 --- */
+const FIS_T=[['cir','Salas de cirugía','Sala de cirugía'],['proc','Salas de procedimientos','Sala de procedimientos'],['cons','Consultorios','Consultorio']];
+const FIS_D=[['lu','Lunes'],['ma','Martes'],['mi','Miércoles'],['ju','Jueves'],['vi','Viernes'],['sa','Sábado']];
+const FIS_H=[6,7,8,9,10,11,12,13,14,15,16,17,18];// franjas de una hora: 6:00–7:00 … 18:00–19:00
+const FIS_MAX=FIS_D.length*FIS_H.length;
+const hh=h=>`${h}:00`,hl=h=>h<12?`${h}:00 a. m.`:h===12?'12:00 m.':`${h-12}:00 p. m.`;
+const fisSaved=()=>DB.habfis.find(x=>x.id==='actual')||DB.habfis[0]||null;
+function fisNew(){const c=hrcLast&&hrcLast(),cap=(c&&c.capacidad)||[],g=re=>{const x=cap.find(v=>re.test(paNorm(v.c||'')));return x?+x.n||0:0};
+ return fisFix({cir:g(/cirug/),proc:g(/procedim/),cons:g(/consultorio/),amb:[],obs:''})}
+// Ajusta la lista de ambientes a las cantidades (conserva los horarios de los que siguen)
+function fisFix(o){const A=[];for(const [t,,un] of FIS_T){const n=Math.max(0,Math.min(99,+o[t]||0));o[t]=n;for(let i=1;i<=n;i++){const id=`${t}${i}`,e=(o.amb||[]).find(a=>a.id===id);A.push(e?Object.assign({h:{}},e,{t}):{id,t,nombre:`${un} ${i}`,h:{}})}}o.amb=A;return o}
+const fisDraft=()=>S.fisD||(S.fisD=fisFix(JSON.parse(JSON.stringify(fisSaved()||fisNew()))));
+const fisHrs=a=>FIS_D.reduce((s,[d])=>s+((a.h||{})[d]||[]).length,0);
+const fisOn=(a,d,h)=>((a.h||{})[d]||[]).includes(h);
+function fisSet(a,d,h,on){a.h=a.h||{};const L=new Set(a.h[d]||[]);on?L.add(h):L.delete(h);a.h[d]=[...L].sort((x,y)=>x-y);if(!a.h[d].length)delete a.h[d]}
+const fisDirty=()=>!!S.fisD&&JSON.stringify(fisFix(JSON.parse(JSON.stringify(fisSaved()||fisNew()))))!==JSON.stringify(S.fisD);
+// Rangos legibles: "7:00–12:00, 14:00–19:00"
+const fisRng=L=>{const R=[];for(const h of [...L].sort((a,b)=>a-b)){const r=R[R.length-1];if(r&&r[1]===h)r[1]=h+1;else R.push([h,h+1])}return R.map(([a,b])=>`${hh(a)}–${hh(b)}`).join(', ')};
+
+function habFis(){const o=fisDraft(),ad=isAdmin(),sv=fisSaved(),c=hrcLast&&hrcLast(),dirty=fisDirty();S.fisV=S.fisV||'res';
+ const rc=(c&&c.capacidad)||[],rep=t=>{const re={cir:/cirug/,proc:/procedim/,cons:/consultorio/}[t],x=rc.find(v=>re.test(paNorm(v.c||'')));return x?+x.n:null};
+ const tiles=FIS_T.map(([t,lb])=>{const A=o.amb.filter(a=>a.t===t),h=A.reduce((s,a)=>s+fisHrs(a),0),r=rep(t);
+  return `<div class="tile fisq"><label class="fisn"><span class="l">${lb}</span>${ad?`<input type="number" min="0" max="99" inputmode="numeric" data-fisn="${t}" value="${o[t]}" aria-label="Cantidad de ${lb.toLowerCase()}">`:`<span class="v">${o[t]}</span>`}</label>
+  <small class="muted">${A.length?`${h} h/semana disponibles de ${A.length*FIS_MAX} h posibles`:'Sin ambientes'}${r!=null&&r!==o[t]?`<br><span class="twarn">El REPS registra ${r}</span>`:r!=null?`<br>Coincide con el REPS`:''}</small></div>`}).join('');
+ return `<section class="card" style="display:grid;gap:14px"><div class="sec-h"><div><h2>Capacidad instalada (física)</h2><p class="small muted" style="margin-top:2px">Cantidad de ambientes y su disponibilidad horaria física, de lunes a sábado entre las 6:00 a. m. y las 7:00 p. m.${ad?' Escriba la cantidad de cada ambiente y marque en el tablero las horas en que está disponible (haga clic o arrastre).':''}</p></div>
+ ${ad?`<div class="acts"><span class="sem ${dirty?'warn':'ok'}" id="fis-st">${dirty?'Cambios sin guardar':sv?'Guardado':'Sin guardar'}</span><button class="btn ghost" data-act="fis-undo"${dirty?'':' disabled'}>Descartar cambios</button><button class="btn pri" data-act="fis-save"${dirty||!sv?'':' disabled'}>${ico('check')}Guardar</button></div>`:''}</div>
+ <div class="tiles fist">${tiles}</div>
+ ${sv&&(sv.editado_nombre||sv.creado_nombre)?`<p class="small muted">Última actualización: ${fd(String(sv.editado||sv.creado).slice(0,10))} por ${esc(sv.editado_nombre||sv.creado_nombre)}.</p>`:''}
+ <div id="fis-body">${fisBody()}</div></section>`}
+function fisBody(){const o=fisDraft(),ad=isAdmin(),V=S.fisV||'res';
+ const seg=`<div class="seg" role="tablist" aria-label="Vista del tablero">${[['res','Resumen'],...FIS_T.map(([t,lb])=>[t,lb])].map(([k,l])=>`<button class="segb${V===k?' on':''}" role="tab" aria-selected="${V===k}" data-act="fis-v" data-id="${k}">${esc(l)}${k!=='res'?` <small>${o[k]}</small>`:''}</button>`).join('')}</div>`;
+ const head=`<tr><th scope="col" class="fish">Hora</th>${FIS_D.map(([,n])=>`<th scope="col">${n}</th>`).join('')}</tr>`;
+ if(V==='res'){
+  if(!o.amb.length)return seg+`<div class="tw"><div class="empty">Escriba la cantidad de salas y consultorios para armar el tablero.</div></div>`;
+  const rows=FIS_H.map(h=>`<tr><th scope="row" class="fish">${hh(h)}–${hh(h+1)}</th>${FIS_D.map(([d])=>`<td class="fisr">${FIS_T.filter(([t])=>o[t]).map(([t,lb])=>{const A=o.amb.filter(a=>a.t===t),n=A.filter(a=>fisOn(a,d,h)).length,p=n/A.length;
+   return `<span class="fisb ${p===0?'z':p<.5?'l':p<1?'m':'f'}" title="${esc(lb)}: ${n} de ${A.length} disponibles"><i>${{cir:'Cx',proc:'Pr',cons:'Co'}[t]}</i>${n}/${A.length}</span>`}).join('')}</td>`).join('')}</tr>`).join('');
+  return seg+`<p class="small muted">Cuántos ambientes de cada tipo están disponibles en cada franja. <b>Cx</b> salas de cirugía · <b>Pr</b> salas de procedimientos · <b>Co</b> consultorios.</p><div class="fiswrap"><table class="fisg fisres"><thead>${head}</thead><tbody>${rows}</tbody></table></div>
+  <div class="fisleg small"><span class="fisb f">Todos</span><span class="fisb m">La mitad o más</span><span class="fisb l">Menos de la mitad</span><span class="fisb z">Ninguno</span></div>
+  ${fisTabla(o)}`}
+ const A=o.amb.filter(a=>a.t===V),lb=(FIS_T.find(x=>x[0]===V)||[])[1]||'';if(!A.length)return seg+`<div class="tw"><div class="empty">No hay ${esc(lb.toLowerCase())}. ${ad?'Escriba la cantidad arriba.':''}</div></div>`;
+ if(!A.some(a=>a.id===S.fisA))S.fisA=A[0].id;const a=A.find(x=>x.id===S.fisA),hs=fisHrs(a);
+ const rows=FIS_H.map(h=>`<tr><th scope="row" class="fish">${hh(h)}–${hh(h+1)}</th>${FIS_D.map(([d,n])=>{const on=fisOn(a,d,h);return `<td class="fisc${on?' on':''}${ad?' ed':''}" data-d="${d}" data-h="${h}" aria-label="${n} ${hl(h)}: ${on?'disponible':'no disponible'}"${ad?' role="checkbox" tabindex="0" aria-checked="'+on+'"':''}>${on?'✓':''}</td>`}).join('')}</tr>`).join('');
+ return seg+`<div class="fisamb">${A.map(x=>`<button class="chipb${x.id===a.id?' on':''}" data-act="fis-a" data-id="${x.id}" title="${fisHrs(x)} h/semana">${esc(x.nombre)} <small>${fisHrs(x)} h</small></button>`).join('')}</div>
+ <div class="fishd">${ad?`<label class="fld"><span>Nombre del ambiente</span><input type="text" data-fisnom="${a.id}" value="${esc(a.nombre)}" maxlength="60"></label>`:`<h3>${esc(a.nombre)}</h3>`}<div><b>${hs}</b> h/semana disponibles <span class="muted small">(${Math.round(hs*100/FIS_MAX)} % de la franja de 6:00 a 19:00, lunes a sábado)</span></div></div>
+ ${ad?`<div class="fistools"><span class="small muted">Rellenar:</span><button class="btn sm ghost" data-act="fis-fill" data-id="lv7-19s7-13">L–V 7:00–19:00 y sábado 7:00–13:00</button><button class="btn sm ghost" data-act="fis-fill" data-id="all">Toda la franja</button><button class="btn sm ghost" data-act="fis-fill" data-id="none">Limpiar</button>${A.length>1?`<button class="btn sm ghost" data-act="fis-copy">${ico('file')}Copiar este horario a ${A.length===2?'la otra':`las otras ${A.length-1}`}</button>`:''}</div>`:''}
+ <div class="fiswrap"><table class="fisg" id="fis-grid"><thead>${head}</thead><tbody>${rows}</tbody></table></div>
+ <p class="small muted">${FIS_D.map(([d,n])=>{const L=(a.h||{})[d]||[];return `<b>${n}:</b> ${L.length?fisRng(L):'no disponible'}`}).join(' · ')}</p>`}
+function fisTabla(o){return `<details class="fisdet"${o.amb.length<=8?' open':''}><summary><b>Disponibilidad por ambiente</b> <small class="muted">(${o.amb.length} ambientes)</small></summary>`+tbl(['Ambiente',...FIS_D.map(x=>x[1]),'h/semana'],o.amb.map(a=>`<tr><td><button class="linkb" data-act="fis-goto" data-id="${a.id}">${esc(a.nombre)}</button></td>${FIS_D.map(([d])=>{const L=(a.h||{})[d]||[];return `<td class="small">${L.length?fisRng(L):'<span class="muted">—</span>'}</td>`}).join('')}<td class="c"><b>${fisHrs(a)}</b></td></tr>`),'stack')+'</details>'}
+function fisRefresh(){const st=document.getElementById('fis-st'),d=fisDirty();if(st){st.textContent=d?'Cambios sin guardar':fisSaved()?'Guardado':'Sin guardar';st.className='sem '+(d?'warn':'ok')}
+ const sv=document.querySelector('[data-act=fis-save]'),un=document.querySelector('[data-act=fis-undo]');if(sv)sv.disabled=!(d||!fisSaved());if(un)un.disabled=!d}
+function fisRedraw(full){if(full){render();return}const el=document.getElementById('fis-body');if(el)el.innerHTML=fisBody();fisRefresh()}
+async function fisSave(){if(!isAdmin())return;const o=fisDraft(),row={id:'actual',cir:o.cir,proc:o.proc,cons:o.cons,amb:o.amb.map(a=>({id:a.id,t:a.t,nombre:a.nombre,h:a.h||{}})),obs:o.obs||null};
+ const {error}=await sb.from('hab_fisica').upsert(row,{onConflict:'id'});if(error){toast(errMsg(error),'bad');return}await reload('habfis');S.fisD=null;toast('Capacidad instalada física guardada.');render()}
+// Tablero: clic o arrastre para marcar / desmarcar horas
+let _fisDrag=null;
+document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('#fis-grid td.ed');if(!c)return;e.preventDefault();const a=fisDraft().amb.find(x=>x.id===S.fisA);if(!a)return;
+ const on=!fisOn(a,c.dataset.d,+c.dataset.h);_fisDrag={a,on};fisPaint(c)});
+document.addEventListener('pointerover',e=>{if(!_fisDrag)return;const c=e.target.closest&&e.target.closest('#fis-grid td.ed');if(c)fisPaint(c)});
+document.addEventListener('pointerup',()=>{if(_fisDrag){_fisDrag=null;fisRedraw()}});
+document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('#fis-grid td.ed');if(!c||(e.key!==' '&&e.key!=='Enter'))return;e.preventDefault();const a=fisDraft().amb.find(x=>x.id===S.fisA);if(!a)return;
+ _fisDrag={a,on:!fisOn(a,c.dataset.d,+c.dataset.h)};fisPaint(c);_fisDrag=null;const k=`[data-d="${c.dataset.d}"][data-h="${c.dataset.h}"]`;fisRedraw();const n=document.querySelector('#fis-grid td'+k);if(n)n.focus()});
+function fisPaint(c){const {a,on}=_fisDrag;fisSet(a,c.dataset.d,+c.dataset.h,on);c.classList.toggle('on',on);c.textContent=on?'✓':'';c.setAttribute('aria-checked',on)}
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};
+ if(d.fisn){const o=fisDraft(),n=Math.max(0,Math.min(99,parseInt(t.value,10)||0)),lost=o.amb.filter(a=>a.t===d.fisn&&+a.id.slice(d.fisn.length)>n&&fisHrs(a)).length;
+  o[d.fisn]=n;fisFix(o);if(lost)toast(`Se quitaron ${lost} ambiente${lost===1?'':'s'} con horario. Si fue un error, use «Descartar cambios».`,'bad');render()}
+ else if(d.fisnom){const a=fisDraft().amb.find(x=>x.id===d.fisnom);if(a){a.nombre=t.value.trim()||a.nombre;fisRedraw()}}});
 
 /* --- Servicios REPS habilitados --- */
 function habReps(){const L=hsOrd(),H=L.filter(hsHab),con=H.filter(s=>s.archivo).length,ad=isAdmin();S.hsF=S.hsF||{q:'',g:'',d:''};const F=S.hsF;
@@ -2957,6 +3037,13 @@ document.addEventListener('click',async e=>{if(S.novOpen&&!e.target.closest('.no
  case 'hab-std':S.sub=null;S.habHome='reps';render();window.scrollTo(0,0);break;
  case 'hab-back':S.sub=null;S.habHome='reps';render();break;
  case 'hab-home':S.habHome=id;S.hpId=null;render();break;
+ case 'fis-v':S.fisV=id;fisRedraw();break;
+ case 'fis-a':S.fisA=id;fisRedraw();break;
+ case 'fis-goto':{const a=fisDraft().amb.find(x=>x.id===id);if(a){S.fisV=a.t;S.fisA=id;fisRedraw();document.getElementById('fis-body')?.scrollIntoView({behavior:'smooth',block:'start'})}}break;
+ case 'fis-fill':{const a=fisDraft().amb.find(x=>x.id===S.fisA);if(a){a.h={};if(id!=='none')for(const [d] of FIS_D)for(const h of FIS_H){if(id==='all'||(d==='sa'?h>=7&&h<13:h>=7))fisSet(a,d,h,true)}fisRedraw()}}break;
+ case 'fis-copy':{const o=fisDraft(),a=o.amb.find(x=>x.id===S.fisA);if(a){const O=o.amb.filter(x=>x.t===a.t&&x.id!==a.id);O.forEach(x=>x.h=JSON.parse(JSON.stringify(a.h||{})));toast(`Horario copiado a ${O.length} ambiente${O.length===1?'':'s'}. Recuerde guardar.`);fisRedraw()}}break;
+ case 'fis-undo':S.fisD=null;render();toast('Se descartaron los cambios.');break;
+ case 'fis-save':fisSave();break;
  case 'hrc-new':if(isAdmin())hrcForm();break;
  case 'hrc-dl':{const c=DB.habrc.find(v=>v.id===id);if(c&&c.archivo)dlFile('habilitacion',c.archivo,c.archivo_nom||fbase(c.archivo));else toast('Todavía no hay un certificado cargado.','bad')}break;
  case 'hrc-edit':if(isAdmin())hrcForm(id);break;
