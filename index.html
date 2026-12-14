@@ -419,6 +419,15 @@ details.event{border:1px solid var(--line);border-radius:10px;padding:8px 12px}d
 .evdocbig{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg)}.evdocbig>div:first-child{display:flex;gap:10px;align-items:flex-start}.evdocbig>div:first-child>svg{width:26px;height:26px;color:var(--pri);flex:none}.evdocbig>div:first-child>div{display:grid;gap:2px}
 .evms{display:grid;gap:6px}.msel{border:1px solid var(--line);border-radius:10px;background:var(--card)}.msel>summary{cursor:pointer;list-style:none;padding:10px 38px 10px 12px;position:relative;min-height:42px;font-size:14px}.msel>summary::-webkit-details-marker{display:none}.msel>summary::after{content:'';position:absolute;right:14px;top:50%;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-70%) rotate(45deg);transition:transform .15s}.msel[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}.msel>summary:focus-visible{outline:2px solid var(--pri);outline-offset:2px;border-radius:10px}
 .msel-s{color:var(--mute)}.msel-s.on{color:inherit;font-weight:500}.msel[open]{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri)}.msel-l{display:grid;gap:2px;padding:4px 10px 10px;border-top:1px solid var(--line);max-height:260px;overflow:auto}.msel-l .chk{padding:6px 4px;border-radius:6px}.msel-l .chk:hover{background:var(--bg)}.evms textarea{min-height:44px}
+.eqnorm{display:grid;gap:10px;border-left:4px solid var(--pri);margin-bottom:14px}.eqn-h h2{margin:2px 0 0}.eqn-tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--pri);background:var(--pri-soft);padding:3px 9px;border-radius:999px}
+.eqq{margin:0;padding:10px 14px;background:var(--pri-soft);color:var(--ink);border-radius:10px;font-size:15px;font-style:italic;line-height:1.5}
+.eqcrit{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.eqcrit>div{display:grid;gap:4px;align-content:start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px}.eqcrit b{font-size:14px}.eqcrit span{color:var(--mute)}.eqcrit code{font-family:inherit;font-size:12.5px;background:var(--bg);border-radius:6px;padding:5px 7px;color:var(--ink)}
+.eqtbl{min-width:960px;table-layout:fixed}.eqtbl col.c1{width:21%}.eqtbl col.c2{width:9%}.eqtbl col.c3{width:14%}.eqtbl col.c4{width:17%}.eqtbl col.c5{width:13%}.eqtbl col.c6{width:16%}.eqtbl col.c7{width:118px}.eqtbl td{overflow-wrap:anywhere}.eqacts{display:flex;flex-direction:column;gap:4px;align-items:stretch}.eqacts .btn{justify-content:center}.equb th{position:static;background:var(--card);color:var(--ink);text-align:left;padding:10px 10px 6px;font-size:14px;border-top:2px solid var(--line)}.equb th span{display:inline-flex;gap:6px;align-items:center;font-weight:700}.equb th svg{width:15px;height:15px;color:var(--pri)}.equb small{display:block;font-weight:500;color:var(--mute);font-size:12.5px;margin-top:2px}.equb small.r{color:var(--pri)}.eqtbl td{vertical-align:top}.eqtbl td.c{text-align:center}.eqgrp th{background:var(--bg);color:var(--ink);font-size:13.5px;text-align:left;padding:8px 10px;position:static}.eqgrp small{font-weight:500;color:var(--mute);margin-left:6px}
+.eqn{font-size:18px}.eqcl{font-weight:600;color:var(--ink);margin-bottom:2px}.eqsug{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;color:var(--warn);background:var(--warn-s);padding:2px 7px;border-radius:999px}
+tr.eqopen>td{background:var(--pri-soft)}.eqdet>td{background:var(--bg);padding:10px 12px}.equnits{overflow-x:auto}.equnits table{font-size:13px;background:var(--card);table-layout:auto;min-width:860px}.equnits td{overflow-wrap:normal}.equnits th{position:static}
+.eqmes{display:inline-flex;gap:2px}.eqmes i{font-style:normal;font-size:10.5px;width:16px;height:18px;display:inline-grid;place-items:center;border-radius:4px;background:var(--bg);color:var(--mute);border:1px solid var(--line)}.eqmes i.on{background:#F4B083;border-color:#e39a68;color:#5b2a00;font-weight:700}
+.eqprev{padding:10px 12px;border:1px dashed var(--line);border-radius:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media print{.eqtbl{min-width:0}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div id="app"></div>
 <div id="modal"></div>
@@ -484,7 +493,7 @@ const RCAT=[['apr','Aprovechables','np'],['noa','No aprovechables','np'],['org',
 const RCOL={apr:'#8DB4DE',noa:'#5B87B8',org:'#2E5F94',bio:'#D9534A',cor:'#B42318',ana:'#E8875A',qui:'#F2B65E'};
 const PAQ=[['Detectar, prevenir y reducir infecciones asociadas a la atención en salud','Higiene de manos, aislamientos y prevención de infecciones asociadas a dispositivos.'],['Mejorar la seguridad en la utilización de medicamentos','Prescripción, dispensación y administración segura; medicamentos de alto riesgo y LASA.'],['Procesos para la prevención y reducción de la frecuencia de caídas','Valoración del riesgo, medidas de prevención y seguimiento.'],['Prevenir úlceras por presión','Valoración con escala de riesgo, cambios de posición y cuidado de la piel.'],['Asegurar la correcta identificación del paciente en los procesos asistenciales','Manilla con dos identificadores y verificación en cada procedimiento.'],['Evaluación de la frecuencia con la cual ocurren los eventos adversos','Reporte, análisis y gestión de incidentes y eventos adversos.']];
 
-const T={users:'perfiles',docs:'documentos',planes:'planes',pamec:'pamec',hab:'habilitacion',ind:'indicadores',vals:'indicador_valores',rondas:'rondas',riesgos:'riesgos',eventos:'eventos',rh1:'rh1',limpieza:'limpieza',obs:'observaciones',peligros:'peligros',brigada:'brigada',comites:'comites',miembros:'comite_miembros',reuniones:'comite_reuniones',trainings:'capacitaciones',claves:'capacitacion_claves',att:'intentos',asis:'asistencias',evid:'plan_evidencias',acc:'accidentes',procs:'procesos',tdoc:'tipos_doc',nov:'novedades',hm:'higiene_manos',dver:'documento_versiones',crono:'cronograma',pqp:'posqx_pacientes',pqs:'posqx_seguimientos',pqc:'posqx_casos',pqsin:'posqx_sin_cirugia',pa:'proa_profilaxis',spp:'sp_paquetes',spe:'sp_estrategias',spa:'sp_amfe',placc:'planes_acciones',plseg:'planes_seguimientos',spvig:'sp_vigencias',habcap:'hab_capacidad',habsrv:'hab_servicios',habfis:'hab_fisica',habper:'hab_personal',habdoc:'hab_personal_docs',habrc:'hab_constancias'};
+const T={users:'perfiles',docs:'documentos',planes:'planes',pamec:'pamec',hab:'habilitacion',ind:'indicadores',vals:'indicador_valores',rondas:'rondas',riesgos:'riesgos',eventos:'eventos',rh1:'rh1',limpieza:'limpieza',obs:'observaciones',peligros:'peligros',brigada:'brigada',comites:'comites',miembros:'comite_miembros',reuniones:'comite_reuniones',trainings:'capacitaciones',claves:'capacitacion_claves',att:'intentos',asis:'asistencias',evid:'plan_evidencias',acc:'accidentes',procs:'procesos',tdoc:'tipos_doc',nov:'novedades',hm:'higiene_manos',dver:'documento_versiones',crono:'cronograma',pqp:'posqx_pacientes',pqs:'posqx_seguimientos',pqc:'posqx_casos',pqsin:'posqx_sin_cirugia',pa:'proa_profilaxis',spp:'sp_paquetes',spe:'sp_estrategias',spa:'sp_amfe',placc:'planes_acciones',plseg:'planes_seguimientos',spvig:'sp_vigencias',habcap:'hab_capacidad',habsrv:'hab_servicios',habfis:'hab_fisica',eqb:'hab_equipos',eqs:'hab_equipos_suf',habper:'hab_personal',habdoc:'hab_personal_docs',habrc:'hab_constancias'};
 let DB=Object.fromEntries(Object.keys(T).map(k=>[k,[]]));
 const S={year:new Date().getFullYear(),side:(()=>{try{return localStorage.getItem('ipsc-side')!=='0'}catch(e){return true}})(),novOpen:false,novPrev:null,user:null,phase:'boot',msg:'',mod:'inicio',sec:null,sub:null,nav:false,tab:'copasst',ctab:'pend',fclas:'',fres:'',repo:null,draft:null,wstep:1,last:null,recovery:false};
 
@@ -847,7 +856,8 @@ async function readXlsx(zip,opt={}){const rd=async p=>{const f=zip.file(p);retur
  const wb=await rd('xl/workbook.xml');if(!wb)throw new Error('El archivo no es un libro de Excel válido');
  const rels={},rx=await rd('xl/_rels/workbook.xml.rels');if(rx)kids(xdoc(rx).documentElement,'Relationship').forEach(r=>{rels[r.getAttribute('Id')]=r.getAttribute('Target')});
  const ss=[],sx=await rd('xl/sharedStrings.xml');if(sx)kids(xdoc(sx).documentElement,'si').forEach(si=>ss.push(desc(si,'t').filter(t=>t.parentElement.localName!=='rPh').map(t=>t.textContent).join('')));
- const fmt=[],nf={},stx=await rd('xl/styles.xml');if(stx){const d=xdoc(stx).documentElement;kids(kid(d,'numFmts'),'numFmt').forEach(f=>{nf[f.getAttribute('numFmtId')]=f.getAttribute('formatCode')});kids(kid(d,'cellXfs'),'xf').forEach(x=>fmt.push(Number(x.getAttribute('numFmtId')||0)))}
+ const fmt=[],nf={},xfFill=[],fills=[],stx=await rd('xl/styles.xml');if(stx){const d=xdoc(stx).documentElement;kids(kid(d,'numFmts'),'numFmt').forEach(f=>{nf[f.getAttribute('numFmtId')]=f.getAttribute('formatCode')});kids(kid(d,'cellXfs'),'xf').forEach(x=>{fmt.push(Number(x.getAttribute('numFmtId')||0));xfFill.push(Number(x.getAttribute('fillId')||0))});
+  kids(kid(d,'fills'),'fill').forEach(f=>{const pf=kid(f,'patternFill'),t=pf&&pf.getAttribute('patternType'),c=pf&&kid(pf,'fgColor');const rgb=c?(c.getAttribute('rgb')||(c.getAttribute('theme')!=null?'theme'+c.getAttribute('theme'):c.getAttribute('indexed')!=null?'idx'+c.getAttribute('indexed'):'')):'';fills.push(t&&t!=='none'&&t!=='gray125'&&!/^(FF)?FFFFFF$/i.test(rgb)&&rgb!=='idx64'?(rgb||'x'):'')})}
  const kind=s=>{const id=fmt[Number(s)||0]||0,code=(nf[id]||'').replace(/\[[^\]]*\]|"[^"]*"/g,'');if((id>=14&&id<=22)||(id>=45&&id<=47)||/[dy]/i.test(code)||(/m/i.test(code)&&/[dhsy]/i.test(code)))return 'date';if(id===9||id===10||code.includes('%'))return 'pct';return ''};
  const num=(v,s)=>{const n=Number(v);if(!isFinite(n))return v;const k=kind(s);
   if(k==='date'&&n>0&&n<2958466){const d=new Date(Date.UTC(1899,11,30)+Math.round(n*864e5)),hh=d.getUTCHours(),mm=d.getUTCMinutes();return `${pad(d.getUTCDate())}/${pad(d.getUTCMonth()+1)}/${d.getUTCFullYear()}${hh||mm?` ${pad(hh)}:${pad(mm)}`:''}`}
@@ -859,7 +869,8 @@ async function readXlsx(zip,opt={}){const rd=async p=>{const f=zip.file(p);retur
    kids(row,'c').forEach((c,ci)=>{const ref=c.getAttribute('r'),[,cc]=ref?refRC(ref):[r,ci];if(cc>=80){over=true;return}
     const tp=c.getAttribute('t'),vv=kid(c,'v')?.textContent;let val='';
     if(tp==='s')val=ss[Number(vv)]??'';else if(tp==='inlineStr')val=desc(c,'t').map(e=>e.textContent).join('');else if(tp==='b')val=vv==='1'?'VERDADERO':'FALSO';else if(tp==='str'||tp==='e')val=vv??'';else if(vv!=null&&vv!=='')val=num(vv,c.getAttribute('s'));
-    if(val!==''){(rows[r]||(rows[r]=[]))[cc]={v:String(val),n:!tp||tp==='n',r:(!tp||tp==='n')?vv:null}}})});
+    const fl=opt.fill?fills[xfFill[Number(c.getAttribute('s'))||0]]||'':'';
+    if(val!==''||fl){(rows[r]||(rows[r]=[]))[cc]={v:String(val),n:!tp||tp==='n',r:(!tp||tp==='n')?vv:null,...(fl?{f:fl}:{})}}})});
   const merges=kids(kid(d,'mergeCells'),'mergeCell').map(m=>{const [a,b]=m.getAttribute('ref').split(':');const [r1,c1]=refRC(a),[r2,c2]=refRC(b||a);return {r1,c1,r2,c2}}).filter(m=>m.r1<1500&&m.c1<80);
   out.push({name:sh.getAttribute('name'),rows,merges,over})}
  return out}
@@ -1529,11 +1540,11 @@ const semB=s=>s?`<span class="sem ${semCls(s)}">${esc(s)}</span>`:'<span class="
 const nf1=v=>v==null||v===''||!isFinite(Number(v))?'—':(Math.round(Number(v)*10)/10).toLocaleString('es-CO');
 const pct1=v=>v==null||v===''||!isFinite(Number(v))?'—':Math.round(Number(v)*100)+'%';
 function vHab(){if(S.sub&&S.sub.startsWith('std:')){S.habHome=['cap','per'].includes(S.habTab)?S.habTab:S.habHome;S.sub=null}
- const tabs=[['reps','Servicios habilitados (REPS)'],['fis','Capacidad instalada (física)'],['cap','Capacidad instalada y suficiencia del TH'],...(isTH()?[['per','Especialistas y soportes'],['asis','Perfiles asistenciales']]:[])],home=tabs.some(t=>t[0]===S.habHome)?S.habHome:'reps';
- const sub={reps:'Servicios habilitados según la constancia de inscripción en el REPS, con su distintivo y el certificado de habilitación.',cap:'Capacidad instalada por unidad funcional y suficiencia del talento humano (GC-FO-018).',per:'Especialistas de la institución con los soportes que se verifican en habilitación.',asis:'Jefes y auxiliares de enfermería, ayudantes e instrumentadores quirúrgicos, regentes y auxiliares de farmacia: unidad funcional asignada y soportes de habilitación.',fis:'Salas de cirugía, salas de procedimientos y consultorios con su disponibilidad horaria física.'}[home];
+ const tabs=[['reps','Servicios habilitados (REPS)'],['fis','Capacidad instalada (física)'],['eqb','Suficiencia de equipos biomédicos'],['cap','Capacidad instalada y suficiencia del TH'],...(isTH()?[['per','Especialistas y soportes'],['asis','Perfiles asistenciales']]:[])],home=tabs.some(t=>t[0]===S.habHome)?S.habHome:'reps';
+ const sub={reps:'Servicios habilitados según la constancia de inscripción en el REPS, con su distintivo y el certificado de habilitación.',cap:'Capacidad instalada por unidad funcional y suficiencia del talento humano (GC-FO-018).',per:'Especialistas de la institución con los soportes que se verifican en habilitación.',asis:'Jefes y auxiliares de enfermería, ayudantes e instrumentadores quirúrgicos, regentes y auxiliares de farmacia: unidad funcional asignada y soportes de habilitación.',fis:'Salas de cirugía, salas de procedimientos y consultorios con su disponibilidad horaria física.',eqb:'Inventario de equipos biomédicos por servicio, frecuencia de uso y tiempos de reproceso: estándar de Dotación.'}[home];
  return pageHead('Habilitación (Res. 3100 de 2019)',sub,home==='cap'&&isAdmin()?`<button class="btn ghost" data-act="hc-imp">${ico('dl')}Importar GC-FO-018 (Excel)</button>`:'')+
  `<div class="tabs" role="tablist" style="margin:4px 0 16px">${tabs.map(([k,l])=>`<button class="tab ${home===k?'on':''}" role="tab" aria-selected="${home===k}" data-act="hab-home" data-id="${k}">${esc(l)}</button>`).join('')}</div>`+
- (home==='fis'?habFis():home==='cap'?hcView():home==='per'?habPer('esp'):home==='asis'?habPer('asis'):habReps()+`<div style="margin-top:18px">${docRepo(d=>d.sec==='habilitacion',{def:'calidad|habilitacion',title:'Documentos de habilitación'})}</div>`)}
+ (home==='fis'?habFis():home==='eqb'?habEq():home==='cap'?hcView():home==='per'?habPer('esp'):home==='asis'?habPer('asis'):habReps()+`<div style="margin-top:18px">${docRepo(d=>d.sec==='habilitacion',{def:'calidad|habilitacion',title:'Documentos de habilitación'})}</div>`)}
 function vHabStd(std){const tabs=std==='Talento humano'?[['cap','Capacidad instalada y suficiencia del TH'],...(isAdmin()?[['per','Especialistas y soportes']]:[]),['auto','Autoevaluación']]:[['auto','Autoevaluación']];const tab=tabs.some(t=>t[0]===S.habTab)?S.habTab:tabs[0][0];
  return `<div style="margin-bottom:10px"><button class="btn sm ghost" data-act="hab-back">← Volver a los estándares</button></div>`+pageHead('Estándar: '+std,'Habilitación (Res. 3100 de 2019) · condiciones de habilitación del estándar de '+std.toLowerCase()+'.',std==='Talento humano'&&tab==='cap'&&isAdmin()?`<button class="btn ghost" data-act="hc-imp">${ico('dl')}Importar GC-FO-018 (Excel)</button>`:tab==='auto'?newBtn('hab','Nuevo criterio'):'')+
  (tabs.length>1?`<div class="tabs" role="tablist" style="margin:4px 0 16px">${tabs.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" role="tab" aria-selected="${tab===k}" data-act="hab-tab" data-id="${k}">${esc(l)}</button>`).join('')}</div>`:'')+
@@ -1760,6 +1771,237 @@ function fisSet(a,d,h,on){a.h=a.h||{};const L=new Set(a.h[d]||[]);on?L.add(h):L.
 const fisDirty=()=>!!S.fisD&&JSON.stringify(fisFix(JSON.parse(JSON.stringify(fisSaved()||fisNew()))))!==JSON.stringify(S.fisD);
 // Rangos legibles: "7:00–12:00, 14:00–19:00"
 const fisRng=L=>{const R=[];for(const h of [...L].sort((a,b)=>a-b)){const r=R[R.length-1];if(r&&r[1]===h)r[1]=h+1;else R.push([h,h+1])}return R.map(([a,b])=>`${hh(a)}–${hh(b)}`).join(', ')};
+
+/* ===== Habilitación › Suficiencia de equipos biomédicos (estándar de Dotación, Res. 3100 de 2019) ===== */
+const EQ_MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const EQ_EST=['Operativo','Fuera de servicio','Dado de baja'];
+const EQ_REP=['Limpieza y desinfección de bajo nivel','Limpieza y desinfección de nivel intermedio','Desinfección de alto nivel','Esterilización','No aplica'];
+const EQ_CRIT=[['ciclo','Por ciclos de uso','Equipos que se usan paciente a paciente y se limpian, desinfectan o esterilizan entre usos.'],['puesto','Por puesto','Debe haber un equipo por sala, consultorio o camilla.'],['perm','Disponibilidad permanente','Equipos de emergencia o de apoyo que deben estar siempre disponibles (carro de paro, desfibrilador, succión, oxígeno).']];
+const eqCritL=c=>(EQ_CRIT.find(x=>x[0]===c)||[c,c])[1];
+// Ubicaciones: [id, nombre, unidad funcional, ambiente del tablero de capacidad física, nombre en el cronograma (sin tildes, mayúsculas), descripción]
+const EQ_UB=[
+ ['qx_sala','Sala de cirugía','qx','cir1',/^CIRUGIA SALA 1$/,'Única sala de cirugía de la clínica'],
+ ['qx_gen','Cirugía · equipos compartidos','qx',null,/^CIRUGIA$/,'Equipos portátiles del servicio de cirugía'],
+ ['qx_paro','Carro de paro de cirugía','qx',null,/^CARRO DE PARO (DE )?CIRUGIA$/,''],
+ ['qx_rec','Recuperación de cirugía','qx',null,/^(SALA DE )?RECUPERACION DE CIRUGIA$/,''],
+ ['qx_tra','Sala de transfer','qx',null,/^SALA DE TRANSFER$/,''],
+ ['px_n1','Sala de procedimientos menores · nivel 1','px','proc1',/^CIRUGIA SALA 2$/,'En el cronograma figura como «Cirugía sala 2»'],
+ ['px_s1','Sala 1 de procedimientos · nivel 6','px','proc2',/^SALA (DE )?PROCEDIMIENTOS 1$/,'Cirugía general, plástica, urología, ginecología, retiro de puntos y curaciones de heridas'],
+ ['px_s2','Sala 2 de procedimientos · nivel 6','px','proc3',/^(SALA (DE )?)?PROCEDIMIENTOS 2$/,'Otorrinolaringología y espirometrías'],
+ ['px_s3','Sala 3 de procedimientos · nivel 6','px','proc4',/^SALA (DE )?PROCEDIMIENTOS 3$/,'Dermatología'],
+ ['px_s4','Sala 4 de procedimientos · nivel 6','px','proc5',/^(SALA DE GASTRO|SALA (DE )?PROCEDIMIENTOS 4)$/,'Gastroenterología (en el cronograma figura como «Sala de gastro»)'],
+ ['px_rgas','Recuperación de gastroenterología','px',null,/^SALA DE RECUPERACION DE GASTRO$/,''],
+ ['px_paro','Carro de paro de procedimientos','px',null,/^(PROCEDIMIENTOS CARRO DE PARO|CARRO DE PARO (DE )?PROCEDIMIENTOS)$/,''],
+ ['ce_gen','Consulta externa · equipos compartidos','ce',null,/^CONSULTA EXTERNA$/,'Equipos de uso común de consulta externa'],
+ ...Array.from({length:19},(_,i)=>[`ce_c${i+1}`,`Consultorio ${i+1}`,'ce',`cons${i+1}`,null,'']),
+ ['ap_rx','Rayos X','ap',null,/^RAYOS X$/,''],
+ ['ap_est','Central de esterilización','ap',null,/^CENTRAL DE ESTERILIZACION$/,''],
+ ['fa','Farmacia','fa',null,/^FARMACIA$/,'']];
+const eqUp=t=>paNorm(t).toUpperCase().replace(/\s+/g,' ').trim();
+function eqUbic(orig){const k=eqUp(orig),m=k.match(/^CONSULTORIO (\d+)$/);if(m)return `ce_c${+m[1]}`;const u=EQ_UB.find(x=>x[4]&&x[4].test(k));return u?u[0]:'x:'+k}
+function eqUb(id){const u=EQ_UB.find(x=>x[0]===id);if(u)return {id,nombre:u[1],uf:u[2],amb:u[3],desc:u[5],ord:EQ_UB.indexOf(u)};
+ const m=String(id).match(/^ce_c(\d+)$/);if(m)return {id,nombre:`Consultorio ${m[1]}`,uf:'ce',amb:`cons${m[1]}`,desc:'',ord:500+ +m[1]};
+ return {id,nombre:eqNice(String(id).replace(/^x:/,'')),uf:'',amb:null,desc:'Ubicación del cronograma sin unidad funcional asignada',ord:900}}
+const eqUfL=u=>u?((HC_UF.find(x=>x[0]===u)||[])[1]||u):'Sin unidad funcional';
+// Nombres: corrige errores de digitación del cronograma y escribe con tildes
+const EQ_FIX=[[/^MATILLO\b/,'MARTILLO'],[/\bPIELITICA\b/,'CIELITICA'],[/^PULSIOXIMETRO\b/,'PULSOXIMETRO'],[/ EQUIPO PORTATIL$/,' PORTATIL'],[/^VIDEO PROCESADOR\b/,'VIDEOPROCESADOR'],[/\s*\/\s*/g,' / ']];
+const EQ_TIL={tensiometro:'tensiómetro',pulsoximetro:'pulsoxímetro',glucometro:'glucómetro',lampara:'lámpara',cielitica:'cielítica',bascula:'báscula',termometro:'termómetro',termohigrometro:'termohigrómetro',flujometro:'flujómetro',electrocardiografo:'electrocardiógrafo',ecografo:'ecógrafo',ecocardiografo:'ecocardiógrafo',espirometro:'espirómetro',infantometro:'infantómetro',maquina:'máquina',neumatica:'neumática',ginecologica:'ginecológica',infusion:'infusión',vacio:'vacío',vacuometro:'vacuómetro',oxigeno:'oxígeno',organos:'órganos',termica:'térmica',termico:'térmico',camara:'cámara',quirurgico:'quirúrgico',quirurgica:'quirúrgica',criogenica:'criogénica',electromiografia:'electromiografía',portatil:'portátil',biologicos:'biológicos',pediatrico:'pediátrico',punzon:'punzón',bebe:'bebé',cirugia:'cirugía',electrobisturi:'electrobisturí',canister:'cánister',biomedico:'biomédico',medico:'médico',esterilizacion:'esterilización',recuperacion:'recuperación',digital:'digital'};
+const EQ_ACR=['ECG','DEA','MAPA','RX','UCI','LED'];
+const eqCanon=t=>{let k=eqUp(t);EQ_FIX.forEach(([a,b])=>{k=k.replace(a,b)});return k.replace(/\s+/g,' ').trim()};
+function eqNice(t){const w=String(t).trim().split(/(\s+|\/|\(|\)|:|-)/).map(x=>{if(!/[A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(x))return x;const u=x.toUpperCase();if(EQ_ACR.includes(u)||/\d/.test(x)||(x.length===1&&u!=='Y'&&u!=='O'&&u!=='E'))return u;const l=x.toLowerCase(),b=paNorm(l);return EQ_TIL[b]||l}).join('');return w.charAt(0).toUpperCase()+w.slice(1)}
+const eqK=t=>eqCanon(t);
+// Criterio sugerido según el tipo de equipo (Calidad lo confirma o cambia)
+const EQ_SUG_CIC=/\bENDOSCOPIO|COLONOSCOPIO|COLPOSCOPIO|LARINGOSCOPIO|SHAVER|AUTOCLAVE|HOLTER|^MAPA$|ESPIROMETRO|ECOGRAFO|ECOCARDIOGRAFO|ELECTROCARDIOGRAFO|PRUEBA DE ESFUERZO|ELECTROMIOGRAFIA|CRIOGENICA|DOPPLER/;
+const EQ_SUG_PERM=/DESFIBRILADOR|SUCCIONADOR|REGULADOR|BALA DE OXIGENO|FLUJOMETRO|TERMOHIGROMETRO|NEVERA|INCUBADORA|GLUCOMETRO|MANTA TERMICA/;
+function eqSug(ub,k){if(/paro/.test(ub))return 'perm';if(EQ_SUG_CIC.test(k))return 'ciclo';if(EQ_SUG_PERM.test(k))return 'perm';return 'puesto'}
+function eqSugRep(k,c){if(c==='perm'||/TERMOHIGROMETRO|NEVERA|IMPRESORA|DIGITALIZADOR|NEGATOSCOPIO|INCUBADORA|LUPA|CARRO PARA|REGULADOR|FLUJOMETRO/.test(k))return 'No aplica';if(/\bENDOSCOPIO|COLONOSCOPIO|COLPOSCOPIO|LARINGOSCOPIO/.test(k))return 'Desinfección de alto nivel';if(/SHAVER/.test(k))return 'Esterilización';if(/AUTOCLAVE/.test(k))return 'No aplica';return 'Limpieza y desinfección de bajo nivel'}
+// Grupos: un tipo de equipo en una ubicación
+function eqGroups(){const M=new Map();
+ for(const u of DB.eqb){const k=eqK(u.equipo),id=`${u.ubic}|${k}`;let g=M.get(id);if(!g){g={id,ubic:u.ubic,ub:eqUb(u.ubic),k,equipo:u.equipo,units:[]};M.set(id,g)}g.units.push(u)}
+ const L=[...M.values()].map(g=>{g.act=g.units.filter(u=>u.estado!=='Dado de baja');g.op=g.act.filter(u=>u.estado==='Operativo').length;g.fs=g.act.length-g.op;g.suf=DB.eqs.find(s=>s.id===g.id)||null;g.ev=eqEval(g);return g}).filter(g=>g.act.length);
+ const ufo=u=>{const i=HC_UF.findIndex(x=>x[0]===u);return i<0?99:i};
+ return L.sort((a,b)=>ufo(a.ub.uf)-ufo(b.ub.uf)||a.ub.ord-b.ub.ord||a.equipo.localeCompare(b.equipo,'es'))}
+// Horas de uso por día: manual, o el promedio de horas por día habilitadas en el tablero de capacidad física
+function eqJor(g,s){if(s&&s.jornada!=null&&s.jornada!=='')return {h:+s.jornada,src:'diligenciada'};
+ const f=fisSaved&&fisSaved(),a=f&&g.ub.amb?(f.amb||[]).find(x=>x.id===g.ub.amb):null;if(!a)return {h:null,src:''};
+ const D=FIS_D.map(([d])=>((a.h||{})[d]||[]).length).filter(n=>n>0);if(!D.length)return {h:null,src:''};
+ return {h:Math.round(D.reduce((x,y)=>x+y,0)/D.length*10)/10,src:`tablero: ${a.nombre}`}}
+const eqNum=v=>v===''||v==null||!isFinite(+v)?null:+v;
+function eqEval(g){const c0=eqSug(g.ubic,g.k),s=g.suf||{crit:c0,reproceso:eqSugRep(g.k,c0)},n=g.op,r={crit:s.crit,s,sug:!g.suf,n};
+ const mm={};g.act.filter(u=>u.estado==='Operativo').forEach(u=>(u.mtto||[]).forEach(m=>{mm[m]=(mm[m]||0)+1}));
+ let okWith=()=>true;
+ if(s.crit==='ciclo'){const j=eqJor(g,s),uso=eqNum(s.min_uso),rep=eqNum(s.min_rep)??0,dem=eqNum(s.demanda);r.jor=j.h;r.jorSrc=j.src;r.uso=uso;r.rep=rep;r.dem=dem;
+  const cic=(uso||0)+rep;r.cic=cic;const cap=k=>!cic||!j.h||!uso?null:(cic>j.h*60?Math.round(k*1440/cic*10)/10:k*Math.floor(j.h*60/cic));r.cap=cap(n);
+  if(dem==null||r.cap==null)r.est='sin';else r.est=r.cap>=dem?'ok':'aj';okWith=k=>{const c=cap(k);return c!=null&&dem!=null&&c>=dem}}
+ else{const req=s.crit==='puesto'?(eqNum(s.puestos)||1):(eqNum(s.minimo)||1);r.req=req;r.est=n>=req?'ok':'aj';okWith=k=>k>=req}
+ if(n===0&&r.est!=='sin')r.est='aj';
+ r.resp=r.est==='ok'&&s.crit!=='puesto'?Object.keys(mm).map(Number).filter(m=>!okWith(n-mm[m])).sort((a,b)=>a-b):[];
+ if(r.est==='aj'&&s.justif)r.est='just';return r}
+const EQ_ESTL={ok:['ok','Cumple'],just:['ok','Cumple con justificación'],aj:['bad','En ajuste'],sin:['neu','Sin evaluar']};
+const eqSem=e=>`<span class="sem ${EQ_ESTL[e.est][0]}">${EQ_ESTL[e.est][1]}</span>`;
+const eqN=x=>x==null?'—':Number(x).toLocaleString('es-CO',{maximumFractionDigits:1});
+function eqFreq(g){const e=g.ev;if(e.crit==='ciclo')return e.dem==null?'Sin diligenciar':`${eqN(e.dem)} ${e.dem===1?'atención':'atenciones'} por día`;
+ if(e.crit==='puesto')return `Un equipo por puesto · ${e.req} ${e.req===1?'puesto':'puestos'}`;return `Mínimo ${e.req} ${e.req===1?'unidad siempre disponible':'unidades siempre disponibles'}`}
+function eqCiclo(g){const e=g.ev,s=e.s;if(e.crit==='ciclo'){if(e.uso==null)return 'Sin diligenciar';return `${eqN(e.uso)} min de uso + ${eqN(e.rep)} min de ${String(s.reproceso||'reproceso').toLowerCase()} = ${eqN(e.cic)} min por paciente`}
+ return s.reproceso&&s.reproceso!=='No aplica'?s.reproceso:'No aplica'}
+function eqCap(g){const e=g.ev;if(e.crit==='ciclo'){if(e.cap==null)return e.jor?'':'Falta la jornada (horas de uso por día)';return `Capacidad: ${eqN(e.cap)} por día${e.jor&&!/^tablero/.test(e.jorSrc)?` · jornada de ${eqN(e.jor)} h`:''}`}
+ return `${e.n} operativo${e.n===1?'':'s'} de ${e.req} requerido${e.req===1?'':'s'}`}
+function eqObs(g){const e=g.ev,s=e.s,o=[];if(e.resp.length){const ms=e.resp.map(m=>EQ_MES[m-1]).join(', ');o.push(e.n===1?`Unidad única: prever respaldo durante el mantenimiento de ${ms}`:`Mantenimiento de las ${e.n} unidades en ${ms}: programarlas en fechas distintas o prever respaldo`)}if(g.fs)o.push(`${g.fs} unidad${g.fs===1?'':'es'} fuera de servicio`);if(s.justif)o.push('Justificación: '+s.justif);if(s.obs)o.push(s.obs);return o}
+function eqFiltered(G){const F=S.eqF||{},q=paNorm(F.q||'');
+ return G.filter(g=>(!F.u||(F.u==='-'?!g.ub.uf:g.ub.uf===F.u))&&(!F.ub||g.ubic===F.ub)&&(!F.c||g.act.some(u=>u.clasif===F.c))&&(!q||paNorm(`${g.equipo} ${g.ub.nombre} ${g.act.map(u=>`${u.marca||''} ${u.modelo||''} ${u.serie||''} ${u.hv||''} ${u.cod_inv||''}`).join(' ')}`).includes(q))
+  &&(!F.e||(F.e==='sug'?g.ev.sug:F.e==='resp'?g.ev.resp.length>0:F.e==='ok'?['ok','just'].includes(g.ev.est):g.ev.est===F.e)))}
+function eqLast(){const t=DB.eqb.map(u=>u.editado||u.creado).filter(Boolean).sort().pop();return t?fd(String(t).slice(0,10)):''}
+function eqDoc(){const d=DB.docs.find(x=>/suficiencia/i.test(paNorm(x.nom||''))&&/equipo|dotacion/i.test(paNorm(x.nom||''))&&!/obsolet/i.test(x.est||''));
+ const o={cod:'',ver:'',fec:fd(today()),lbl:'Generado',tit:'MATRIZ DE SUFICIENCIA DE EQUIPOS BIOMÉDICOS'};if(d){o.cod=d.cod||'';o.ver=String(d.ver||'1');const fe=d.f_actualizacion||d.f_creacion;if(fe){o.fec=fd(fe);o.lbl='Fecha'}if(d.nom)o.tit=String(d.nom).toUpperCase()}o.doc=!!d;return o}
+function habEq(){const G=eqGroups(),ad=isAdmin(),U=DB.eqb.filter(u=>u.estado!=='Dado de baja'),F=S.eqF=S.eqF||{q:'',u:'',ub:'',e:'',c:''};
+ const cnt=k=>G.filter(g=>k==='ok'?['ok','just'].includes(g.ev.est):k==='sug'?g.ev.sug:k==='resp'?g.ev.resp.length>0:g.ev.est===k).length,lu=eqLast(),dc=eqDoc();
+ const norma=`<section class="card eqnorm"><div class="eqn-h"><span class="eqn-tag">Estándar de Dotación · Resolución 3100 de 2019</span><h2>Suficiencia de equipos biomédicos</h2></div>
+  <blockquote class="eqq">«La suficiencia de equipos biomédicos está relacionada con la frecuencia de uso de los mismos, incluyendo los tiempos del proceso de esterilización, cuando aplique.»</blockquote>
+  <p class="small">Esta matriz cruza el inventario de equipos de cada servicio con su frecuencia de uso y el tiempo de limpieza, desinfección o esterilización entre pacientes, para demostrar que la cantidad disponible alcanza para la demanda. Cada tipo de equipo se evalúa con uno de tres criterios:</p>
+  <div class="eqcrit">${EQ_CRIT.map(([k,l,d])=>`<div><b>${esc(l)}</b><span>${esc(d)}</span>${k==='ciclo'?'<code>Capacidad por día = unidades operativas × minutos de la jornada ÷ (minutos de uso + minutos de reproceso)</code><span>Cumple si la capacidad es igual o mayor que las atenciones o procedimientos programados por día.</span>':k==='puesto'?'<span>Cumple si las unidades operativas alcanzan para todos los puestos.</span>':'<span>Cumple si hay al menos el mínimo de unidades operativas.</span>'}</div>`).join('')}</div>
+  <p class="small muted">Fuente del inventario: cronograma de mantenimiento y calibración de equipos biomédicos${lu?` · actualizado el ${lu}`:''}. Las horas de uso por día se toman del tablero de «Capacidad instalada (física)» cuando el ambiente está allí. Se cuentan solo las unidades operativas; la página avisa cuando un equipo queda sin respaldo en los meses de mantenimiento preventivo.</p></section>`;
+ if(!DB.eqb.length)return norma+`<section class="card"><div class="empty">Aún no se ha cargado el inventario de equipos biomédicos.${ad?' Use «Cargar cronograma (Excel)» para tomar los equipos del cronograma de mantenimiento y calibración.':''}</div>${ad?`<div style="margin-top:12px"><button class="btn pri" data-act="eq-imp">${ico('dl')}Cargar cronograma (Excel)</button></div>`:''}</section>`;
+ const tile=(k,v,l,c='')=>`<button class="tile${c?' '+c:''}${F.e===k?' sel':''}" data-act="eq-f" data-id="${k}"><div class="v">${v}</div><div class="l">${l}</div></button>`;
+ const ubs=[...new Map(G.map(g=>[g.ubic,g.ub])).values()].filter(u=>!F.u||(F.u==='-'?!u.uf:u.uf===F.u));
+ return norma+`<div class="tiles"><div class="tile pri"><div class="v">${U.filter(u=>u.estado==='Operativo').length}</div><div class="l">Equipos operativos${U.length-U.filter(u=>u.estado==='Operativo').length?` · ${U.length-U.filter(u=>u.estado==='Operativo').length} fuera de servicio`:''}</div></div>
+  <div class="tile"><div class="v">${G.length}</div><div class="l">Tipos de equipo por ubicación</div></div>${tile('ok',cnt('ok'),'Cumple','ok')}${tile('aj',cnt('aj'),'En ajuste','bad')}${tile('sin',cnt('sin'),'Sin evaluar','warn')}${tile('sug',cnt('sug'),'Criterio por confirmar')}${cnt('resp')?tile('resp',cnt('resp'),'Revisar respaldo en mantenimiento','warn'):''}</div>
+ <section class="card" style="display:grid;gap:12px;margin-top:14px"><div class="sec-h"><div><h2>Matriz de suficiencia</h2><p class="small muted" style="margin-top:2px">Una fila por tipo de equipo en cada ubicación. Abra «Unidades» para ver marca, serie, registro INVIMA, riesgo, calibración y meses de mantenimiento.${ad?' Use «Evaluar» para diligenciar la frecuencia de uso y los tiempos.':''}</p></div>
+  <div class="acts"><button class="btn ghost" data-act="eq-pdf" data-m="ver">${ico('eye')}Ver PDF</button><button class="btn ghost" data-act="eq-pdf" data-m="dl">${ico('dl')}Descargar PDF</button><button class="btn ghost" data-act="eq-xls">${ico('dl')}Excel</button>${ad?`<button class="btn ghost" data-act="eq-imp">${ico('dl')}Actualizar desde cronograma</button><button class="btn pri" data-act="eq-unit">${ico('plus')}Agregar equipo</button>`:''}</div></div>
+  ${ad&&!dc.doc?`<p class="small muted">Para que el PDF y el Excel lleven código, versión y fecha, registre el formato en el Listado Maestro con un nombre que incluya «Suficiencia de equipos biomédicos».</p>`:''}
+  <div class="filters"><label class="fld fq"><span>Buscar</span><input type="search" data-eqf="q" value="${esc(F.q)}" placeholder="Equipo, marca, serie u hoja de vida"></label>
+  <label class="fld"><span>Unidad funcional</span><select data-eqf="u"><option value="">Todas</option>${HC_UF.filter(u=>G.some(g=>g.ub.uf===u[0])).map(u=>`<option value="${u[0]}"${F.u===u[0]?' selected':''}>${esc(u[1])}</option>`).join('')}${G.some(g=>!g.ub.uf)?`<option value="-"${F.u==='-'?' selected':''}>Sin unidad funcional</option>`:''}</select></label>
+  <label class="fld"><span>Ubicación</span><select data-eqf="ub"><option value="">Todas</option>${ubs.map(u=>`<option value="${esc(u.id)}"${F.ub===u.id?' selected':''}>${esc(u.nombre)}</option>`).join('')}</select></label>
+  <label class="fld"><span>Estado</span><select data-eqf="e"><option value="">Todos</option>${[['ok','Cumple'],['aj','En ajuste'],['sin','Sin evaluar'],['sug','Criterio por confirmar'],['resp','Revisar respaldo en mantenimiento']].map(([a,b])=>`<option value="${a}"${F.e===a?' selected':''}>${b}</option>`).join('')}</select></label>
+  <label class="fld"><span>Clasificación</span><select data-eqf="c"><option value="">Todas</option>${[...new Set(U.map(u=>u.clasif).filter(Boolean))].sort().map(c=>`<option${F.c===c?' selected':''}>${esc(c)}</option>`).join('')}</select></label></div>
+  <div id="eq-body">${eqBody(G)}</div></section>`}
+function eqBody(G){G=G||eqGroups();const L=eqFiltered(G),ad=isAdmin(),O=S.eqOpen||(S.eqOpen=new Set());
+ if(!L.length)return `<div class="tw"><div class="empty">Ningún equipo coincide con el filtro.</div></div>`;
+ const sug=L.filter(g=>g.ev.sug).length;let uf=null,ub=null,out='';
+ for(const g of L){if(g.ub.uf!==uf){uf=g.ub.uf;ub=null;const n=L.filter(x=>x.ub.uf===uf);out+=`<tr class="eqgrp"><th colspan="7" scope="colgroup">${esc(eqUfL(uf))} <small>${n.length} tipo${n.length===1?'':'s'} de equipo · ${n.reduce((s,x)=>s+x.op,0)} operativos</small></th></tr>`}
+  if(g.ubic!==ub){ub=g.ubic;const j=eqJor(g,{}),n=L.filter(x=>x.ubic===ub);out+=`<tr class="equb"><th colspan="7" scope="rowgroup"><span>${ico('home')}${esc(g.ub.nombre)}</span>${g.ub.desc?`<small>${esc(g.ub.desc)}</small>`:''}<small class="r">${n.reduce((s,x)=>s+x.op,0)} equipos${j.h?` · ${eqN(j.h)} h de uso por día según el tablero de capacidad física`:''}</small></th></tr>`}
+  const e=g.ev,cl=[...new Set(g.act.map(u=>u.clasif).filter(Boolean))].join(' · '),rg=[...new Set(g.act.map(u=>u.riesgo).filter(Boolean))].join(', '),ob=eqObs(g),op=O.has(g.id);
+  out+=`<tr class="${op?'eqopen':''}"><td><b>${esc(g.equipo)}</b><div class="small muted">${esc(cl)}${rg?` · riesgo ${esc(rg)}`:''}</div>${e.sug?'<span class="eqsug">Criterio sugerido · por confirmar</span>':''}</td>
+  <td class="c"><b class="eqn">${g.op}</b>${g.fs?`<div class="small twarn">+${g.fs} fuera de servicio</div>`:''}</td>
+  <td class="small"><div class="eqcl">${esc(eqCritL(e.crit))}</div>${esc(eqFreq(g))}</td><td class="small">${esc(eqCiclo(g))}</td>
+  <td>${eqSem(e)}<div class="small muted" style="margin-top:4px">${esc(eqCap(g))}</div></td>
+  <td class="small">${ob.map((x,i)=>`<div${i===0&&e.resp.length?' class="twarn"':''}>${esc(x)}</div>`).join('')||'<span class="muted">—</span>'}</td>
+  <td class="ra"><span class="eqacts"><button class="btn sm ghost" data-act="eq-open" data-id="${esc(g.id)}" aria-expanded="${op}">${ico('file')}Unidades</button>${ad?`<button class="btn sm${e.sug||e.est==='sin'?' pri':''}" data-act="eq-suf" data-id="${esc(g.id)}">${ico('edit')}Evaluar</button>`:''}</span></td></tr>`;
+  if(op)out+=`<tr class="eqdet"><td colspan="7">${eqUnits(g)}</td></tr>`}
+ return `${ad&&sug?`<div class="alertbar info">${ico('alert')}<div><b>${sug} fila${sug===1?' tiene':'s tienen'} el criterio sugerido por la página.</b> <span class="small">Revíselas con «Evaluar», o confírmelas todas si el criterio y la cantidad requerida (1) son correctos.</span></div><button class="btn sm" data-act="eq-conf">${ico('check')}Confirmar las ${sug} sugeridas</button></div>`:''}
+ <div class="tw"><table class="tbl eqtbl"><colgroup>${[1,2,3,4,5,6,7].map(i=>`<col class="c${i}">`).join('')}</colgroup><thead><tr><th>Equipo biomédico o dispositivo</th><th class="c">Cantidad disponible</th><th>Frecuencia de uso</th><th>Tiempo de uso y reproceso entre pacientes</th><th>Suficiencia</th><th>Observaciones técnicas</th><th></th></tr></thead><tbody>${out}</tbody></table></div>`}
+function eqUnits(g){const ad=isAdmin();return `<div class="equnits"><table class="tbl"><thead><tr><th>Hoja de vida</th><th>Marca · modelo</th><th>Serie</th><th>Código inventario</th><th>Registro INVIMA</th><th class="c">Riesgo</th><th class="c">Calibración</th><th>Mantenimiento preventivo</th><th>Estado</th>${ad?'<th></th>':''}</tr></thead><tbody>
+ ${g.units.map(u=>`<tr><td>${esc(u.hv||'—')}</td><td>${esc([u.marca,u.modelo].filter(x=>x&&!/^N\/?A$/i.test(x)).join(' · ')||'—')}</td><td>${esc(u.serie||'—')}</td><td>${esc(u.cod_inv||'—')}</td><td class="small">${esc(u.invima||'—')}</td><td class="c">${esc(u.riesgo||'—')}</td><td class="c">${u.calibracion==null?'—':u.calibracion?'Sí':'No'}</td>
+  <td><span class="eqmes">${EQ_MES.map((m,i)=>`<i class="${(u.mtto||[]).includes(i+1)?'on':''}" title="${MESES[i]}">${m.charAt(0).toUpperCase()}</i>`).join('')}</span></td>
+  <td><span class="sem ${u.estado==='Operativo'?'ok':u.estado==='Dado de baja'?'neu':'bad'}">${esc(u.estado)}</span>${u.obs?`<div class="small muted">${esc(u.obs)}</div>`:''}</td>
+  ${ad?`<td class="ra"><button class="btn sm ghost" data-act="eq-unit" data-id="${u.id}">${ico('edit')}Editar</button></td>`:''}</tr>`).join('')}</tbody></table>
+ <p class="small muted" style="margin-top:6px">Los meses resaltados son los de mantenimiento preventivo según el cronograma.${g.units[0]&&g.units[0].ubic_orig?` En el cronograma: «${esc(g.units[0].ubic_orig)}» · «${esc(g.units[0].equipo_orig||g.equipo)}».`:''}</p></div>`}
+// Evaluar un tipo de equipo en una ubicación
+function eqSufForm(id){const g=eqGroups().find(x=>x.id===id);if(!g)return;const s=g.suf||{crit:eqSug(g.ubic,g.k),reproceso:eqSugRep(g.k,eqSug(g.ubic,g.k))},j=eqJor(g,{});
+ const cams=DB.eqb.filter(u=>u.ubic===g.ubic&&u.estado==='Operativo'&&/CAMILLA/.test(eqK(u.equipo))).length;
+ openForm(`Evaluar suficiencia · ${g.equipo}`,[['info',`${g.ub.nombre} · ${g.op} unidad${g.op===1?'':'es'} operativa${g.op===1?'':'s'}${g.fs?` (${g.fs} fuera de servicio)`:''}.`,'info'],
+  ['crit','Criterio de suficiencia','select',EQ_CRIT.map(([a,b])=>[a,b])],
+  ['demanda','Atenciones o procedimientos por día','number',null,1],['min_uso','Minutos de uso por paciente','number',null,1],
+  ['reproceso','Proceso entre pacientes','select',EQ_REP.map(x=>[x,x])],['min_rep','Minutos de reproceso (limpieza, desinfección o esterilización)','number',null,1],
+  ['jornada',`Horas de uso por día${j.h?` (vacío = ${eqN(j.h)} h según el tablero)`:''}`,'number',null,1],
+  ['puestos',`Puestos que deben tener el equipo${cams?` (hay ${cams} camilla${cams===1?'':'s'} en esta ubicación)`:''}`,'number',null,1],['minimo','Unidades operativas mínimas','number',null,1],
+  ['justif','Justificación técnica (si no alcanza pero se considera suficiente)','textarea',null,1],['obs','Observaciones técnicas','textarea',null,1],
+  ['prev','<div id="eqs-prev" class="eqprev" aria-live="polite"></div>','html']],
+  Object.assign({puestos:1,minimo:1},s),async v=>{const n=x=>x===''||x==null?null:+x,row={id:g.id,crit:v.crit,reproceso:v.reproceso||null,justif:(v.justif||'').trim()||null,obs:(v.obs||'').trim()||null,demanda:null,min_uso:null,min_rep:null,jornada:null,puestos:null,minimo:null};
+   if(v.crit==='ciclo'){Object.assign(row,{demanda:n(v.demanda),min_uso:n(v.min_uso),min_rep:n(v.min_rep),jornada:n(v.jornada)});if(row.demanda==null||row.min_uso==null){toast('Diligencie las atenciones por día y los minutos de uso por paciente.','bad');return false}if(row.min_rep==null&&row.reproceso!=='No aplica'){toast('Diligencie los minutos de reproceso entre pacientes.','bad');return false}if(row.jornada==null&&!j.h){toast('Diligencie las horas de uso por día: esta ubicación no está en el tablero de capacidad física.','bad');return false}}
+   else if(v.crit==='puesto')row.puestos=Math.max(1,Math.round(n(v.puestos)||1));else row.minimo=Math.max(1,Math.round(n(v.minimo)||1));
+   const {error}=await sb.from('hab_equipos_suf').upsert(row,{onConflict:'id'});if(error){toast(errMsg(error),'bad');return false}await reload('eqs');toast('Suficiencia guardada.');render();return true},'Guardar evaluación');
+ const mf=document.getElementById('mform');if(!mf)return;const fl=k=>mf.querySelector(`[name="${k}"]`)?.closest('.fld');
+ const upd=()=>{const c=mf.crit.value;['demanda','min_uso','reproceso','min_rep','jornada'].forEach(k=>{const f=fl(k);if(f)f.hidden=c!=='ciclo'});const fp=fl('puestos'),fm=fl('minimo');if(fp)fp.hidden=c!=='puesto';if(fm)fm.hidden=c!=='perm';
+  const val=k=>mf[k]?.value??'',sv={crit:c,demanda:val('demanda'),min_uso:val('min_uso'),min_rep:val('min_rep'),jornada:val('jornada'),reproceso:val('reproceso'),puestos:val('puestos'),minimo:val('minimo'),justif:val('justif')},e=eqEval(Object.assign({},g,{suf:sv}));
+  const p=document.getElementById('eqs-prev');if(p)p.innerHTML=`<b>Resultado:</b> ${eqSem(e)} <span class="small">${esc(eqCap(Object.assign({},g,{ev:e})))}${e.resp.length?` · sin respaldo en ${e.resp.map(m=>EQ_MES[m-1]).join(', ')}`:''}</span>`};
+ mf.addEventListener('input',upd);mf.addEventListener('change',upd);upd()}
+async function eqConfirm(){const L=eqFiltered(eqGroups()).filter(g=>g.ev.sug);if(!L.length)return;
+ const rows=L.map(g=>{const c=eqSug(g.ubic,g.k);return {id:g.id,crit:c,reproceso:eqSugRep(g.k,c),puestos:c==='puesto'?1:null,minimo:c==='perm'?1:null}});
+ openConfirm('Confirmar criterios sugeridos',`Se guardará el criterio sugerido en ${rows.length} fila${rows.length===1?'':'s'} (por puesto: 1 por ubicación; disponibilidad permanente: mínimo 1). Las de «por ciclos» quedarán sin evaluar hasta que diligencie la frecuencia de uso y los tiempos.`,async()=>{
+  for(let i=0;i<rows.length;i+=200){const {error}=await sb.from('hab_equipos_suf').upsert(rows.slice(i,i+200),{onConflict:'id'});if(error){toast(errMsg(error),'bad');return}}
+  await reload('eqs');toast(`${rows.length} criterio${rows.length===1?'':'s'} confirmado${rows.length===1?'':'s'}.`);render()},'Confirmar')}
+// Agregar o editar una unidad del inventario
+function eqUnitForm(id){const u=id?DB.eqb.find(x=>x.id===id):null,ubs=[...EQ_UB.map(x=>[x[0],`${eqUfL(x[2])} › ${x[1]}`]),...[...new Set(DB.eqb.map(x=>x.ubic))].filter(x=>!EQ_UB.some(y=>y[0]===x)).map(x=>[x,`${eqUfL(eqUb(x).uf)} › ${eqUb(x).nombre}`])];
+ openForm(u?`Editar equipo · ${u.equipo}`:'Agregar equipo biomédico',[['equipo','Nombre del equipo o dispositivo','text'],['ubic','Servicio / ubicación','select',ubs],['hv','N° de hoja de vida','text',null,1],['marca','Marca','text',null,1],['modelo','Modelo','text',null,1],['serie','Serie','text',null,1],['cod_inv','Código de inventario','text',null,1],
+  ['clasif','Clasificación','select',[['',''],['Equipo biomédico','Equipo biomédico'],['Dispositivo médico','Dispositivo médico']]],['invima','Registro INVIMA','text',null,1],['riesgo','Clasificación de riesgo','select',['','I','IIA','IIB','III','No aplica'].map(x=>[x,x||'—'])],['calib','Requiere calibración','select',[['','—'],['si','Sí'],['no','No']]],
+  ['mtto','Meses de mantenimiento preventivo','checks',MESES.map((m,i)=>[String(i+1),m.charAt(0).toUpperCase()+m.slice(1)])],['estado','Estado','select',EQ_EST.map(x=>[x,x])],['obs','Observación (ej. motivo de fuera de servicio, equipo de respaldo)','textarea',null,1],
+  ...(u?[['html',`<button type="button" class="linkbtn" data-act="eq-udel" data-id="${u.id}" style="color:var(--bad)">Eliminar este equipo del inventario</button>`,'html']]:[])],
+  u?Object.assign({},u,{mtto:(u.mtto||[]).map(String),calib:u.calibracion==null?'':u.calibracion?'si':'no'}):{estado:'Operativo',clasif:'Equipo biomédico',ubic:S.eqF?.ub||'qx_sala',mtto:[]},async v=>{
+   const nm=eqNice(eqCanon(v.equipo||''));if(!nm.trim()){toast('Escriba el nombre del equipo.','bad');return false}
+   const row={equipo:nm,ubic:v.ubic,hv:v.hv||null,marca:v.marca||null,modelo:v.modelo||null,serie:v.serie||null,cod_inv:v.cod_inv||null,clasif:v.clasif||null,invima:v.invima||null,riesgo:v.riesgo||null,calibracion:v.calib===''?null:v.calib==='si',mtto:(v.mtto||[]).map(Number).sort((a,b)=>a-b),estado:v.estado,obs:(v.obs||'').trim()||null};
+   if(!u){row.equipo_orig=nm.toUpperCase();row.ubic_orig=null}
+   const {error}=u?await sb.from('hab_equipos').update(row).eq('id',u.id):await sb.from('hab_equipos').insert(row);if(error){toast(errMsg(error),'bad');return false}
+   await reload('eqb');toast(u?'Equipo actualizado.':'Equipo agregado al inventario.');render();return true},u?'Guardar cambios':'Agregar equipo')}
+// Importar el cronograma de mantenimiento y calibración (Excel)
+function eqParse(sheets){const out=[],sinUb=new Set();
+ for(const sh of sheets){const R=sh.rows||[];let hr=-1,C={};
+  for(let r=0;r<Math.min(R.length,15)&&hr<0;r++){const row=R[r]||[],H=row.map(c=>c?eqUp(c.v):'');const ie=H.findIndex(h=>h==='EQUIPO'||h==='NOMBRE DEL EQUIPO'),iu=H.findIndex(h=>/^UBICACION/.test(h));
+   if(ie>=0&&iu>=0){hr=r;H.forEach((h,i)=>{if(!h)return;const m=EQ_MES.findIndex(x=>h===x.toUpperCase()||h===MESES[EQ_MES.indexOf(x)].toUpperCase());if(m>=0){C['m'+(m+1)]=i;return}
+    if(/^HOJA DE VIDA/.test(h))C.hv=i;else if(h==='EQUIPO'||h==='NOMBRE DEL EQUIPO')C.equipo=i;else if(h==='MARCA')C.marca=i;else if(h==='MODELO')C.modelo=i;else if(h==='SERIE')C.serie=i;else if(/^COD/.test(h))C.cod=i;else if(/^UBICACION/.test(h))C.ubic=i;else if(/^CLASIFICACION/.test(h))C.clasif=i;else if(/INVIMA/.test(h))C.invima=i;else if(/^RIESGO/.test(h))C.riesgo=i;else if(/^CALIBRACION/.test(h))C.calib=i})}}
+  if(hr<0)continue;
+  for(let r=hr+1;r<R.length;r++){const row=R[r]||[],g=k=>{const c=C[k]==null?null:row[C[k]];if(!c)return '';return c.n&&c.r!=null?String(c.r).trim().replace(/\.0+$/,''):String(c.v).trim()};
+   const eq=g('equipo');if(!eq)continue;const uo=g('ubic').replace(/\s+/g,' ').trim(),ub=eqUbic(uo);if(ub.startsWith('x:'))sinUb.add(uo||'(sin ubicación)');
+   const na=x=>!x||/^(N\/?A|NA|NR|NO APLICA|-+)$/i.test(x)?null:x,cl=eqUp(g('clasif')),rk=g('riesgo').toUpperCase(),ca=eqUp(g('calib'));
+   const mt=[];for(let m=1;m<=12;m++){const c=C['m'+m]==null?null:row[C['m'+m]];if(c&&(c.f||String(c.v||'').trim()))mt.push(m)}
+   out.push({equipo:eqNice(eqCanon(eq)),equipo_orig:eq.replace(/\s+/g,' ').trim(),ubic:ub,ubic_orig:uo||null,hv:na(g('hv').replace(/\.0+$/,'')),marca:na(g('marca')),modelo:na(g('modelo')),serie:na(g('serie')),cod_inv:na(g('cod')),
+    clasif:/BIOMEDICO/.test(cl)?'Equipo biomédico':/DISPOSITIVO/.test(cl)?'Dispositivo médico':null,invima:na(g('invima')),riesgo:/^(I|IIA|IIB|III)$/.test(rk)?rk:rk&&/^N\/?A$/.test(rk)?'No aplica':null,
+    calibracion:ca==='SI'?true:ca==='NO'?false:null,mtto:mt,estado:'Operativo'})}}
+ return {L:out,sinUb:[...sinUb]}}
+const eqMatchKey=u=>u.hv?'hv:'+eqUp(u.hv):u.serie?'se:'+eqUp(u.serie)+'|'+eqK(u.equipo):'eq:'+u.ubic+'|'+eqK(u.equipo)+'|'+eqUp(u.cod_inv||'');
+function eqImport(){openForm('Actualizar desde el cronograma',[['info','Seleccione el Excel del cronograma de mantenimiento y calibración de equipos biomédicos. Se toman equipo, marca, modelo, serie, código, ubicación, clasificación, registro INVIMA, riesgo, calibración y los meses de mantenimiento (celdas coloreadas o marcadas). El inventario actual se reemplaza; las evaluaciones de suficiencia se conservan, y también el estado y la observación de los equipos que coincidan por hoja de vida o serie.','info'],['archivo','Cronograma (Excel .xlsx)','file','.xlsx,.xlsm']],{},async v=>{
+  const fl=v.archivo;if(!fl){toast('Seleccione el archivo.','bad');return false}let P;
+  try{const JSZip=await loadJSZip();P=eqParse(await readXlsx(await JSZip.loadAsync(await fl.arrayBuffer()),{all:true,fill:true}))}catch(e){console.error(e);toast('No se pudo leer el archivo: '+(e.message||errMsg(e)),'bad');return false}
+  if(!P.L.length){toast('No se encontraron equipos: el archivo debe tener las columnas «EQUIPO» y «UBICACIÓN».','bad');return false}
+  const old=new Map();DB.eqb.forEach(u=>old.set(eqMatchKey(u),u));let keep=0;P.L.forEach(u=>{const o=old.get(eqMatchKey(u));if(o&&(o.estado!=='Operativo'||o.obs)){u.estado=o.estado;u.obs=o.obs;keep++}});
+  const ubN=new Set(P.L.map(u=>u.ubic)).size;
+  setTimeout(()=>openConfirm('Reemplazar el inventario',`Se encontraron ${P.L.length} equipos en ${ubN} ubicaciones${P.sinUb.length?` (sin unidad funcional: ${P.sinUb.join(', ')})`:''}. Reemplazarán los ${DB.eqb.length} equipos actuales${keep?`; ${keep} conservan su estado u observación`:''}.`,async()=>{
+   const ids=DB.eqb.map(u=>u.id);for(let i=0;i<ids.length;i+=150){const {error}=await sb.from('hab_equipos').delete().in('id',ids.slice(i,i+150));if(error){toast(errMsg(error),'bad');return}}
+   for(let i=0;i<P.L.length;i+=150){const {error}=await sb.from('hab_equipos').insert(P.L.slice(i,i+150));if(error){toast(errMsg(error),'bad');await reload('eqb');render();return}}
+   await reload('eqb','eqs');toast(`Inventario actualizado: ${P.L.length} equipos.`);render()},'Reemplazar inventario'),50);return true},'Leer archivo')}
+// Excel de la matriz
+async function eqXls(){const G=eqFiltered(eqGroups());if(!G.length){toast('No hay equipos para exportar.','bad');return}toast('Generando el Excel de la matriz…');
+ const f=eqDoc(),logo=await logoFmt(),wb=XW(),ws=wb.sheet('SUFICIENCIA'),fh={cod:f.cod||'—',ver:f.ver||'—',fec:f.fec,lbl:f.lbl,tit:f.tit};
+ const H=['UNIDAD FUNCIONAL','SERVICIO / UBICACIÓN','EQUIPO BIOMÉDICO O DISPOSITIVO','CLASIFICACIÓN','CANTIDAD DISPONIBLE (OPERATIVOS)','FUERA DE SERVICIO','CRITERIO','FRECUENCIA DE USO','TIEMPO DE USO Y REPROCESO ENTRE PACIENTES','CAPACIDAD','ESTADO DE SUFICIENCIA','OBSERVACIONES TÉCNICAS'];
+ fmtHead(ws,fh,H.length,logo);ws.set(4,1,'Criterio (Res. 3100 de 2019, estándar de Dotación): la suficiencia de equipos biomédicos está relacionada con la frecuencia de uso de los mismos, incluyendo los tiempos del proceso de esterilización, cuando aplique.',XS.meta).merge(4,1,4,H.length,XS.meta);ws.h(4,30);
+ H.forEach((t,i)=>{ws.set(5,i+1,t,XS.h);ws.col(i+1,[18,30,30,16,12,11,18,26,38,30,16,44][i])});ws.h(5,42);ws.freeze=6;
+ const fillE={ok:'C6EFCE',just:'C6EFCE',aj:'F8CBAD',sin:'EDEDED'};
+ G.forEach((g,k)=>{const r=6+k,e=g.ev,v=[eqUfL(g.ub.uf),g.ub.nombre,g.equipo,[...new Set(g.act.map(u=>u.clasif).filter(Boolean))].join(', '),g.op,g.fs||'',eqCritL(e.crit)+(e.sug?' (sugerido)':''),eqFreq(g),eqCiclo(g),eqCap(g),EQ_ESTL[e.est][1],eqObs(g).join('\n')];
+  v.forEach((x,i)=>ws.set(r,i+1,x,i===10?Object.assign({},XS.tdc,{b:true,fill:fillE[e.est]}):[4,5].includes(i)?XS.tdc:XS.td))});
+ const w2=wb.sheet('INVENTARIO');fmtHead(w2,Object.assign({},fh,{tit:'INVENTARIO DE EQUIPOS BIOMÉDICOS POR SERVICIO'}),15,logo);
+ const H2=['UNIDAD FUNCIONAL','SERVICIO / UBICACIÓN','EQUIPO','HOJA DE VIDA','MARCA','MODELO','SERIE','CÓDIGO INVENTARIO','CLASIFICACIÓN','REGISTRO INVIMA','RIESGO','CALIBRACIÓN','MANTENIMIENTO PREVENTIVO','ESTADO','OBSERVACIÓN'];
+ H2.forEach((t,i)=>{w2.set(5,i+1,t,XS.h);w2.col(i+1,[18,30,30,10,16,16,18,12,16,20,9,11,22,14,30][i])});w2.h(5,30);w2.freeze=6;let r=6;
+ G.forEach(g=>g.units.forEach(u=>{[eqUfL(g.ub.uf),g.ub.nombre,u.equipo,u.hv||'',u.marca||'',u.modelo||'',u.serie||'',u.cod_inv||'',u.clasif||'',u.invima||'',u.riesgo||'',u.calibracion==null?'':u.calibracion?'Sí':'No',(u.mtto||[]).map(m=>EQ_MES[m-1]).join(', '),u.estado,u.obs||''].forEach((x,i)=>w2.set(r,i+1,x,[3,10,11].includes(i)?XS.tdc:XS.td));r++}));
+ saveBlob(await wb.blob(logo),`Suficiencia de equipos biomédicos ${today()}.xlsx`)}
+// PDF de la matriz (horizontal, con logo y codificación)
+async function eqPdf(mode){const G=eqFiltered(eqGroups());if(!G.length){toast('No hay equipos para el documento.','bad');return}
+ try{const {PDFDocument,StandardFonts,rgb}=await loadPdfLib();const doc=await PDFDocument.create(),F=await doc.embedFont(StandardFonts.Helvetica),B=await doc.embedFont(StandardFonts.HelveticaBold),I=await doc.embedFont(StandardFonts.HelveticaOblique);
+ const lb=await logoFmt();let logo=null;try{if(lb)logo=await doc.embedPng(lb)}catch(x){}
+ const f=eqDoc();doc.setTitle(f.tit);doc.setAuthor('Clínica IPS Cabecera S.A.S.');doc.setSubject('Suficiencia de equipos biomédicos · Res. 3100 de 2019');
+ const PW=841.89,PH=595.28,M=30,CW=PW-2*M,navy=rgb(.12,.22,.39),grey=rgb(.42,.45,.5),line=rgb(.78,.8,.84),light=rgb(.93,.95,.98),okC=rgb(.1,.45,.2),badC=rgb(.65,.12,.12),warnC=rgb(.6,.38,0);let pg,y;
+ const wrap=(t,font,sz,w)=>{const out=[];pdfSafe(t).split('\n').forEach(par=>{if(!par.trim()){out.push('');return}let cur='';par.split(/ +/).forEach(wd=>{let s=cur?cur+' '+wd:wd;if(font.widthOfTextAtSize(s,sz)<=w){cur=s;return}if(cur)out.push(cur);while(font.widthOfTextAtSize(wd,sz)>w){let k=wd.length;while(k>1&&font.widthOfTextAtSize(wd.slice(0,k),sz)>w)k--;out.push(wd.slice(0,k));wd=wd.slice(k)}cur=wd});out.push(cur)});return out};
+ const T=(s,x,yy,font=F,sz=8,c=rgb(0,0,0))=>pg.drawText(pdfSafe(s),{x,y:yy,size:sz,font,color:c});
+ const header=()=>{const hy=PH-M,h=52;pg.drawRectangle({x:M,y:hy-h,width:CW,height:h,borderColor:navy,borderWidth:.8});const c1=140,c3=90;pg.drawLine({start:{x:M+c1,y:hy},end:{x:M+c1,y:hy-h},thickness:.8,color:navy});pg.drawLine({start:{x:M+CW-c3,y:hy},end:{x:M+CW-c3,y:hy-h},thickness:.8,color:navy});
+  [['Código: ',f.cod||'—'],['Versión: ',f.ver||'—'],[f.lbl+': ',f.fec||'—']].forEach(([a,b],k)=>{const yy=hy-13-k*h/3;T(a,M+6,yy,B,8);T(b,M+6+B.widthOfTextAtSize(a,8),yy,F,8);if(k<2)pg.drawLine({start:{x:M,y:hy-(k+1)*h/3},end:{x:M+c1,y:hy-(k+1)*h/3},thickness:.5,color:line})});
+  const tl=wrap(f.tit,B,12,CW-c1-c3-16);tl.forEach((l,k)=>T(l,M+c1+(CW-c1-c3-B.widthOfTextAtSize(l,12))/2,hy-h/2+(tl.length-1)*7-k*14-4,B,12,navy));
+  if(logo){const s=Math.min((c3-10)/logo.width,(h-8)/logo.height);pg.drawImage(logo,{x:M+CW-c3+(c3-logo.width*s)/2,y:hy-h+(h-logo.height*s)/2,width:logo.width*s,height:logo.height*s})}y=hy-h-12};
+ const newPage=()=>{pg=doc.addPage([PW,PH]);header()};const need=h=>{if(y-h<M+22)newPage()};
+ const P=(t,font=F,sz=8.5,c)=>{wrap(t,font,sz,CW).forEach(l=>{need(12);T(l,M,y-8,font,sz,c);y-=11});y-=3};
+ newPage();const all=eqGroups(),cn=k=>G.filter(g=>k==='ok'?['ok','just'].includes(g.ev.est):g.ev.est===k).length,Fi=S.eqF||{};
+ P('Criterio del estándar de Dotación (Resolución 3100 de 2019): «La suficiencia de equipos biomédicos está relacionada con la frecuencia de uso de los mismos, incluyendo los tiempos del proceso de esterilización, cuando aplique.»',I,8.5,navy);
+ P('Criterios aplicados: por ciclos de uso, capacidad por día = unidades operativas × minutos de la jornada ÷ (minutos de uso + minutos de reproceso), y cumple si la capacidad es igual o mayor que la demanda diaria; por puesto, cumple si las unidades operativas alcanzan para todos los puestos; disponibilidad permanente, cumple si hay al menos el mínimo de unidades operativas. Solo se cuentan las unidades operativas.',F,8);
+ P(`Prestador: Clínica IPS Cabecera S.A.S. · Fecha de generación: ${fd(today())} · Filas: ${G.length}${G.length<all.length?` de ${all.length} (con filtro)`:''} · Cumple: ${cn('ok')} · En ajuste: ${cn('aj')} · Sin evaluar: ${cn('sin')} · Equipos operativos: ${G.reduce((s,g)=>s+g.op,0)}`,B,8.5);
+ const H=['Equipo biomédico o dispositivo','Cant.','Criterio y frecuencia de uso','Tiempo de uso y reproceso','Capacidad','Suficiencia','Observaciones técnicas'],W=[150,34,150,150,110,70,140],sc=CW/W.reduce((a,b)=>a+b,0),w=W.map(x=>x*sc);
+ const hd=()=>{const hl=H.map((h,i)=>wrap(h,B,7.5,w[i]-6)),hh=Math.max(...hl.map(x=>x.length))*9+6;need(hh+14);let x=M;pg.drawRectangle({x:M,y:y-hh,width:CW,height:hh,color:navy});hl.forEach((ls,i)=>{ls.forEach((l,k)=>T(l,x+3,y-9-k*9,B,7.5,rgb(1,1,1)));x+=w[i]});y-=hh};hd();let uf=null,ub=null;
+ for(const g of G){if(g.ub.uf!==uf){uf=g.ub.uf;ub=null;if(y-50<M+22){newPage();hd()}pg.drawRectangle({x:M,y:y-15,width:CW,height:15,color:navy});T(eqUfL(uf).toUpperCase(),M+4,y-11,B,8.5,rgb(1,1,1));y-=15}
+  if(g.ubic!==ub){ub=g.ubic;if(y-36<M+22){newPage();hd()}const j=eqJor(g,{}),t2=[g.ub.desc,j.h?`${eqN(j.h)} h de uso por día (tablero de capacidad física)`:''].filter(Boolean).join(' · ');pg.drawRectangle({x:M,y:y-13,width:CW,height:13,color:light});T(g.ub.nombre,M+4,y-9.5,B,8,navy);if(t2)T(t2,M+10+B.widthOfTextAtSize(pdfSafe(g.ub.nombre),8),y-9.5,F,7.5,grey);y-=13}
+  const e=g.ev,cells=[g.equipo+(e.sug?' (criterio sugerido)':''),String(g.op)+(g.fs?` +${g.fs} f. s.`:''),`${eqCritL(e.crit)}: ${eqFreq(g)}`,eqCiclo(g),eqCap(g),EQ_ESTL[e.est][1],eqObs(g).join('\n')||'—'];
+  const cl=cells.map((c,i)=>wrap(c,i===5?B:F,7.5,w[i]-6)),rh=Math.max(1,...cl.map(x=>x.length))*9.5+5;if(y-rh<M+22){newPage();hd()}let x=M;
+  cl.forEach((ls,i)=>{ls.forEach((l,k)=>T(l,x+3,y-9-k*9.5,i===5?B:F,7.5,i===5?(['ok','just'].includes(e.est)?okC:e.est==='aj'?badC:grey):i===6&&e.resp.length&&k===0?warnC:rgb(0,0,0)));x+=w[i]});y-=rh;pg.drawLine({start:{x:M,y},end:{x:M+CW,y},thickness:.3,color:line})}
+ y-=10;need(70);const sw=(CW-40)/3;['Elaboró','Revisó','Aprobó'].forEach((t,k)=>{const x=M+k*(sw+20);pg.drawLine({start:{x,y:y-40},end:{x:x+sw,y:y-40},thickness:.6,color:grey});T(t+': nombre, cargo y firma',x,y-52,F,8,grey)});y-=60;
+ const n=doc.getPageCount();doc.getPages().forEach((p,k)=>{p.drawText(pdfSafe(`Documento generado desde la intranet institucional · Uso interno · Página ${k+1} de ${n}`),{x:M,y:M-14,size:7,font:F,color:grey})});
+ const bytes=await doc.save(),name=`${f.cod?f.cod+' ':''}Suficiencia de equipos biomédicos ${today()}.pdf`,dl=()=>saveBlob(new Blob([bytes],{type:'application/pdf'}),name);
+ if(mode==='dl')dl();else viewFile({buf:bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),name,title:'Matriz de suficiencia de equipos biomédicos',dl})}catch(x){console.error(x);toast('No se pudo generar el PDF: '+(x.message||errMsg(x)),'bad')}}
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset||{};if(d.eqf){S.eqF=S.eqF||{};S.eqF[d.eqf]=t.value;if(d.eqf==='u')S.eqF.ub='';if(t.tagName==='SELECT'){render();return}const el=document.getElementById('eq-body');if(el)el.innerHTML=eqBody()}});
 
 function habFis(){const o=fisDraft(),ad=isAdmin(),sv=fisSaved(),c=hrcLast&&hrcLast(),dirty=fisDirty();S.fisV=S.fisV||'res';
  const rc=(c&&c.capacidad)||[],rep=t=>{const re={cir:/cirug/,proc:/procedim/,cons:/consultorio/}[t],x=rc.find(v=>re.test(paNorm(v.c||'')));return x?+x.n:null};
@@ -3573,6 +3815,15 @@ document.addEventListener('click',async e=>{if(S.novOpen&&!e.target.closest('.no
  case 'hp-del':{const p=DB.habper.find(v=>v.id===id);if(p)openConfirm('Eliminar especialista',`Se eliminará a ${p.nombre} con todos sus soportes (${hpDocs(id).length} archivo${hpDocs(id).length===1?'':'s'}). Esta acción no se puede deshacer. Si ya no trabaja en la institución, puede marcarlo como inactivo en «Editar datos».`,async()=>{const F=hpDocs(id).map(d=>d.archivo).filter(Boolean);const {error}=await sb.from('hab_personal').delete().eq('id',id);if(error){toast(errMsg(error),'bad');return}if(F.length)sb.storage.from('habilitacion').remove(F).catch(()=>null);S.hpId=null;await reload('habper','habdoc');toast('Especialista eliminado.');render()},'Eliminar')}break;
  case 'hpd-new':hpdForm(id);break;
  case 'hpd-all':hpPdfAll(id,b.dataset.m);break;
+ case 'eq-f':S.eqF=Object.assign({q:'',u:'',ub:'',c:''},S.eqF||{});S.eqF.e=S.eqF.e===id?'':id;render();break;
+ case 'eq-open':{const O=S.eqOpen||(S.eqOpen=new Set());O.has(id)?O.delete(id):O.add(id);const el=document.getElementById('eq-body');if(el)el.innerHTML=eqBody();break}
+ case 'eq-suf':if(isAdmin())eqSufForm(id);break;
+ case 'eq-unit':if(isAdmin())eqUnitForm(id||null);break;
+ case 'eq-udel':if(isAdmin()){const u=DB.eqb.find(x=>x.id===id);if(u)openConfirm('Eliminar equipo',`Se eliminará «${u.equipo}»${u.serie?` (serie ${u.serie})`:''} del inventario. Si el equipo salió de uso, puede marcarlo como «Dado de baja» en lugar de eliminarlo.`,async()=>{const {error}=await sb.from('hab_equipos').delete().eq('id',id);if(error){toast(errMsg(error),'bad');return}await reload('eqb');toast('Equipo eliminado.');render()},'Eliminar')}break;
+ case 'eq-imp':if(isAdmin())eqImport();break;
+ case 'eq-conf':if(isAdmin())eqConfirm();break;
+ case 'eq-xls':eqXls().catch(e=>{console.error(e);toast('No se pudo generar el Excel: '+errMsg(e),'bad')});break;
+ case 'eq-pdf':eqPdf(b.dataset.m);break;
  case 'hpd-ver':{const d=DB.habdoc.find(v=>v.id===id);if(d&&d.archivo)habView(d.archivo,d.archivo_nom,hpDocL(d.tipo))}break;
  case 'hpd-na':if(S.hpId){sb.from('hab_personal_docs').insert({per_id:S.hpId,tipo:id,na:true}).then(async({error})=>{if(error){toast(errMsg(error),'bad');return}await reload('habdoc');toast('Marcado como «no aplica».');render()})}break;
  case 'hpd-del':{const d=DB.habdoc.find(v=>v.id===id);if(d)openConfirm(d.na?'Quitar «no aplica»':'Eliminar soporte',d.na?`El documento «${hpDocL(d.tipo)}» volverá a quedar pendiente.`:`Se eliminará el archivo ${d.archivo_nom||fbase(d.archivo)} de «${hpDocL(d.tipo)}». Esta acción no se puede deshacer.`,async()=>{const {error}=await sb.from('hab_personal_docs').delete().eq('id',id);if(error){toast(errMsg(error),'bad');return}habRm(d.archivo);await reload('habdoc');toast(d.na?'Listo.':'Soporte eliminado.');render()},d.na?'Quitar':'Eliminar')}break;
