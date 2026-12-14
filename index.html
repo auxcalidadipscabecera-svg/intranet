@@ -438,6 +438,8 @@ tr.eqopen>td{background:var(--pri-soft)}.eqdet>td{background:var(--bg);padding:1
 .bmk.ok,.bmk.okx{background:var(--ok-s);color:var(--ok);border:0}.bmk.okx{outline:1px dashed var(--ok)}.bmk.venc{background:var(--bad-s);color:var(--bad);border:0}.bmk.mes{background:var(--warn-s);color:var(--warn);border:0}.bmk.pgm{background:var(--pri-soft);color:var(--pri);border:0}button.bmk:not(:disabled):hover{outline:2px solid var(--pri)}
 .legend .bmk{cursor:default;width:22px;height:20px;margin-right:4px;vertical-align:middle}
 .bmbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;font-size:14px;color:var(--mute)}.bmbar.on{border-style:solid;border-color:var(--pri);background:var(--pri-soft);color:var(--ink)}.bmbar .acts{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}.btn.bmdanger{color:var(--bad);border-color:var(--bad)}
+.eqbpick{display:flex;gap:10px;flex-wrap:wrap}.eqbpick label{cursor:pointer}.eqbwait{display:flex;gap:12px;align-items:center;padding:18px}.eqbwait .spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--pri);border-radius:50%;animation:eqbsp 1s linear infinite}@keyframes eqbsp{to{transform:rotate(360deg)}}
+.eqbbar{height:14px;border-radius:999px;background:var(--bg);overflow:hidden;border:1px solid var(--line)}.eqbbar i{display:block;height:100%;background:var(--pri);transition:width .3s}.eqbyrs{display:flex;gap:8px 18px;flex-wrap:wrap}tr.eqbno>td{background:var(--warn-s)}tr.eqbno select{max-width:100%}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div id="app"></div>
 <div id="modal"></div>
@@ -2036,10 +2038,10 @@ function bmFilters(F,key,extra=''){const A=DB.eqb,ubs=[...new Map(A.map(u=>[u.ub
  <label class="fld"><span>Ubicación</span><select data-${key}="ub"><option value="">Todas</option>${ubs.map(u=>`<option value="${esc(u.id)}"${F.ub===u.id?' selected':''}>${esc(u.nombre)}</option>`).join('')}</select></label>${extra}</div>`}
 const bmDet=(t,d)=>{const u=S.eqU&&DB.eqb.find(x=>x.id===S.eqU);if(u)return pageHead(t,d)+eqDet(u);S.eqU=null;return null};
 // --- Inventario
-function vBmInv(){const dt=bmDet('Inventario de equipos biomédicos','Ficha del equipo: datos, documentos, reportes e historial de estado.');if(dt)return dt;
+function vBmInv(){if(S.bmCarga)return vBmCarga();const dt=bmDet('Inventario de equipos biomédicos','Ficha del equipo: datos, documentos, reportes e historial de estado.');if(dt)return dt;
  const A=DB.eqb,F=S.bmF=S.bmF||{q:'',u:'',ub:'',e:'act',d:''},n=e=>A.filter(u=>u.estado===e).length,act=A.filter(u=>u.estado!=='Dado de baja');
  const t=(k,v,l,c='')=>`<button class="tile${c?' '+c:''}${F.e===k?' sel':''}" data-act="bm-fe" data-id="${k}"><div class="v">${v}</div><div class="l">${l}</div></button>`;
- return pageHead('Inventario de equipos biomédicos','Registre los equipos, consulte el listado completo y abra la ficha de cada uno para cargar su hoja de vida, ficha técnica y reportes.',`<button class="btn ghost" data-act="bm-xls">${ico('dl')}Excel</button><button class="btn ghost" data-act="eq-imp">${ico('dl')}Importar cronograma (Excel)</button><button class="btn pri" data-act="eq-unit">${ico('plus')}Nuevo equipo</button>`)+
+ return pageHead('Inventario de equipos biomédicos','Registre los equipos, consulte el listado completo y abra la ficha de cada uno para cargar su hoja de vida, ficha técnica y reportes.',`<button class="btn ghost" data-act="bm-xls">${ico('dl')}Excel</button><button class="btn ghost" data-act="eq-imp">${ico('dl')}Importar cronograma (Excel)</button><button class="btn" data-act="eqb-open">${ico('file')}Carga masiva de documentos</button><button class="btn pri" data-act="eq-unit">${ico('plus')}Nuevo equipo</button>`)+
  `<div class="tiles">${t('','<span>'+A.length+'</span>','Equipos registrados','pri')}${t('Operativo',n('Operativo'),'Operativos','ok')}${t('Fuera de servicio',n('Fuera de servicio'),'Fuera de servicio','warn')}${t('Dado de baja',n('Dado de baja'),'Dados de baja')}<button class="tile${F.d==='sinhv'?' sel':''}" data-act="bm-fd" data-id="sinhv"><div class="v">${act.filter(u=>!eqHas(u.id,'hv')).length}</div><div class="l">Sin hoja de vida cargada</div></button></div>
  <section class="card" style="display:grid;gap:12px;margin-top:14px">${bmFilters(F,'bmf',`<label class="fld"><span>Estado</span><select data-bmf="e">${[['act','Activos (sin dados de baja)'],['','Todos'],['Operativo','Operativos'],['Fuera de servicio','Fuera de servicio'],['Dado de baja','Dados de baja']].map(([a,b])=>`<option value="${a}"${F.e===a?' selected':''}>${b}</option>`).join('')}</select></label>
  <label class="fld"><span>Documentos</span><select data-bmf="d"><option value="">Todos</option>${[['sinhv','Sin hoja de vida'],['sinft','Sin ficha técnica'],['mpend','Mantenimiento sin reporte'],['cal','Calibración vencida o sin certificado']].map(([a,b])=>`<option value="${a}"${F.d===a?' selected':''}>${b}</option>`).join('')}</select></label>`)}
@@ -2130,6 +2132,153 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset||{},k=d.bmf!=
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};if(d.bmy!==undefined){S.bmY=+t.value;render();return}
  if(d.bmsel!==undefined){const s=S.bmSel||(S.bmSel=new Set());t.checked?s.add(d.bmsel):s.delete(d.bmsel);const el=document.getElementById('bm-body');if(el)el.innerHTML=bmEstBody();return}
  if(d.bmall!==undefined){const s=S.bmSel||(S.bmSel=new Set()),L=bmFilter(DB.eqb,S.bmE||{});L.forEach(u=>t.checked?s.add(u.id):s.delete(u.id));const el=document.getElementById('bm-body');if(el)el.innerHTML=bmEstBody()}});
+/* ===== Carga masiva de documentos de equipos desde las carpetas por área (archivos ZIP o carpetas) ===== */
+const EQB_STOP=new Set(['EQUIPO','EQUIPOS','PORTATIL','DIGITAL','ADULTO','AREA','SALA','CONSULTORIO','CONS','CNS','FUERA','USO','SERVICIO','DADO','BAJA','REPORTE','VIDEO','CON','DEL','LOS','LAS','PARA','REF','MOD','MODELO','SERIE','PLACA','BIOMEDICOS','FARMACIA','CIRUGIA','PROCEDIMIENTOS','EXTERNA','CONSULTA','RECUPERACION','CARRO','PARO','NUEVO','NUEVA']);
+const EQB_SYN={MSV:'MONITOR',NEGATO:'NEGATOSCOPIO',NEGATOSOCPIO:'NEGATOSCOPIO',LAMP:'LAMPARA',OGANOS:'ORGANOS',FONENDO:'FONENDOSCOPIO',ELECTROCAUTERIO:'ELECTROBISTURI',NIBP:'MAPA',HOLTTER:'HOLTER',PROCESADOR:'VIDEOPROCESADOR',PIELITICA:'CIELITICA',PULSIOXIMETRO:'PULSOXIMETRO',BALANZA:'BASCULA',CAMRA:'CAMARA',CABEZAL:'CAMARA',TERMOHYGROMETRO:'TERMOHIGROMETRO',VACUOMETRO:'REGULADOR',DEA:'DESFIBRILADOR',ELECTROMIOGRAFO:'ELECTROMIOGRAFIA',NUEMOINSUFLADOR:'NEUMOINSUFLADOR',ELECTROBISTURI:'ELECTROBISTURI'};
+function eqbToks(s){const T=new Set();eqUp(s).split(/[^A-Z]+/).forEach(w=>{if(w.length<3||EQB_STOP.has(w))return;T.add(w);if(EQB_SYN[w])T.add(EQB_SYN[w])});return T}
+const eqbCompat=(A,B)=>{for(const a of A)for(const b of B){if(a===b)return true;if(a.length>=5&&b.length>=5&&a.slice(0,5)===b.slice(0,5))return true}return false};
+const eqbNum=s=>s&&/^\d+$/.test(String(s).trim())?String(+s):null;
+const eqbAl=s=>String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+// Números de hoja de vida que aparecen en los nombres de archivo de la carpeta
+function eqbHvs(names){const C={};names.forEach(n=>{const u=eqUp(n);[/\bHV\s+0*(\d{1,4})\b/g,/^0*(\d{1,4})\s+(?:HV|FT|CR|RS)\b/g,/\bFT\s+0*(\d{1,4})\b/g,/FICHA TECNICA\s+0*(\d{1,4})\b/g].forEach(r=>{for(const m of u.matchAll(r))C[+m[1]]=(C[+m[1]]||0)+1})});return C}
+// Identifica el equipo de una carpeta: número inicial (código de inventario de 4 cifras o N° de hoja de vida), serie después de «#», hojas de vida en los nombres y nombre compatible
+function eqbMatch(g,INV){const up=eqUp(g.fol),byhv=/^(FUERA DE (USO|SERVICIO)|DADO DE BAJA)\b/.test(up)||/PENDIENTE|FUERA DE USO/.test(eqUp(g.area));
+ const m=up.match(/^(?:FUERA DE (?:USO|SERVICIO)\s+|DADO DE BAJA\s+)?(\d+)(?:[_ ](\d{3,4}))?\b/),leads=m?[m[1],m[2]].filter(Boolean):[];
+ const ser=[...up.matchAll(/#\s*([A-Z0-9][A-Z0-9\-\.]*)/g)].map(x=>eqbAl(x[1])).filter(x=>x.length>=4);
+ const names=g.files.map(f=>f.name),hv=eqbHvs(names),tk=eqbToks(g.fol);names.filter(n=>/\b(HV|FT)\b|FICHA/.test(eqUp(n))).forEach(n=>eqbToks(n).forEach(t=>tk.add(t)));
+ const S=[];for(const u of INV){let s=0;const uh=eqbNum(u.hv),uc=eqbNum(u.cod_inv),us=eqbAl(u.serie);
+  leads.forEach(l=>{if((byhv||l.length<=3)&&uh&&eqbNum(l)===uh)s+=5;else if(!byhv&&l.length>=4&&uc&&eqbNum(l)===uc)s+=5});
+  if(uh&&hv[uh])s+=3+Math.min(hv[uh],3);
+  if(us.length>=4&&ser.some(x=>x===us||(x.length>=6&&us.length>=6&&(x.includes(us)||us.includes(x)))))s+=5;
+  if(s)S.push({u,s,ok:eqbCompat(tk,eqbToks(u.equipo))})}
+ S.sort((a,b)=>b.ok-a.ok||b.s-a.s);const C=S.filter(x=>x.ok),top=C[0];
+ g.cand=[...new Map(S.map(x=>[x.u.id,x.u])).values()].slice(0,6);
+ if(!top||top.s<5){g.eq=null;g.why=S.length?`No coincide con seguridad${S[0]&&!S[0].ok?` (el número coincide con «${S[0].u.equipo}», pero el nombre no)`:''}`:'No se encontró en el inventario';return g}
+ if(C[1]&&C[1].s===top.s){g.eq=null;g.why=`Ambiguo: ${C.slice(0,3).map(x=>x.u.equipo+(x.u.serie?' '+x.u.serie:'')).join(' / ')}`;return g}
+ g.eq=top.u.id;g.why='';g.byhv=byhv;return g}
+// Tipo de documento por el nombre del archivo; los PDF de reportes se confirman con el texto de la primera página
+function eqbKind0(n){const u=eqUp(n);if(/\bHV\b|HOJA DE VIDA/.test(u))return 'hv';if(/\bFT\b|FICHA TEC/.test(u))return 'ficha';if(/MANUAL|GUIA RAPIDA/.test(u))return 'manual';if(/\d{4}DM-\d{4,}|INVIMA|REGISTRO SANITARIO/.test(u))return 'invima';
+ if(/CERTIFICADO|CALIBRACION|^CC-/.test(u))return 'cal';if(/CALIFICACION|VALIDACION|INF-CALIF|INF-VAL/.test(u))return 'calif';if(/\bCR\b|CORRECTIV/.test(u))return 'mc';if(/INSTALACION|INSPECCION|\bDANO\b|INFORME/.test(u))return 'insp';return /\.pdf$/i.test(n)?'rep':'otro'}
+const EQB_MES={ENE:1,FEB:2,MAR:3,ABR:4,MAY:5,JUN:6,JUL:7,AGO:8,SEP:9,SET:9,OCT:10,NOV:11,DIC:12};
+function eqbDate(s){const u=eqUp(s),ok=(y,m,d)=>{y=+y;m=+m;d=+d;return y>=2000&&y<=2100&&m>=1&&m<=12&&d>=1&&d<=31?`${y}-${pad(m)}-${pad(d)}`:null};let m,r;
+ if((m=u.match(/(?:^|[^0-9])(20\d{2})(\d{2})(\d{2})(?![0-9])/))&&(r=ok(m[1],m[2],m[3])))return r;
+ if((m=u.match(/(20\d{2})[-_.\/](\d{2})[-_.\/](\d{2})/))&&(r=ok(m[1],m[2],m[3])))return r;
+ if((m=u.match(/(?:^|[^0-9])(\d{1,2})[ ._-]?(ENE|FEB|MAR|ABR|MAY|JUN|JUL|AGO|SEP|SET|OCT|NOV|DIC)[A-Z]*\.?[ ._-]?(20\d{2})/))&&(r=ok(m[3],EQB_MES[m[2]],m[1])))return r;
+ if((m=u.match(/(?:^|[^0-9])(\d{2})[\/-](\d{2})[\/-](20\d{2})/))&&(r=ok(m[3],m[2],m[1])))return r;return null}
+let EQB_W=null,EQB_Q=Promise.resolve();
+// Texto de la primera página de un PDF, con un solo lector compartido y de a un archivo (evita agotar la memoria)
+function eqbText1(buf){const run=async()=>{try{const pdfjs=await import('./lib/pdfjs/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='lib/pdfjs/pdf.worker.min.mjs';if(!EQB_W||EQB_W.destroyed)EQB_W=new pdfjs.PDFWorker({name:'eqb'});
+ const task=pdfjs.getDocument({data:new Uint8Array(buf.slice(0)),worker:EQB_W,useSystemFonts:true,disableFontFace:true,isEvalSupported:false});const doc=await task.promise;try{const pg=await doc.getPage(1),tc=await pg.getTextContent();pg.cleanup();return eqUp(tc.items.map(x=>x.str).join(' ')).replace(/\s+/g,' ')}finally{try{await task.destroy()}catch(x){}}}catch(e){console.warn('No se pudo leer el texto del PDF',e);return ''}};
+ const r=EQB_Q.then(run,run);EQB_Q=r.catch(()=>{});return r}
+function eqbClassify(f,txt){let k=f.k0,fecha=eqbDate(f.name),obs=null,fv=null;
+ if(txt&&(k==='rep'||k==='cal')){if(/CERTIFICADO DE CALIBRACION/.test(txt))k='cal';else if(k==='rep'){if(/PREVENTIVO X\b/.test(txt))k='mp';else if(/CORRECTIVO X\b/.test(txt))k='mc';else if(/(INSPECCION|INSTALACION|GARANTIA) X\b/.test(txt))k='insp';else if(/MANTENIMIENTO CORRECTIVO/.test(txt))k='mc';else if(/MANTENIMIENTO PREVENTIVO/.test(txt))k='mp';else{k='mp';obs='Reporte de servicio: el tipo de mantenimiento no se identificó en el formato.'}}
+  if(!fecha){const m=txt.match(/FECHA DE CALIBRACION:? ?(\d{4}[-\/]\d{2}[-\/]\d{2}|\d{2}[-\/]\d{2}[-\/]\d{4})/)||txt.match(/FECHA:? ?(\d{2}[-\/]\d{2}[-\/]\d{4}|\d{4}[-\/]\d{2}[-\/]\d{2})/);if(m)fecha=eqbDate(m[1])}}
+ if(k==='rep')k='mp';
+ const tipo={hv:'hv',ficha:'ficha',manual:'manual',cal:'cal',mp:'mp',mc:'mc'}[k]||'otro';
+ if(k==='invima')obs='Registro sanitario INVIMA';else if(k==='calif')obs='Calificación o validación';else if(k==='insp')obs='Inspección, instalación o informe técnico';
+ if(tipo==='cal'&&fecha){const d=new Date(fecha+'T12:00:00');d.setFullYear(d.getFullYear()+1);fv=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;obs='Vencimiento estimado a un año de la calibración; verifíquelo en el certificado.'}
+ return {tipo,fecha,f_vence:fv,obs}}
+const eqbYear=f=>{if(['hv','ficha','manual'].includes(f.k0))return null;const d=eqbDate(f.name);return d?d.slice(0,4):'sf'};
+const eqbCT=n=>/\.pdf$/i.test(n)?'application/pdf':/\.docx$/i.test(n)?'application/vnd.openxmlformats-officedocument.wordprocessingml.document':/\.doc$/i.test(n)?'application/msword':/\.xlsx$/i.test(n)?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':/\.png$/i.test(n)?'image/png':/\.jpe?g$/i.test(n)?'image/jpeg':'application/octet-stream';
+const EQB_EXT=/\.(pdf|docx?|xlsx?|png|jpe?g)$/i;
+// Lector de ZIP por partes: lee el índice y descomprime un archivo a la vez, sin cargar el ZIP completo en memoria
+async function zipIndex(file){const size=file.size,tail=Math.min(size,65557),dv=new DataView(await file.slice(size-tail).arrayBuffer());let e=-1;
+ for(let i=tail-22;i>=0;i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}if(e<0)throw new Error(`«${file.name}» no es un archivo ZIP válido`);
+ let n=dv.getUint16(e+10,true),cdSize=dv.getUint32(e+12,true),cdOff=dv.getUint32(e+16,true);
+ if((cdOff===0xFFFFFFFF||n===0xFFFF||cdSize===0xFFFFFFFF)&&e>=20&&dv.getUint32(e-20,true)===0x07064b50){const o64=Number(dv.getBigUint64(e-20+8,true)),d=new DataView(await file.slice(o64,o64+56).arrayBuffer());n=Number(d.getBigUint64(32,true));cdSize=Number(d.getBigUint64(40,true));cdOff=Number(d.getBigUint64(48,true))}
+ const cd=new DataView(await file.slice(cdOff,cdOff+cdSize).arrayBuffer()),td=new TextDecoder('utf-8'),out=[];let p=0;
+ for(let k=0;k<n&&p+46<=cd.byteLength;k++){if(cd.getUint32(p,true)!==0x02014b50)break;const meth=cd.getUint16(p+10,true);let csz=cd.getUint32(p+20,true),usz=cd.getUint32(p+24,true),off=cd.getUint32(p+42,true);
+  const nl=cd.getUint16(p+28,true),xl=cd.getUint16(p+30,true),cl=cd.getUint16(p+32,true),name=td.decode(new Uint8Array(cd.buffer,cd.byteOffset+p+46,nl));
+  if(usz===0xFFFFFFFF||csz===0xFFFFFFFF||off===0xFFFFFFFF){let q=p+46+nl;const qe=q+xl;while(q+4<=qe){const id=cd.getUint16(q,true),sz=cd.getUint16(q+2,true);if(id===1){let r=q+4;if(usz===0xFFFFFFFF){usz=Number(cd.getBigUint64(r,true));r+=8}if(csz===0xFFFFFFFF){csz=Number(cd.getBigUint64(r,true));r+=8}if(off===0xFFFFFFFF){off=Number(cd.getBigUint64(r,true))}break}q+=4+sz}}
+  out.push({name,meth,csz,usz,off,dir:name.endsWith('/')});p+=46+nl+xl+cl}
+ return out}
+async function zipRead(file,e){const h=new DataView(await file.slice(e.off,e.off+30).arrayBuffer());if(h.getUint32(0,true)!==0x04034b50)throw new Error('Entrada del ZIP dañada');
+ const st=e.off+30+h.getUint16(26,true)+h.getUint16(28,true),blob=file.slice(st,st+e.csz);if(e.meth===0)return blob.arrayBuffer();if(e.meth!==8)throw new Error('Método de compresión no soportado');
+ return new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()}
+const zipLite=()=>typeof DecompressionStream!=='undefined'&&typeof Blob.prototype.stream==='function';
+// Lee los ZIP o la carpeta y arma los grupos por carpeta de equipo
+async function eqbRead(src){const C=S.bmCarga,G=new Map(),add=(path,size,ref)=>{let p=path.normalize('NFC').replace(/\\/g,'/').split('/').filter(Boolean);const name=p[p.length-1];if(!EQB_EXT.test(name)||name.startsWith('~$'))return;
+  if(p.length>=4&&!/^EQUIPOS (BIOMEDICOS|FUERA|PENDIENTE)/.test(eqUp(p[0]))&&/^EQUIPOS (BIOMEDICOS|FUERA|PENDIENTE)/.test(eqUp(p[1])))p=p.slice(1);
+  const area=p.length>=3?p[0]:'',fol=p.length>=3?p[1]:p.length===2?p[0]:'(sin carpeta)',key=area+'/'+fol;
+  if(!G.has(key))G.set(key,{key,area,fol,files:[]});G.get(key).files.push({path:p.join('/'),name,size,ref,k0:eqbKind0(name)})};
+ if(src.kind==='zip'){const lite=zipLite(),JSZip=lite?null:await loadJSZip();for(let i=0;i<src.files.length;i++){eqbProg(`Leyendo ${src.files[i].name} (${i+1} de ${src.files.length})…`);
+  if(lite)(await zipIndex(src.files[i])).forEach(e=>{if(!e.dir)add(e.name,e.usz,{zi:i,e})});else{const z=await JSZip.loadAsync(src.files[i]);z.forEach((rp,e)=>{if(!e.dir)add(rp,(e._data&&e._data.uncompressedSize)||0,{zi:i,p:rp})})}}}
+ else src.files.forEach(f=>add(f.webkitRelativePath||f.name,f.size,{file:f}));
+ const INV=DB.eqb,L=[...G.values()].map(g=>eqbMatch(g,INV));C.groups=L.sort((a,b)=>(!!a.eq-!!b.eq)||a.area.localeCompare(b.area)||a.fol.localeCompare(b.fol));
+ const Y=new Set();L.forEach(g=>g.files.forEach(f=>{const y=eqbYear(f);if(y)Y.add(y)}));C.years=Object.fromEntries([...Y].sort().map(y=>[y,true]));C.step='prev'}
+function eqbProg(t){const el=document.getElementById('eqb-prog');if(el)el.textContent=t}
+const eqbSel=g=>g.asg!==undefined?g.asg:g.eq;
+function eqbPlan(){const C=S.bmCarga,have=new Set(DB.eqd.map(d=>d.eq_id+'|'+d.archivo_nom)),P=[];let skipY=0,skipH=0,skipN=0,bytes=0;
+ for(const g of C.groups){const eq=eqbSel(g);for(const f of g.files){const y=eqbYear(f);if(!eq){skipN++;continue}if(y&&C.years[y]===false){skipY++;continue}if(have.has(eq+'|'+f.name)){skipH++;continue}P.push({g,f,eq});bytes+=f.size}}
+ return {P,skipY,skipH,skipN,bytes}}
+const eqbMB=b=>(b/1048576).toLocaleString('es-CO',{maximumFractionDigits:1})+' MB';
+function eqbEqOpts(sel){const L=[...DB.eqb].sort(bmSort);let ub=null,h='';L.forEach(u=>{if(u.ubic!==ub){if(ub!==null)h+='</optgroup>';ub=u.ubic;h+=`<optgroup label="${esc(eqUb(ub).nombre)}">`}h+=`<option value="${u.id}"${u.id===sel?' selected':''}>${esc(u.equipo)}${u.serie?' · '+esc(u.serie):''}${u.hv?' · HV '+esc(u.hv):''}${u.estado!=='Operativo'?' ('+esc(u.estado.toLowerCase())+')':''}</option>`});return h+(ub!==null?'</optgroup>':'')}
+function vBmCarga(){const C=S.bmCarga,head=pageHead('Carga masiva de documentos de equipos','Cargue las hojas de vida, fichas técnicas, reportes de mantenimiento y certificados de calibración desde las carpetas de cada área (archivos ZIP o carpetas). La página reconoce el equipo de cada carpeta y el tipo de cada documento.',`<button class="btn ghost" data-act="eqb-close">${ico('back')}Volver al inventario</button>`);
+ if(C.step==='sel')return head+`<section class="card" style="display:grid;gap:14px"><h2>1. Seleccione los archivos</h2>
+  <p class="small">Puede elegir los <b>archivos ZIP</b> tal como los descargó (uno o varios a la vez) o una <b>carpeta</b> ya descomprimida. Cada equipo debe tener su propia carpeta, por ejemplo «0806 PROCESADOR DE VIDEO # UY686539-P» o «FUERA DE USO 037 FONENDO # J16F785452».</p>
+  <div class="eqbpick"><label class="btn pri">${ico('dl')}Elegir archivos ZIP<input type="file" accept=".zip" multiple data-eqbzip hidden></label><label class="btn">${ico('file')}Elegir una carpeta<input type="file" webkitdirectory directory multiple data-eqbdir hidden></label></div>
+  <p class="small muted">Los archivos se leen en este computador; solo se suben los documentos de los equipos que se identifiquen. Si la carga se interrumpe, puede repetirla: los documentos ya cargados se omiten.</p></section>`;
+ if(C.step==='read')return head+`<section class="card"><div class="eqbwait"><span class="spin" aria-hidden="true"></span><b id="eqb-prog">Leyendo archivos…</b></div></section>`;
+ if(C.step==='prev'){const G=C.groups,ok=G.filter(g=>eqbSel(g)),no=G.filter(g=>!eqbSel(g)),pl=eqbPlan(),nf=G.reduce((s,g)=>s+g.files.length,0);
+  const yrs=Object.keys(C.years),cntY=y=>{let n=0,b=0;G.forEach(g=>g.files.forEach(f=>{if(eqbYear(f)===y){n++;b+=f.size}}));return [n,b]};
+  const row=g=>{const u=eqbSel(g)?DB.eqb.find(x=>x.id===eqbSel(g)):null,ed=(S.eqbEd||new Set()).has(g.key)||!u;
+   return `<tr${u?'':' class="eqbno"'}><td class="small"><b>${esc(g.fol)}</b><div class="muted">${esc(g.area)} · ${g.files.length} archivo${g.files.length===1?'':'s'}</div>${g.why&&!u?`<div class="twarn">${esc(g.why)}</div>`:''}</td>
+   <td>${ed?`<select data-eqbasg="${esc(g.key)}" aria-label="Equipo para la carpeta ${esc(g.fol)}"><option value="">— No cargar —</option>${g.cand&&g.cand.length&&!u?`<optgroup label="Posibles">${g.cand.map(c=>`<option value="${c.id}">${esc(c.equipo)}${c.serie?' · '+esc(c.serie):''}${c.hv?' · HV '+esc(c.hv):''}</option>`).join('')}</optgroup>`:''}${eqbEqOpts(eqbSel(g))}</select>`:`<b>${esc(u.equipo)}</b><div class="small muted">${esc(eqUb(u.ubic).nombre)}${u.serie?' · serie '+esc(u.serie):''}${u.hv?' · HV '+esc(u.hv):''}${u.estado!=='Operativo'?' · '+esc(u.estado):''}</div>`}</td>
+   <td class="small">${(()=>{const c={};g.files.forEach(f=>{const k={hv:'HV',ficha:'FT',manual:'Manual',cal:'Calibración',invima:'INVIMA',calif:'Calificación',mc:'Correctivo',insp:'Inspección',rep:'Reportes',otro:'Otros'}[f.k0];c[k]=(c[k]||0)+1});return Object.entries(c).map(([k,v])=>`${v} ${k}`).join(' · ')})()}</td>
+   <td class="ra">${u&&!ed?`<button class="btn sm ghost" data-act="eqb-ed" data-id="${esc(g.key)}">${ico('edit')}Cambiar</button>`:''}</td></tr>`};
+  return head+`<section class="card" style="display:grid;gap:12px"><h2>2. Revise la identificación de los equipos</h2>
+  <div class="tiles"><div class="tile pri"><div class="v">${G.length}</div><div class="l">Carpetas de equipos (${nf} archivos)</div></div><div class="tile ok"><div class="v">${ok.length}</div><div class="l">Identificadas</div></div><div class="tile ${no.length?'warn':''}"><div class="v">${no.length}</div><div class="l">Sin identificar (asígnelas o quedan sin cargar)</div></div></div>
+  ${tbl(['Carpeta','Equipo del inventario','Documentos',''],[...no,...ok].map(row),'stack')}
+  <p class="small muted">Si una carpeta corresponde a un equipo que no está en el inventario, regístrelo primero con «Nuevo equipo» y vuelva a hacer la carga: los documentos que ya se cargaron no se repiten.</p></section>
+  <section class="card" style="display:grid;gap:12px;margin-top:14px"><h2>3. Elija qué cargar</h2>
+  <p class="small">Las hojas de vida, fichas técnicas y manuales se cargan siempre. Desmarque los años de reportes y certificados que no quiera cargar para ahorrar espacio.</p>
+  <div class="eqbyrs">${yrs.map(y=>{const [n,b]=cntY(y);return `<label class="chk"><input type="checkbox" data-eqby="${y}"${C.years[y]!==false?' checked':''}><span>${y==='sf'?'Sin fecha en el nombre':y} <small class="muted">${n} archivo${n===1?'':'s'} · ${eqbMB(b)}</small></span></label>`}).join('')}</div>
+  <div class="alertbar ${pl.bytes>400*1048576?'warn':'info'}">${ico('alert')}<div><b>Se cargarán ${pl.P.length} documentos (${eqbMB(pl.bytes)}).</b> <span class="small">${pl.skipH?`${pl.skipH} ya estaban cargados. `:''}${pl.skipY?`${pl.skipY} se omiten por año. `:''}${pl.skipN?`${pl.skipN} de carpetas sin equipo. `:''}El plan gratuito del almacenamiento permite 1 GB en total para todos los archivos de la intranet.</span></div></div>
+  <div class="acts"><button class="btn pri" data-act="eqb-go"${pl.P.length?'':' disabled'}>${ico('dl')}Cargar ${pl.P.length} documentos</button><button class="btn ghost" data-act="eqb-reset">Elegir otros archivos</button></div>
+  <p class="small muted">Mantenga esta pestaña abierta mientras se cargan. Los reportes en PDF se leen para identificar si son preventivos, correctivos, de inspección o certificados de calibración, y su fecha.</p></section>`}
+ if(C.step==='up')return head+`<section class="card" style="display:grid;gap:12px"><h2>Cargando documentos…</h2><div class="eqbbar"><i id="eqb-bar" style="width:${C.done?Math.round(C.done/C.total*100):0}%"></i></div><b id="eqb-prog">Preparando…</b><p class="small muted" id="eqb-cur"></p><div class="acts"><button class="btn ghost" data-act="eqb-stop">Detener</button></div></section>`;
+ const R=C.res||[],n=k=>R.filter(r=>r.st===k).length,T={};R.filter(r=>r.st==='ok').forEach(r=>{T[r.tipo]=(T[r.tipo]||0)+1});
+ const fu=[...new Set(C.groups.filter(g=>eqbSel(g)&&(/FUERA DE (USO|SERVICIO)|DADO DE BAJA/.test(eqUp(g.fol))||/FUERA DE USO/.test(eqUp(g.area)))).map(eqbSel))].map(id=>DB.eqb.find(u=>u.id===id)).filter(u=>u&&u.estado==='Operativo');
+ return head+`<section class="card" style="display:grid;gap:12px"><h2>${C.stopped?'Carga detenida':'Carga terminada'}</h2>
+ <div class="tiles"><div class="tile ok"><div class="v">${n('ok')}</div><div class="l">Documentos cargados</div></div><div class="tile"><div class="v">${n('ya')}</div><div class="l">Ya estaban cargados</div></div><div class="tile"><div class="v">${n('sin')+n('anio')}</div><div class="l">No cargados (sin equipo o por año)</div></div><div class="tile ${n('err')?'bad':''}"><div class="v">${n('err')}</div><div class="l">Con error</div></div></div>
+ <p class="small">${Object.entries(T).map(([k,v])=>`${v} ${eqDocL(k).toLowerCase()}`).join(' · ')||'—'}</p>
+ ${fu.length?`<div class="alertbar warn">${ico('alert')}<div><b>${fu.length} equipo${fu.length===1?' viene':'s vienen'} de carpetas de «fuera de uso» o «dado de baja», pero en el inventario ${fu.length===1?'está':'están'} como operativo${fu.length===1?'':'s'}.</b> <span class="small">${fu.slice(0,6).map(u=>esc(u.equipo)).join(', ')}${fu.length>6?'…':''}. Revíselos en Control de estado y bajas.</span></div><button class="btn sm" data-act="eqb-est">${ico('alert')}Revisar su estado</button></div>`:''}
+ ${n('err')?`<div class="small twarn">${R.filter(r=>r.st==='err').slice(0,8).map(r=>esc(r.name+': '+r.msg)).join('<br>')}</div>`:''}
+ <div class="acts"><button class="btn pri" data-act="eqb-xls">${ico('dl')}Descargar el detalle (Excel)</button>${C.stopped?`<button class="btn" data-act="eqb-go">${ico('dl')}Continuar la carga</button>`:''}<button class="btn ghost" data-act="eqb-close">Volver al inventario</button></div></section>`}
+async function eqbGo(){const C=S.bmCarga,pl=eqbPlan();if(!pl.P.length){toast('No hay documentos pendientes por cargar.','bad');return}
+ C.step='up';C.total=pl.P.length;C.done=0;C.stopped=false;S.eqbStop=false;render();
+ const R=C.res=[];C.groups.forEach(g=>{const eq=eqbSel(g);g.files.forEach(f=>{if(!eq)R.push({g,f,name:f.name,st:'sin'})})});
+ const have=new Set(DB.eqd.map(d=>d.eq_id+'|'+d.archivo_nom));C.groups.forEach(g=>{const eq=eqbSel(g);if(eq)g.files.forEach(f=>{const y=eqbYear(f);if(y&&C.years[y]===false)R.push({g,f,name:f.name,st:'anio'});else if(have.has(eq+'|'+f.name))R.push({g,f,name:f.name,st:'ya'})})});
+ const uniq={};DB.eqd.forEach(d=>{if(['hv','ficha','manual'].includes(d.tipo))uniq[d.eq_id+'|'+d.tipo]=1});
+ const byZip=new Map();pl.P.forEach(x=>{const z=x.f.ref.zi!=null?x.f.ref.zi:-1;if(!byZip.has(z))byZip.set(z,[]);byZip.get(z).push(x)});
+ const sent=new Map(),rows=[],flush=async()=>{if(!rows.length)return;const b=rows.splice(0);const {error}=await sb.from('hab_equipos_docs').insert(b.map(x=>x.row));if(error)b.forEach(x=>{x.r.st='err';x.r.msg=errMsg(error)})};
+ const lite=zipLite(),JSZip=C.src.kind==='zip'&&!lite?await loadJSZip():null;let t0=Date.now();
+ for(const [zi,L] of byZip){if(S.eqbStop)break;let z=null;if(zi>=0&&!lite){eqbProg(`Abriendo ${C.src.files[zi].name}…`);z=await JSZip.loadAsync(C.src.files[zi])}
+  // hojas de vida y fichas en PDF antes que en Word
+  L.sort((a,b)=>(/\.pdf$/i.test(b.f.name)-/\.pdf$/i.test(a.f.name)));
+  let i=0;const work=async()=>{while(i<L.length&&!S.eqbStop){const x=L[i++],r={g:x.g,f:x.f,name:x.f.name,eq:x.eq};R.push(r);
+   try{const buf=x.f.ref.e?await zipRead(C.src.files[x.f.ref.zi],x.f.ref.e):z?await z.file(x.f.ref.p).async('arraybuffer'):await x.f.ref.file.arrayBuffer();
+    const txt=/\.pdf$/i.test(x.f.name)&&['rep','cal'].includes(x.f.k0)?await eqbText1(buf):'';const c=eqbClassify(x.f,txt);
+    if(['hv','ficha','manual'].includes(c.tipo)){const k=x.eq+'|'+c.tipo;if(uniq[k]){c.obs=`${eqDocL(c.tipo)} (otra versión)`;c.tipo='otro'}else uniq[k]=1}
+    const hk=x.f.name+'|'+x.f.size;let path=sent.get(hk);
+    if(!path){path=`equipos/${x.eq}/${Date.now()}${Math.floor(Math.random()*1e4)}-${safeFn(x.f.name)}`;const {error}=await sb.storage.from('habilitacion').upload(path,new Blob([buf],{type:eqbCT(x.f.name)}),{upsert:false,contentType:eqbCT(x.f.name)});if(error)throw error;sent.set(hk,path)}
+    Object.assign(r,{st:'ok',tipo:c.tipo,fecha:c.fecha});rows.push({r,row:{eq_id:x.eq,tipo:c.tipo,fecha:c.fecha,f_vence:c.f_vence,archivo:path,archivo_nom:x.f.name,obs:c.obs}});if(rows.length>=25)await flush()}
+   catch(e){r.st='err';r.msg=errMsg(e)}
+   C.done++;const b=document.getElementById('eqb-bar');if(b)b.style.width=Math.round(C.done/C.total*100)+'%';
+   const el=(Date.now()-t0)/1000,rest=C.done?Math.round(el/C.done*(C.total-C.done)/60):0;eqbProg(`${C.done} de ${C.total} documentos${rest?` · faltan unos ${rest} min`:''}`);const cu=document.getElementById('eqb-cur');if(cu)cu.textContent=`${x.g.fol} › ${x.f.name}`}};
+  await Promise.all([work(),work(),work()]);await flush();z=null}
+ C.stopped=!!S.eqbStop;C.step='fin';try{if(EQB_W){EQB_W.destroy();EQB_W=null}}catch(e){}await reload('eqd');render();toast(C.stopped?'Carga detenida. Puede continuarla cuando quiera.':`Carga terminada: ${R.filter(r=>r.st==='ok').length} documentos.`)}
+async function eqbXls(){const C=S.bmCarga,R=C.res||[];if(!R.length)return;const wb=XW(),ws=wb.sheet('CARGA'),logo=await logoFmt();fmtHead(ws,{cod:'—',ver:'—',fec:fd(today()),lbl:'Generado',tit:'CARGA MASIVA DE DOCUMENTOS DE EQUIPOS BIOMÉDICOS'},8,logo);
+ const H=['ÁREA (CARPETA)','CARPETA DEL EQUIPO','ARCHIVO','EQUIPO DEL INVENTARIO','UBICACIÓN','TIPO DE DOCUMENTO','FECHA','RESULTADO'];H.forEach((t,i)=>{ws.set(5,i+1,t,XS.h);ws.col(i+1,[26,40,50,30,28,26,11,34][i])});ws.freeze=6;
+ const L={ok:'Cargado',ya:'Ya estaba cargado',sin:'No cargado: carpeta sin equipo asignado',anio:'No cargado: año no seleccionado',err:'Error'};
+ R.forEach((r,k)=>{const u=DB.eqb.find(x=>x.id===(r.eq||eqbSel(r.g)));[r.g.area,r.g.fol,r.name,u?u.equipo+(u.serie?' · '+u.serie:''):'',u?eqUb(u.ubic).nombre:'',r.tipo?eqDocL(r.tipo):'',r.fecha?fd(r.fecha):'',L[r.st]+(r.msg?': '+r.msg:'')].forEach((x,i)=>ws.set(6+k,i+1,x,i===7?Object.assign({},XS.td,{fill:r.st==='ok'?'C6EFCE':r.st==='err'?'F8CBAD':r.st==='ya'?'DDEBF7':'EDEDED'}):XS.td))});
+ saveBlob(await wb.blob(logo),`Carga de documentos de equipos ${today()}.xlsx`)}
+document.addEventListener('change',async e=>{const t=e.target,d=t.dataset||{};
+ if(d.eqbzip!==undefined||d.eqbdir!==undefined){const fs=[...(t.files||[])];if(!fs.length)return;const C=S.bmCarga;C.src={kind:d.eqbzip!==undefined?'zip':'dir',files:fs};C.step='read';render();
+  try{await eqbRead(C.src)}catch(x){console.error(x);toast('No se pudieron leer los archivos: '+(x.message||errMsg(x)),'bad');C.step='sel'}render();return}
+ if(d.eqbasg!==undefined){const g=S.bmCarga.groups.find(x=>x.key===d.eqbasg);if(g){g.asg=t.value||null;render()}return}
+ if(d.eqby!==undefined){S.bmCarga.years[d.eqby]=t.checked;render()}});
+window.addEventListener('beforeunload',e=>{if(S.bmCarga&&S.bmCarga.step==='up'){e.preventDefault();e.returnValue=''}});
 // ===== Documentos de cada equipo: hoja de vida, ficha técnica, manual, calibración y reportes de mantenimiento =====
 // [tipo, nombre, único por equipo, ayuda]
 const EQ_DOCS=[['hv','Hoja de vida del equipo',1,'Registro del equipo con sus datos técnicos e historial.'],['ficha','Ficha técnica',1,'Especificaciones del fabricante (puede compartirse entre unidades iguales).'],['manual','Manual de usuario o guía rápida',1,'Opcional; puede compartirse entre unidades iguales.'],
@@ -4020,6 +4169,14 @@ document.addEventListener('click',async e=>{if(S.novOpen&&!e.target.closest('.no
  case 'bm-xls':bmXls().catch(e=>{console.error(e);toast('No se pudo generar el Excel: '+errMsg(e),'bad')});break;
  case 'bm-cxls':bmCronoXls().catch(e=>{console.error(e);toast('No se pudo generar el Excel: '+errMsg(e),'bad')});break;
  case 'bm-cell':bmCell(id,+b.dataset.m);break;
+ case 'eqb-open':if(isAdmin()){S.bmCarga={step:'sel'};render();window.scrollTo(0,0)}break;
+ case 'eqb-close':if(S.bmCarga&&S.bmCarga.step==='up'){toast('Detenga la carga antes de salir.','bad');break}S.bmCarga=null;S.eqbEd=null;render();break;
+ case 'eqb-reset':S.bmCarga={step:'sel'};S.eqbEd=null;render();break;
+ case 'eqb-ed':(S.eqbEd=S.eqbEd||new Set()).add(id);render();break;
+ case 'eqb-go':if(isAdmin())eqbGo().catch(e=>{console.error(e);toast('Error en la carga: '+errMsg(e),'bad');if(S.bmCarga){S.bmCarga.step='fin';S.bmCarga.stopped=true;render()}});break;
+ case 'eqb-stop':S.eqbStop=true;eqbProg('Deteniendo al terminar los archivos en curso…');break;
+ case 'eqb-xls':eqbXls().catch(e=>{console.error(e);toast('No se pudo generar el Excel: '+errMsg(e),'bad')});break;
+ case 'eqb-est':{const C=S.bmCarga,ids=[...new Set(C.groups.filter(g=>eqbSel(g)&&(/FUERA DE (USO|SERVICIO)|DADO DE BAJA/.test(eqUp(g.fol))||/FUERA DE USO/.test(eqUp(g.area)))).map(eqbSel))].filter(id=>(DB.eqb.find(u=>u.id===id)||{}).estado==='Operativo');S.bmSel=new Set(ids);S.bmE={q:'',u:'',ub:'',e:'Operativo'};S.bmCarga=null;go('biomedicos','estado');break}
  case 'bm-est':if(isAdmin())bmEstForm([id],b.dataset.e);break;
  case 'bm-est1':if(isAdmin())bmEstForm([id],null);break;
  case 'bm-bulk':if(isAdmin())bmEstForm([...(S.bmSel||[])],id);break;
