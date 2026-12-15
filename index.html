@@ -3316,6 +3316,7 @@ const dDiff=(a,b)=>Math.round((uD(b)-uD(a))/864e5);
 const fdh=t=>{if(!t)return '';const d=new Date(t);return isNaN(d)?'':d.toLocaleString('es-CO',{timeZone:'America/Bogota',day:'2-digit',month:'2-digit',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true}).replace(',',' ·')};
 const huella=(nom,t,lbl='Registró')=>nom||t?`<div class="huella">${ico('user')}<span>${lbl}: <b>${esc(nom||'—')}</b>${t?` · ${esc(fdh(t))}`:''}</span></div>`:'';
 const canPQ=()=>isAdmin()||!!(S.user?.posqx||S.user?.pq_carga||S.user?.pq_llamadas);
+const canPqInf=()=>isAdmin()||(isJefe()&&canPQ());
 const canCarga=()=>isAdmin()||!!S.user?.pq_carga,canLlamar=()=>isAdmin()||!!S.user?.pq_llamadas,canCaso=()=>isAdmin()||(isJefe()&&!!S.user?.pq_llamadas);
 function pqState(p,n){const due=addD(String(p.f_cirugia).slice(0,10),PQ_DIAS[n]),segs=DB.pqs.filter(s=>s.pac_id===p.id&&Number(s.n)===n).sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha)));
  const ok=segs.find(s=>s.resultado==='Contactado'),cl=segs.find(s=>s.resultado==='No localizado tras 3 intentos'||s.resultado==='Número equivocado o fuera de servicio'),hoy=today(),late=dDiff(due,hoy),tries=segs.length;
@@ -3358,7 +3359,7 @@ function vPosqx(){if(!canPQ())return vNoAuth();const tab=S.pqTab||(canLlamar()?'
  const conSeg=per.filter(p=>DB.pqs.some(s=>s.pac_id===p.id&&s.resultado==='Contactado')).length,pcs=pc(conSeg,per.length);
  const tabs=[['alertas',`Por realizar${A.length?` (${A.length})`:''}`],['bitacora','Bitácora de pacientes'],['casos',`Signos de alarma${abiertos?` (${abiertos})`:''}`]];
  return pageHead('Seguimiento posquirúrgico','Seguimiento telefónico a los 10 y 30 días de los pacientes operados, para detectar a tiempo la infección del sitio operatorio (SP-PR-001 · SP-FO-042).',
-  canCarga()?`<div class="acts"><button class="btn ghost" data-act="pq-imp">${ico('dl')}Carga masiva</button><button class="btn pri" data-act="pq-new">${ico('plus')}Nuevo paciente</button></div>`:'')+
+  canCarga()||canPqInf()?`<div class="acts">${canPqInf()?`<button class="btn ghost" data-act="pq-inf">${ico('file')}Informe en Excel</button>`:''}${canCarga()?`<button class="btn ghost" data-act="pq-imp">${ico('dl')}Carga masiva</button><button class="btn pri" data-act="pq-new">${ico('plus')}Nuevo paciente</button>`:''}</div>`:'')+
  (isAdmin()?'':`<p class="note" style="margin-bottom:14px">Su función: ${[canCarga()?'<b>cargar los pacientes operados</b> (cada día hábil, las cirugías del día anterior)':'',canLlamar()?'<b>registrar las llamadas de seguimiento</b> a los 10 y 30 días':''].filter(Boolean).join(' y ')}.</p>`)+(canCarga()?pqMissBanner():'')+
  `<div class="tiles"><div class="tile ${venc?'bad':'ok'}"><div class="v">${venc}</div><div class="l">Seguimientos vencidos</div></div><div class="tile ${hoy?'warn':''}"><div class="v">${hoy}</div><div class="l">Para realizar hoy</div></div><div class="tile ${abiertos?'bad':'ok'}"><div class="v">${abiertos}</div><div class="l">Pacientes con signos de alarma abiertos</div></div><div class="tile ${per.length?pcls(pcs):''}"><div class="v">${per.length?pcs+'%':'—'}</div><div class="l">Pacientes con seguimiento efectivo · ${m?ML[m-1].toLowerCase()+' ':''}${y} <span class="small">(${conSeg} de ${per.length})</span></div></div></div>`+
  `<div class="tabs" role="tablist" style="margin:4px 0 14px">${tabs.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" role="tab" aria-selected="${tab===k}" data-act="pq-tab" data-id="${k}">${esc(l)}</button>`).join('')}</div>`+
@@ -3507,6 +3508,38 @@ ${out.fix?`<p class="note">Se corrigieron ${out.fix} fecha${out.fix===1?'':'s'} 
   toast('Cargando pacientes…');const chunk=async(t,L)=>{for(let i=0;i<L.length;i+=300){const {error}=await sb.from(t).insert(L.slice(i,i+300));if(error)throw error}};
   try{await chunk('posqx_pacientes',out.p);await chunk('posqx_seguimientos',out.s);await chunk('posqx_casos',out.c)}catch(e){toast('La carga se detuvo: '+errMsg(e),'bad');await reload('pqp','pqs','pqc');render();return false}
   await reload('pqp','pqs','pqc');S.pqTab='bitacora';S.pqM=0;toast(`Se cargaron ${out.p.length} paciente${out.p.length===1?'':'s'}. Los seguimientos quedaron programados a los 10 y 30 días.`);render();return true},`Cargar ${out.p.length} paciente${out.p.length===1?'':'s'}`)}
+function pqInfForm(){const h=today(),d1=h.slice(0,8)+'01',d2=addD(addD(d1,32).slice(0,8)+'01',-1);
+ openForm('Informe de seguimiento posquirúrgico',[['html','<div class="full small">Descarga en Excel quién realizó cada seguimiento telefónico en el rango de fechas elegido. Trae tres hojas:<ul style="margin:6px 0 0 18px;padding:0"><li><b>Resumen</b>: cumplimiento del periodo y llamadas por persona.</li><li><b>Seguimientos</b>: cada seguimiento programado (10 y 30 días) cuya fecha cae en el rango, con quién lo hizo y si fue oportuno.</li><li><b>Llamadas</b>: todos los intentos de llamada registrados en el rango, incluidos los que no contestaron.</li></ul></div>','html'],
+  ['desde','Desde','date'],['hasta','Hasta','date']],{desde:d1,hasta:d2},async v=>{const a=String(v.desde||'').slice(0,10),b=String(v.hasta||'').slice(0,10);
+  if(!a||!b){toast('Elija la fecha inicial y la fecha final.','bad');return false}if(a>b){toast('La fecha inicial no puede ser posterior a la final.','bad');return false}
+  try{await pqInfXls(a,b)}catch(e){toast('No se pudo generar el informe: '+errMsg(e),'bad');return false}return true},'Descargar informe')}
+async function pqInfXls(a,b){toast('Generando el informe…');const P=new Map(DB.pqp.map(p=>[p.id,p])),inR=k=>{k=String(k||'').slice(0,10);return k>=a&&k<=b},hoy=today();
+ const SG=[];DB.pqp.forEach(p=>[1,2].forEach(n=>{const s=pqState(p,n);if(inR(s.due))SG.push({p,n,s})}));SG.sort((x,y)=>String(x.s.due).localeCompare(String(y.s.due))||pqName(x.p).localeCompare(pqName(y.p)));
+ const LL=DB.pqs.filter(x=>inR(x.fecha)&&P.has(x.pac_id)).sort((x,y)=>String(x.fecha).localeCompare(String(y.fecha))||String(x.creado||'').localeCompare(String(y.creado||'')));
+ if(!SG.length&&!LL.length){toast('No hay seguimientos programados ni llamadas registradas en ese rango de fechas.','bad');throw new Error('sin datos')}
+ const lbl={ok:'Realizado',cl:'No localizado',venc:'Vencido sin realizar',hoy:'Para realizar hoy',prog:'Programado'},opo=x=>x.s.st==='ok'?(dDiff(x.s.due,String(x.s.seg.fecha).slice(0,10))<=0?'Oportuno':`Tardío (${dDiff(x.s.due,String(x.s.seg.fecha).slice(0,10))} días)`):'';
+ const cnt=k=>SG.filter(x=>x.s.st===k).length,venc=SG.filter(x=>x.s.st==='venc'||x.s.st==='hoy').length,exig=SG.filter(x=>x.s.st!=='prog').length,ok=cnt('ok'),inf=LL.filter(x=>x.posible_inf).length;
+ const R={};LL.forEach(x=>{const k=String(x.responsable||'').trim()||'(sin responsable)',r=R[k]=R[k]||{n:0,c:0,nc:0,nl:0,inf:0,op:0};r.n++;if(x.resultado==='Contactado'){r.c++;const p=P.get(x.pac_id),due=addD(String(p.f_cirugia).slice(0,10),PQ_DIAS[Number(x.n)]||10);if(String(x.fecha).slice(0,10)<=due)r.op++}else if(x.resultado==='No contestó')r.nc++;else r.nl++;if(x.posible_inf)r.inf++});
+ const wb=XW(),logo=await logoFmt(),per=`Periodo: ${fd(a)} a ${fd(b)} · Generado por ${S.user?.nombre||''} el ${fdh(new Date().toISOString())}`;
+ const head=(ws,tit,last)=>{fmtHead(ws,{cod:'SP-FO-042',ver:'—',fec:fd(hoy),lbl:'Generado',tit},last,logo);ws.set(5,1,per,XS.meta).merge(5,1,5,last,XS.meta)};
+ const w1=wb.sheet('RESUMEN');head(w1,'INFORME DE SEGUIMIENTO POSQUIRÚRGICO',7);[34,14,14,14,14,16,16].forEach((w,i)=>w1.col(i+1,w));
+ w1.set(7,1,'CUMPLIMIENTO DEL PERIODO',XS.grp).merge(7,1,7,7,XS.grp);
+ [['Seguimientos programados en el rango',SG.length],['Realizados (paciente contactado)',ok],['No localizados (3 intentos o número errado)',cnt('cl')],['Vencidos o para hoy, sin realizar',venc],['Programados aún no exigibles',cnt('prog')],['Cumplimiento (realizados ÷ exigibles a la fecha)',exig?Math.round(ok*1000/exig)/10+' %':'—'],['Llamadas registradas en el rango (incluye intentos)',LL.length],['Llamadas con posible infección',inf]].forEach(([l,v],k)=>{w1.set(8+k,1,l,XS.lab);w1.set(8+k,2,v,XS.n)});
+ const r0=18;w1.set(r0,1,'LLAMADAS POR PERSONA QUE REALIZÓ EL SEGUIMIENTO',XS.grp).merge(r0,1,r0,7,XS.grp);
+ ['RESPONSABLE','LLAMADAS','CONTACTADOS','NO CONTESTÓ','NO LOCALIZADO O NÚMERO ERRADO','CONTACTOS OPORTUNOS','POSIBLE INFECCIÓN'].forEach((t,i)=>w1.set(r0+1,i+1,t,XS.h));
+ const RR=Object.entries(R).sort((x,y)=>y[1].n-x[1].n);RR.forEach(([k,r],j)=>[k,r.n,r.c,r.nc,r.nl,r.op,r.inf].forEach((v,i)=>w1.set(r0+2+j,i+1,v,i?XS.tdc:XS.td)));
+ if(!RR.length)w1.set(r0+2,1,'No hay llamadas registradas en el rango.',XS.td);
+ const w2=wb.sheet('SEGUIMIENTOS'),H2=['FECHA PROGRAMADA','SEGUIMIENTO','FECHA DE CIRUGÍA','PACIENTE','DOCUMENTO','PROCEDIMIENTO','CIRUJANO','ESTADO','FECHA DE LA LLAMADA','OPORTUNIDAD','INTENTOS','RESULTADO','POSIBLE INFECCIÓN','REALIZÓ EL SEGUIMIENTO','REGISTRADO EN LA INTRANET'];
+ head(w2,'SEGUIMIENTOS PROGRAMADOS EN EL PERIODO',H2.length);H2.forEach((t,i)=>{w2.set(7,i+1,t,XS.h);w2.col(i+1,[12,14,12,30,15,32,24,18,12,14,9,22,11,26,18][i])});w2.freeze=8;
+ const FILL={ok:'C6EFCE',cl:'EDEDED',venc:'F8CBAD',hoy:'FFE699',prog:'DDEBF7'};
+ SG.forEach((x,k)=>{const sg=x.s.seg,row=[fd(x.s.due),x.n===1?'1.º · 10 días':'2.º · 30 días',fd(x.p.f_cirugia),pqName(x.p),`${x.p.tipo_doc||''} ${x.p.documento||''}`.trim(),x.p.procedimiento||'',x.p.cirujano||'',lbl[x.s.st],sg?fd(sg.fecha):'',opo(x),x.s.tries||0,sg?sg.resultado:'',sg&&x.s.st==='ok'?(sg.posible_inf?'SÍ':'NO'):'',sg?sg.responsable||'':'',sg?fdh(sg.creado):''];
+  row.forEach((v,i)=>w2.set(8+k,i+1,v,i===7?Object.assign({},XS.tdc,{fill:FILL[x.s.st]}):[0,1,2,8,10,12].includes(i)?XS.tdc:XS.td))});
+ if(!SG.length)w2.set(8,1,'No hay seguimientos programados en el rango.',XS.td);
+ const w3=wb.sheet('LLAMADAS'),H3=['FECHA DE LA LLAMADA','SEGUIMIENTO','PACIENTE','DOCUMENTO','PROCEDIMIENTO','RESULTADO','POSIBLE INFECCIÓN','REALIZÓ LA LLAMADA','REGISTRADO EN LA INTRANET','OBSERVACIONES'];
+ head(w3,'LLAMADAS REGISTRADAS EN EL PERIODO',H3.length);H3.forEach((t,i)=>{w3.set(7,i+1,t,XS.h);w3.col(i+1,[12,14,30,15,32,26,11,26,18,40][i])});w3.freeze=8;
+ LL.forEach((x,k)=>{const p=P.get(x.pac_id);[fd(x.fecha),Number(x.n)===1?'1.º · 10 días':'2.º · 30 días',pqName(p),`${p.tipo_doc||''} ${p.documento||''}`.trim(),p.procedimiento||'',x.resultado||'',x.resultado==='Contactado'?(x.posible_inf?'SÍ':'NO'):'',x.responsable||'',fdh(x.creado),x.obs||''].forEach((v,i)=>w3.set(8+k,i+1,v,[0,1,6].includes(i)?XS.tdc:XS.td))});
+ if(!LL.length)w3.set(8,1,'No hay llamadas registradas en el rango.',XS.td);
+ saveBlob(await wb.blob(logo),`Informe seguimiento posquirúrgico ${a} a ${b}.xlsx`);toast('Informe descargado.')}
 function pqTpl(){const a=document.createElement('a');a.href='plantillas/Plantilla_carga_seguimiento_posquirurgico.xlsx';a.download='Plantilla carga seguimiento posquirúrgico.xlsx';document.body.appendChild(a);a.click();a.remove()}
 function pqCsv(){const y=S.pqY||curYear(),m=S.pqM===undefined?new Date().getMonth()+1:S.pqM,L=pqBitRows(y,m),q=x=>`"${String(x??'').replace(/"/g,'""')}"`;
  const st=(p,n)=>{const s=pqState(p,n);return s.st==='ok'?fdr(s.seg.fecha):s.st==='cl'?'No localizado':s.st==='venc'?`VENCIDO (${s.late} días)`:s.st==='hoy'?'HACER HOY':'Programado '+fdr(s.due)};
@@ -4530,6 +4563,7 @@ document.addEventListener('click',async e=>{if(S.novOpen&&!e.target.closest('.no
  case 'pq-imp':pqImport();break;
  case 'pq-tpl':pqTpl();break;
  case 'pq-csv':pqCsv();break;
+ case 'pq-inf':if(canPqInf())pqInfForm();break;
  case 'pq-seg':closeModal();pqSegForm(id,b.dataset.k?Number(b.dataset.k):null);break;
  case 'pq-segedit':{const x=DB.pqs.find(v=>v.id===id);if(x){closeModal();pqSegForm(x.pac_id,null,id)}break}
  case 'pq-segdel':{const x=DB.pqs.find(v=>v.id===id);if(x&&isAdmin()){closeModal();openConfirm('Eliminar llamada',`Se eliminará el registro de la llamada del ${fdr(x.fecha)}.`,async()=>{const {error}=await sb.from('posqx_seguimientos').delete().eq('id',id);if(error){toast(errMsg(error),'bad');return}await reload('pqs','pqc');toast('Llamada eliminada.');render();pqVer(x.pac_id)},'Eliminar')}break}
