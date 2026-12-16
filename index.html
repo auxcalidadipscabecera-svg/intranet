@@ -446,6 +446,10 @@ tr.eqopen>td{background:var(--pri-soft)}.eqdet>td{background:var(--bg);padding:1
 .alertbar.ok{background:var(--ok-s);border-color:#a8dcb5;color:var(--ok)}.alertbar .acts{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
 .reqhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.reqstep{margin-top:12px;display:grid;gap:10px;opacity:.85}.reqstep.on{opacity:1;border-left:4px solid var(--pri)}.reqstep h3{display:flex;gap:8px;align-items:center;margin:0}.reqn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--pri-soft);color:var(--pri);font-size:13px;font-weight:700}.reqdesc{margin:0;white-space:pre-wrap;font-size:14.5px}
 .unplan{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff7ea;border:1px solid #f3d9a8;border-radius:10px;padding:8px 12px;font-size:14px;color:#5c4a2e}.unplan>span{display:flex;align-items:center;gap:8px}.unplan .btn{color:var(--bad);border-color:#f0b4b4;background:#fff}
+.bmscroll .bmcron thead th{position:sticky;top:0;z-index:3;box-shadow:inset 0 -1px 0 var(--line)}
+.bmcron thead th{padding:10px 8px}.bmcron thead th.c{padding:10px 2px}.bmcron td{padding-left:8px;padding-right:8px}.bmcron td.bmc{padding:4px 2px}
+@media (max-width:1179.98px){.tw.bmscroll{max-height:calc(100vh - var(--toph,64px) - 24px);overflow:auto;overscroll-behavior:contain}}
+@media (min-width:1180px){.tw.bmscroll{overflow:visible}.bmscroll .bmcron{min-width:0}.bmscroll .bmcron thead th{top:var(--toph,64px)}.bmscroll .bmcron thead th:first-child{border-top-left-radius:12px}.bmscroll .bmcron thead th:last-child{border-top-right-radius:12px}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div id="app"></div>
 <div id="modal"></div>
@@ -2089,7 +2093,7 @@ function bmCronoBody(){const Y=S.bmY||curYear(),L=bmCronoRows(),ad=canEq();if(!L
   ${M.map(x=>{const cl=x.est==='ok'?(x.pl?'ok':'okx'):x.est,lb=x.est==='ok'?'✓':x.est==='venc'?'!':x.pl?'P':'',tt=`${MESES[x.n-1]} ${Y}: ${x.est==='ok'?'ejecutado, ver reporte':x.est==='venc'?'programado, sin reporte':x.pl?'programado':'sin programar'}`;
    return `<td class="c bmc"><button class="bmk ${cl}" data-act="bm-cell" data-id="${u.id}" data-m="${x.n}" title="${esc(tt)}" aria-label="${esc(tt)}"${!x.hecho&&!ad?' disabled':''}>${lb}</button></td>`}).join('')}
   <td class="small">${ce?`<span class="sem ${ce==='ok'?'ok':ce==='pronto'?'warn':'bad'}">${ce==='ok'?'Vigente':ce==='pronto'?'Por vencer':ce==='venc'?'Vencida':'Sin certificado'}</span>${cal&&cal.f_vence?`<div class="muted">${fd(cal.f_vence)}</div>`:''}`:'<span class="muted">No aplica</span>'}</td><td class="c">${mc||'<span class="muted">0</span>'}</td></tr>`}
- return `<div class="tw"><table class="tbl bmcron"><thead><tr><th>Equipo</th>${EQ_MES.map(m=>`<th class="c">${m.charAt(0).toUpperCase()+m.slice(1)}</th>`).join('')}<th>Calibración</th><th class="c">Correctivos</th></tr></thead><tbody>${out}</tbody></table></div>`}
+ return `<div class="tw bmscroll"><table class="tbl bmcron"><thead><tr><th>Equipo</th>${EQ_MES.map(m=>`<th class="c">${m.charAt(0).toUpperCase()+m.slice(1)}</th>`).join('')}<th>Calibración</th><th class="c">Correctivos</th></tr></thead><tbody>${out}</tbody></table></div>`}
 function bmCell(id,m){const u=DB.eqb.find(x=>x.id===id),Y=S.bmY||curYear();if(!u)return;const R=eqDocs(id).filter(d=>d.tipo==='mp'&&String(d.fecha||'').slice(0,7)===`${Y}-${pad(m)}`);
  if(R.length){const d=R[0];habView(d.archivo,d.archivo_nom,`Mantenimiento preventivo · ${u.equipo} · ${MESES[m-1]} ${Y}`);return}
  if(!canEq())return;const ym=`${Y}-${pad(m)}`,f=today().slice(0,7)===ym?today():ym>today().slice(0,7)?today():`${ym}-15`;
@@ -4346,7 +4350,8 @@ function shell(c){const u=S.user;
  <div class="who">${novBtn()}<div class="who-t"><b>${esc(u.nombre)}</b><span>${esc(u.cargo||'')}</span></div><span class="badge ${u.rol==='admin'?'':'neu'}">${esc(ROLES[u.rol]||u.rol)}</span><button class="btn ghost sm ic" data-act="account" title="Cambiar contraseña" aria-label="Cambiar contraseña">${ico('key')}</button><button class="btn ghost sm" data-act="logout" aria-label="Cerrar sesión">${ico('logout')}<span class="hide-s">Cerrar sesión</span></button></div></header>
  ${S.novOpen?novPanel():''}<main class="content" id="content">${c}</main><footer class="foot">Clínica IPS Cabecera S.A.S. – Uso interno</footer></div></div>`}
 const RO=new ResizeObserver(es=>es.forEach(e=>drawInd(e.target)));
-function render(){setTimeout(ftAuto,0);const app=document.getElementById('app');RO.disconnect();
+const setTopH=()=>{const t=document.querySelector('.top');if(t)document.documentElement.style.setProperty('--toph',Math.round(t.getBoundingClientRect().height)+'px')};window.addEventListener('resize',setTopH);
+function render(){setTimeout(()=>{ftAuto();setTopH()},0);const app=document.getElementById('app');RO.disconnect();
  if(S.phase==='config'){app.innerHTML=vSimple('Falta configurar la conexión','<p>Abra el archivo <b>config.js</b> y pegue la dirección (Project URL) y la llave pública (Publishable key) de su proyecto de Supabase.</p>');return}
  if(S.phase==='nolib'){app.innerHTML=vSimple('Sin conexión','<p>No se pudo cargar la intranet. Revise su conexión a internet y recargue la página.</p>');return}
  if(S.phase==='boot'){app.innerHTML=vSimple('Cargando…','<p class="muted">Conectando con la intranet.</p>');return}
