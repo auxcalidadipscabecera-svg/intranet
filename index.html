@@ -445,6 +445,7 @@ tr.eqopen>td{background:var(--pri-soft)}.eqdet>td{background:var(--bg);padding:1
 .eqsug.ftinc{background:var(--bad-s);color:var(--bad);margin-right:4px}
 .alertbar.ok{background:var(--ok-s);border-color:#a8dcb5;color:var(--ok)}.alertbar .acts{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
 .reqhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.reqstep{margin-top:12px;display:grid;gap:10px;opacity:.85}.reqstep.on{opacity:1;border-left:4px solid var(--pri)}.reqstep h3{display:flex;gap:8px;align-items:center;margin:0}.reqn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--pri-soft);color:var(--pri);font-size:13px;font-weight:700}.reqdesc{margin:0;white-space:pre-wrap;font-size:14.5px}
+.unplan{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff7ea;border:1px solid #f3d9a8;border-radius:10px;padding:8px 12px;font-size:14px;color:#5c4a2e}.unplan>span{display:flex;align-items:center;gap:8px}.unplan .btn{color:var(--bad);border-color:#f0b4b4;background:#fff}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div id="app"></div>
 <div id="modal"></div>
@@ -2092,7 +2093,7 @@ function bmCronoBody(){const Y=S.bmY||curYear(),L=bmCronoRows(),ad=canEq();if(!L
 function bmCell(id,m){const u=DB.eqb.find(x=>x.id===id),Y=S.bmY||curYear();if(!u)return;const R=eqDocs(id).filter(d=>d.tipo==='mp'&&String(d.fecha||'').slice(0,7)===`${Y}-${pad(m)}`);
  if(R.length){const d=R[0];habView(d.archivo,d.archivo_nom,`Mantenimiento preventivo · ${u.equipo} · ${MESES[m-1]} ${Y}`);return}
  if(!canEq())return;const ym=`${Y}-${pad(m)}`,f=today().slice(0,7)===ym?today():ym>today().slice(0,7)?today():`${ym}-15`;
- eqDocForm('mp',id,{fecha:f})}
+ eqDocForm('mp',id,Object.assign({fecha:f},(u.mtto||[]).includes(m)?{_unplan:m,_unplanY:Y}:{}))}
 async function bmCronoXls(){const Y=S.bmY||curYear(),L=bmCronoRows();if(!L.length){toast('No hay equipos para exportar.','bad');return}toast('Generando el Excel del cronograma…');
  const logo=await logoFmt(),wb=XW(),ws=wb.sheet('CRONOGRAMA '+Y),f={cod:'—',ver:'—',fec:fd(today()),lbl:'Generado',tit:`CRONOGRAMA DE MANTENIMIENTO Y CALIBRACIÓN DE EQUIPOS BIOMÉDICOS ${Y} · SEGUIMIENTO`};
  const H=['UNIDAD FUNCIONAL','SERVICIO / UBICACIÓN','EQUIPO','MARCA','MODELO','SERIE','HOJA DE VIDA',...EQ_MES.map(m=>m.toUpperCase()),'CALIBRACIÓN','CUMPLIMIENTO'];
@@ -2608,7 +2609,9 @@ function eqDet(u){const ad=eqEd(),adm=S.mod==='biomedicos'&&canEst(),ub=eqUb(u.u
 // Cargar un documento del equipo
 function eqDocForm(k,uid,pre){const u=DB.eqb.find(x=>x.id===(uid||S.eqU));if(!u)return;const t=EQ_DOCS.find(x=>x[0]===k)||EQ_DOCS[4];
  const twins=DB.eqb.filter(x=>x.id!==u.id&&eqK(x.equipo)===eqK(u.equipo)&&paNorm(x.marca||'')===paNorm(u.marca||'')&&paNorm(x.modelo||'')===paNorm(u.modelo||''));
+ const un=pre&&pre._unplan&&canEq()?pre._unplan:0;
  openForm(`${t[1]} · ${u.equipo}`,[['info',`${eqUb(u.ubic).nombre}${u.serie?' · serie '+u.serie:''}${u.hv?' · hoja de vida N° '+u.hv:''}`,'info'],
+  ...(un?[['html',`<div class="full unplan"><span>${ico('clock')}<span>Actividad programada para <b>${esc(MESES[un-1])} ${esc(String(pre._unplanY||''))}</b>. ¿No se va a realizar?</span></span><button type="button" class="btn sm ghost danger" data-act="bm-unplan" data-id="${u.id}" data-m="${un}">${ico('trash')}Eliminar actividad programada</button></div>`,'html']]:[]),
   ['tipo','Tipo de documento','select',EQ_DOCS.filter(x=>!['hv','ficha'].includes(x[0])).map(x=>[x[0],x[1]])],['archivo','Archivo (PDF o imagen)','file'],['fecha','Fecha del documento o del mantenimiento','date',null,1],['f_vence','Vence (certificado de calibración)','date',null,1],['ejecuta','Empresa o ingeniero que realiza la actividad','text',null,1],['recibe','Funcionario que recibe a satisfacción','text',null,1],['obs','Observación (N° de reporte, hallazgos)','textarea',null,1],
   ...(twins.length?[['twins',`Usar el mismo archivo para ${twins.length===1?'la otra unidad igual':`las otras ${twins.length} unidades iguales`} (${u.equipo}${u.marca?' · '+u.marca:''}${u.modelo?' '+u.modelo:''}) · solo para el manual`,'check']]:[])],
   Object.assign({tipo:t[0],fecha:['mp','mc','cal'].includes(t[0])?today():''},pre||{}),async v=>{
@@ -4504,6 +4507,11 @@ document.addEventListener('click',async e=>{if(S.novOpen&&!e.target.closest('.no
  case 'bm-xls':bmXls().catch(e=>{console.error(e);toast('No se pudo generar el Excel: '+errMsg(e),'bad')});break;
  case 'bm-cxls':bmCronoXls().catch(e=>{console.error(e);toast('No se pudo generar el Excel: '+errMsg(e),'bad')});break;
  case 'bm-cell':bmCell(id,+b.dataset.m);break;
+ case 'bm-unplan':{const u=DB.eqb.find(x=>x.id===id),m=+b.dataset.m;if(!u||!canEq()||!(u.mtto||[]).includes(m))break;closeModal();
+  const mes=MESES[m-1],rest=(u.mtto||[]).filter(x=>x!==m);
+  openConfirm('Eliminar actividad programada',`Se quitará ${mes} del cronograma de mantenimiento preventivo de ${u.equipo}${u.serie?' (serie '+u.serie+')':''}. El cronograma se repite cada año, así que ${mes} dejará de aparecer como programado también en los demás años. ${rest.length?'Seguirán programados: '+rest.map(x=>MESES[x-1]).join(', ')+'.':'El equipo quedará sin meses de mantenimiento programados.'} Los reportes ya cargados no se borran.`,async()=>{
+   const {error}=await sb.from('hab_equipos').update({mtto:rest}).eq('id',u.id);if(error){toast('No se pudo eliminar: '+errMsg(error),'bad');return}
+   await reload('eqb');toast(`Se eliminó la actividad de ${mes} del cronograma.`);render()},'Eliminar actividad')}break;
  case 'req-new':if(canReqNew())reqForm(id||null);break;
  case 'req-ver':S.reqId=id;S.eqU=null;if(S.mod!=='biomedicos'||S.sec!=='req')go('biomedicos','req');S.reqId=id;render();window.scrollTo(0,0);break;
  case 'req-back':S.reqId=null;render();break;
