@@ -4357,7 +4357,9 @@ function render(){setTimeout(()=>{ftAuto();setTopH()},0);const app=document.getE
  if(S.phase==='boot'){app.innerHTML=vSimple('Cargando…','<p class="muted">Conectando con la intranet.</p>');return}
  if(S.phase==='blocked'){app.innerHTML=vSimple('Acceso no disponible',`<p>${esc(S.msg)}</p><div><button class="btn pri" data-act="logout">Volver al inicio de sesión</button></div>`);return}
  if(!S.user){app.innerHTML=vLogin();return}
- app.innerHTML=shell(view());updateDocs();document.querySelectorAll('.fig[data-ind]').forEach(f=>RO.observe(f));}
+ const key=S.mod+'/'+S.sec+'/'+(S.eqU||'')+'/'+(S.reqId||''),keep=render._k===key?[...app.querySelectorAll('.tw')].map(e=>[e.scrollTop,e.scrollLeft]):null,wy=window.scrollY;render._k=key;
+ app.innerHTML=shell(view());updateDocs();document.querySelectorAll('.fig[data-ind]').forEach(f=>RO.observe(f));
+ if(keep){app.querySelectorAll('.tw').forEach((e,i)=>{const k=keep[i];if(k&&(k[0]||k[1])){e.scrollTop=k[0];e.scrollLeft=k[1]}});if(Math.abs(window.scrollY-wy)>1)window.scrollTo(0,wy)}}
 function go(m,s){S.mod=m;S.evId=null;S.eqU=null;S.reqId=null;const md=modBy(m);if(md&&!s&&!isAdmin()){const f=md.secs.find(x=>allowed(m,x[0]));s=f?f[0]:md.secs[0][0]}S.sec=md?(s||md.secs[0][0]):null;S.sub=null;S.nav=S.nav&&!s&&!!md&&md.secs.length>1;S.last=null;S.fres='';render();window.scrollTo(0,0)}
 
 async function startSession(session){
