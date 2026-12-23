@@ -682,7 +682,7 @@ const docAlerts=list=>({venc:list.filter(d=>estDoc(d)==='Vencido'),pronto:list.f
 const vencida=d=>estDoc(d)==='Vencido';
 const nextCons=(p,t)=>{const used=DB.docs.filter(d=>d.cod&&d.cod.toUpperCase().startsWith(`${p}-${t}-`)).map(d=>Number(d.cod.split('-').pop())||0);return Math.min(999,(used.length?Math.max(...used):0)+1)};
 const codTaken=c=>DB.docs.some(d=>String(d.cod).trim().toUpperCase()===c.toUpperCase());
-const DEXP_TIPOS=['Resolución','Circular','Acuerdo','Acta','Comunicado','Otro'];
+const DEXP_TIPOS=['Acto administrativo','Resolución','Circular','Acuerdo','Acta','Comunicado','Otro'];
 function dexpView(d){const F=S.dexpF||{},L0=DB.dexp.filter(x=>x.doc_id===d.id),q=paNorm(F.q||''),ad=isAdmin();
  const L=L0.filter(x=>(!F.y||String(x.fecha||'').slice(0,4)===F.y)&&(!F.a||x.area===F.a)&&(!F.t||x.tipo===F.t)&&(!F.e||x.estado===F.e)&&(!q||paNorm([x.tipo,x.numero,x.asunto,x.area,x.obs].join(' ')).includes(q))).sort((a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||''))||String(b.numero).localeCompare(String(a.numero),'es',{numeric:true}));
  const yrs=[...new Set([String(curYear()),...L0.map(x=>String(x.fecha||'').slice(0,4)).filter(Boolean)])].sort().reverse(),ars=[...new Set(L0.map(x=>x.area).filter(Boolean))].sort(),sel=(k,o,lab)=>`<label class="fld"><span>${lab}</span><select data-dexpf="${k}"><option value="">Todos</option>${o.map(v=>`<option${F[k]===v?' selected':''}>${esc(v)}</option>`).join('')}</select></label>`;
@@ -698,7 +698,7 @@ function dexpForm(docId,id){const d=DB.docs.find(x=>x.id===docId),x=id?DB.dexp.f
  openForm(x?`Editar acto · ${x.tipo} ${x.numero}`:`Subir acto expedido · ${d.cod}`,[['info',`Formato ${d.cod} · ${d.nom} · versión ${d.ver||1}. El acto no lleva código propio: se identifica por su tipo, número y fecha.`,'info'],
   ['tipo','Tipo de acto','select',DEXP_TIPOS.map(t=>[t,t])],['numero','Número (p. ej. 015 de 2026)','text'],['fecha','Fecha de expedición','date'],['area','Área o proceso que lo expide','select',[['','Seleccione…'],...areas.map(a=>[a,a])]],
   ['asunto','Asunto','textarea'],['estado','Estado','select',[['Vigente','Vigente'],['Modificado','Modificado'],['Derogado','Derogado']]],['obs','Observación (p. ej. «Derogado por la Resolución 020 de 2026»)','textarea',null,1],
-  ['archivo',x?'Reemplazar archivo del acto (opcional; p. ej. cuando tenga el PDF firmado)':'Archivo del acto: PDF firmado, o Word (.docx) si no tiene el PDF','file',null,x?1:0]],x?Object.assign({},x):{tipo:'Resolución',fecha:today(),estado:'Vigente'},async v=>{
+  ['archivo',x?'Reemplazar archivo del acto (opcional; p. ej. cuando tenga el PDF firmado)':'Archivo del acto: PDF firmado, o Word (.docx) si no tiene el PDF','file',null,x?1:0]],x?Object.assign({},x):{tipo:'Acto administrativo',fecha:today(),estado:'Vigente'},async v=>{
   const f=v.archivo instanceof File?v.archivo:null;delete v.archivo;
   if(!String(v.numero||'').trim()||!String(v.asunto||'').trim()||!v.fecha){toast('Complete el número, la fecha y el asunto.','bad');return false}
   if(!x&&!f){toast('Adjunte el archivo del acto.','bad');return false}if(f&&/\.doc$/i.test(f.name)){toast('Ese Word es del formato antiguo (.doc). Ábralo en Word y guárdelo como .docx o como PDF.','bad');return false}if(f&&!isPdf(f.name)&&!/\.docx$/i.test(f.name)){toast('El acto debe estar en PDF o en Word (.docx).','bad');return false}if(f&&f.size>50*1024*1024){toast('El archivo supera 50 MB.','bad');return false}
