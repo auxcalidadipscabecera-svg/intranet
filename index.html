@@ -867,7 +867,7 @@ function vwClear(){VW.urls.forEach(u=>URL.revokeObjectURL(u));VW.urls=[];VW.dl=n
 async function viewFile(o){
  const v=document.getElementById('viewer');vwClear();VW.dl=o.dl||null;if(o.ro)document.body.classList.add('noprint');
  v.innerHTML=`<div class="vw" role="dialog" aria-modal="true" aria-label="${esc(o.title||o.name)}"><div class="vw-h"><div class="vw-t"><b>${esc(o.title||o.name)}</b>${o.ro?`<span class="vw-tag">${ico('lock')}Solo consulta</span>`:''}</div>${o.extra?`<div class="vw-x">${o.extra}</div>`:''}<div class="vw-a">${o.dl?`<button class="btn sm" data-act="vw-dl">${ico('dl')}Descargar</button>`:''}<button class="iconbtn" data-act="vw-close" aria-label="Cerrar">${ico('x')}</button></div></div><div class="vw-b${o.ro?'':' sel'}" id="vw-b"><p class="vw-msg">Cargando archivo…</p></div></div>`;
- const ext=fext(o.name||o.path),wm=o.ro?`${S.user.nombre} · ${fdr(today())} · Uso interno · No imprimir`:'';
+ const ext=fext(o.name||o.path),wm='';// Sin marca de agua: la consulta sigue sin botón de descarga ni impresión
  const msg=t=>{const b=document.getElementById('vw-b');if(b)b.innerHTML=`<div class="vw-msg">${t}${o.dl?`<p style="margin-top:14px"><button class="btn" data-act="vw-dl">${ico('dl')}Descargar el archivo</button></p>`:''}</div>`};
  const KNOWN=['pdf','png','jpg','jpeg','gif','webp','docx','docm','xlsx','xlsm','csv','txt'];
  if(!KNOWN.includes(ext)){const tip={doc:'Word 97-2003 (.doc)',xls:'Excel 97-2003 (.xls)',ppt:'PowerPoint (.ppt)',pptx:'PowerPoint (.pptx)'}[ext]||(ext?'.'+ext:'este tipo');
