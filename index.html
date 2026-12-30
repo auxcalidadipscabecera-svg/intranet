@@ -289,7 +289,8 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 .chip.lock{color:var(--pri);background:var(--pri-soft);display:inline-flex;align-items:center;gap:4px}.chip.lock svg.i{width:12px;height:12px}
 #viewer:empty{display:none}.vw{position:fixed;inset:0;z-index:90;background:rgba(6,8,40,.94);display:flex;flex-direction:column}
 .vw-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;background:#0C0C90;color:#fff}
-.vw-t{display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-width:0}.vw-t b{font-size:15px}.vw-h .iconbtn{background:rgba(255,255,255,.12);border-color:transparent;color:#fff}
+.vw-t{display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-width:0}
+.vw-x{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}.vw-x select{max-width:min(440px,52vw);min-height:36px;border-radius:8px;padding:4px 8px;color:#1C2133;background:#fff;border:1px solid #c9cde0;font:inherit;font-size:14px}.vw-x option,.vw-x optgroup{color:#1C2133;background:#fff}.vw-x label{display:flex;gap:6px;align-items:center;font-size:13px}.vw-x .btn{white-space:nowrap}.vw-t b{font-size:15px}.vw-h .iconbtn{background:rgba(255,255,255,.12);border-color:transparent;color:#fff}
 .vw-b{flex:1;overflow:auto;padding:16px 12px 40px;display:flex;flex-direction:column;align-items:center;gap:16px;user-select:none;-webkit-user-select:none}
 .vw-p{position:relative;flex:none;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.4);overflow:hidden}.vw-p canvas{display:block;pointer-events:none}
 .vw-wm{position:absolute;inset:-60%;transform:rotate(-30deg);color:rgba(12,12,144,.11);font:600 17px/64px Inter,sans-serif;word-spacing:6px;pointer-events:none;overflow:hidden;white-space:normal}
@@ -854,7 +855,7 @@ const VW={urls:[],dl:null};
 function vwClear(){VW.urls.forEach(u=>URL.revokeObjectURL(u));VW.urls=[];VW.dl=null}
 async function viewFile(o){
  const v=document.getElementById('viewer');vwClear();VW.dl=o.dl||null;if(o.ro)document.body.classList.add('noprint');
- v.innerHTML=`<div class="vw" role="dialog" aria-modal="true" aria-label="${esc(o.title||o.name)}"><div class="vw-h"><div class="vw-t"><b>${esc(o.title||o.name)}</b>${o.ro?`<span class="vw-tag">${ico('lock')}Solo consulta</span>`:''}</div><div class="vw-a">${o.dl?`<button class="btn sm" data-act="vw-dl">${ico('dl')}Descargar</button>`:''}<button class="iconbtn" data-act="vw-close" aria-label="Cerrar">${ico('x')}</button></div></div><div class="vw-b${o.ro?'':' sel'}" id="vw-b"><p class="vw-msg">Cargando archivo…</p></div></div>`;
+ v.innerHTML=`<div class="vw" role="dialog" aria-modal="true" aria-label="${esc(o.title||o.name)}"><div class="vw-h"><div class="vw-t"><b>${esc(o.title||o.name)}</b>${o.ro?`<span class="vw-tag">${ico('lock')}Solo consulta</span>`:''}</div>${o.extra?`<div class="vw-x">${o.extra}</div>`:''}<div class="vw-a">${o.dl?`<button class="btn sm" data-act="vw-dl">${ico('dl')}Descargar</button>`:''}<button class="iconbtn" data-act="vw-close" aria-label="Cerrar">${ico('x')}</button></div></div><div class="vw-b${o.ro?'':' sel'}" id="vw-b"><p class="vw-msg">Cargando archivo…</p></div></div>`;
  const ext=fext(o.name||o.path),wm=o.ro?`${S.user.nombre} · ${fdr(today())} · Uso interno · No imprimir`:'';
  const msg=t=>{const b=document.getElementById('vw-b');if(b)b.innerHTML=`<div class="vw-msg">${t}${o.dl?`<p style="margin-top:14px"><button class="btn" data-act="vw-dl">${ico('dl')}Descargar el archivo</button></p>`:''}</div>`};
  const KNOWN=['pdf','png','jpg','jpeg','gif','webp','docx','docm','xlsx','xlsm','csv','txt'];
@@ -2424,6 +2425,12 @@ function eqbPlan(){const C=S.bmCarga,have=new Set(DB.eqd.map(d=>d.eq_id+'|'+d.ar
  return {P,skipY,skipH,skipN,bytes}}
 const eqbMB=b=>(b/1048576).toLocaleString('es-CO',{maximumFractionDigits:1})+' MB';
 function eqbEqOpts(sel){const L=[...DB.eqb].sort(bmSort);let ub=null,h='';L.forEach(u=>{if(u.ubic!==ub){if(ub!==null)h+='</optgroup>';ub=u.ubic;h+=`<optgroup label="${esc(eqUb(ub).nombre)}">`}h+=`<option value="${u.id}"${u.id===sel?' selected':''}>${esc(u.equipo)}${u.serie?' · '+esc(u.serie):''}${u.hv?' · HV '+esc(u.hv):''}${u.estado!=='Operativo'?' ('+esc(u.estado.toLowerCase())+')':''}</option>`});return h+(ub!==null?'</optgroup>':'')}
+const eqbAsgSel=(g,lbl)=>{const u=eqbSel(g);return `<select data-eqbasg="${esc(g.key)}" aria-label="${esc(lbl||'Equipo para '+g.fol)}"><option value="">— No cargar —</option>${g.cand&&g.cand.length?`<optgroup label="Posibles">${g.cand.map(c=>`<option value="${c.id}"${c.id===u?' selected':''}>${esc(c.equipo)}${c.serie?' · '+esc(c.serie):''}${c.hv?' · HV '+esc(c.hv):''} · ${esc(eqUb(c.ubic).nombre)}</option>`).join('')}</optgroup>`:''}${eqbEqOpts(g.cand&&g.cand.some(c=>c.id===u)?null:u)}</select>`};
+async function eqbVer(key,fi=0){const C=S.bmCarga,g=C&&C.groups.find(x=>x.key===key);if(!g)return;const f=g.files[fi]||g.files[0];S.eqbV={key,fi};
+ const rest=C.groups.filter(x=>!eqbSel(x)).length,extra=`<label><span>Equipo</span>${eqbAsgSel(g,'Equipo del inventario para '+f.name)}</label>${g.files.length>1?`<label><span>Archivo</span><select data-eqbvf aria-label="Archivo de la carpeta">${g.files.map((x,i)=>`<option value="${i}"${i===fi?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}<button class="btn sm" data-act="eqb-vnext" title="Abrir el siguiente que no tiene equipo asignado">Siguiente sin asignar (${rest}) ›</button>`;
+ try{const buf=await eqbBuf(C.src,f,C.zc||(C.zc={}));await viewFile({name:f.name,title:g.cert?f.name:`${g.fol} › ${f.name}`,buf:buf.slice(0),extra})}catch(e){console.error(e);toast('No se pudo abrir el archivo: '+errMsg(e),'bad')}}
+function eqbVNext(){const C=S.bmCarga;if(!C)return;const G=C.groups,cur=G.findIndex(x=>x.key===(S.eqbV||{}).key),L=G.map((g,i)=>[g,i]).filter(([g,i])=>!eqbSel(g)&&i!==cur),nx=L.find(([g,i])=>i>cur)||L[0];
+ if(!nx){closeViewer();toast('Ya no quedan archivos sin equipo asignado.');return}eqbVer(nx[0].key)}
 function vBmCarga(){const C=S.bmCarga,head=pageHead('Carga masiva de documentos de equipos','Cargue las hojas de vida, fichas técnicas, reportes de mantenimiento y certificados de calibración desde las carpetas de cada área (archivos ZIP o carpetas). La página reconoce el equipo de cada carpeta y el tipo de cada documento.',`<button class="btn ghost" data-act="eqb-close">${ico('back')}Volver al inventario</button>`);
  if(C.step==='sel')return head+`<section class="card" style="display:grid;gap:14px"><h2>1. Seleccione los archivos</h2>
   <p class="small">Puede elegir los <b>archivos ZIP</b> tal como los descargó (uno o varios a la vez) o una <b>carpeta</b> ya descomprimida. Cada equipo debe tener su propia carpeta, por ejemplo «0806 PROCESADOR DE VIDEO # UY686539-P» o «FUERA DE USO 037 FONENDO # J16F785452». Si una carpeta reúne <b>certificados de calibración de varios equipos</b>, cada certificado se asigna a su equipo según la serie o el inventario que aparece en el PDF.</p>
@@ -2434,9 +2441,9 @@ function vBmCarga(){const C=S.bmCarga,head=pageHead('Carga masiva de documentos 
   const yrs=Object.keys(C.years),cntY=y=>{let n=0,b=0;G.forEach(g=>g.files.forEach(f=>{if(eqbYear(f)===y){n++;b+=f.size}}));return [n,b]};
   const row=g=>{const u=eqbSel(g)?DB.eqb.find(x=>x.id===eqbSel(g)):null,ed=(S.eqbEd||new Set()).has(g.key)||!u;
    return `<tr${u?'':' class="eqbno"'}><td class="small"><b>${esc(g.fol)}</b><div class="muted">${g.cert?`Certificado de la carpeta ${esc(g.area)}`:`${esc(g.area)} · ${g.files.length} archivo${g.files.length===1?'':'s'}`}</div>${g.why&&!u?`<div class="twarn">${esc(g.why)}</div>`:''}${g.cert&&u&&g.how&&g.asg===undefined?`<div class="muted">Identificado por ${esc(g.how)}</div>`:''}${g.cert&&g.info&&!u?`<div class="muted" style="margin-top:2px">En el certificado: ${esc(g.info)}</div>`:''}</td>
-   <td>${ed?`<select data-eqbasg="${esc(g.key)}" aria-label="Equipo para la carpeta ${esc(g.fol)}"><option value="">— No cargar —</option>${g.cand&&g.cand.length&&!u?`<optgroup label="Posibles">${g.cand.map(c=>`<option value="${c.id}">${esc(c.equipo)}${c.serie?' · '+esc(c.serie):''}${c.hv?' · HV '+esc(c.hv):''}</option>`).join('')}</optgroup>`:''}${eqbEqOpts(eqbSel(g))}</select>`:`<b>${esc(u.equipo)}</b><div class="small muted">${esc(eqUb(u.ubic).nombre)}${u.serie?' · serie '+esc(u.serie):''}${u.hv?' · HV '+esc(u.hv):''}${u.estado!=='Operativo'?' · '+esc(u.estado):''}</div>`}</td>
+   <td>${ed?eqbAsgSel(g):`<b>${esc(u.equipo)}</b><div class="small muted">${esc(eqUb(u.ubic).nombre)}${u.serie?' · serie '+esc(u.serie):''}${u.hv?' · HV '+esc(u.hv):''}${u.estado!=='Operativo'?' · '+esc(u.estado):''}</div>`}</td>
    <td class="small">${(()=>{const c={};g.files.forEach(f=>{const k={hv:'HV',ficha:'FT',manual:'Manual',cal:'Calibración',invima:'INVIMA',calif:'Calificación',mc:'Correctivo',insp:'Inspección',rep:'Reportes',otro:'Otros'}[f.k0];c[k]=(c[k]||0)+1});return Object.entries(c).map(([k,v])=>`${v} ${k}`).join(' · ')})()}</td>
-   <td class="ra">${u&&!ed?`<button class="btn sm ghost" data-act="eqb-ed" data-id="${esc(g.key)}">${ico('edit')}Cambiar</button>`:''}</td></tr>`};
+   <td class="ra" style="white-space:nowrap"><button class="btn sm ghost" data-act="eqb-ver" data-id="${esc(g.key)}" title="Ver el archivo para identificar el equipo">${ico('eye')}Ver${g.files.length>1?' archivos':''}</button>${u&&!ed?`<button class="btn sm ghost" data-act="eqb-ed" data-id="${esc(g.key)}">${ico('edit')}Cambiar</button>`:''}</td></tr>`};
   return head+`<section class="card" style="display:grid;gap:12px"><h2>2. Revise la identificación de los equipos</h2>
   <div class="tiles"><div class="tile pri"><div class="v">${G.length}</div><div class="l">${G.some(g=>g.cert)?'Carpetas y certificados':'Carpetas de equipos'} (${nf} archivos)</div></div><div class="tile ok"><div class="v">${ok.length}</div><div class="l">Identificadas</div></div><div class="tile ${no.length?'warn':''}"><div class="v">${no.length}</div><div class="l">Sin identificar (asígnelas o quedan sin cargar)</div></div></div>
   ${tbl(['Carpeta','Equipo del inventario','Documentos',''],[...no,...ok].map(row),'stack')}
@@ -2487,7 +2494,8 @@ async function eqbXls(){const C=S.bmCarga,R=C.res||[];if(!R.length)return;const 
 document.addEventListener('change',async e=>{const t=e.target,d=t.dataset||{};
  if(d.eqbzip!==undefined||d.eqbdir!==undefined){const fs=[...(t.files||[])];if(!fs.length)return;const C=S.bmCarga;C.src={kind:d.eqbzip!==undefined?'zip':'dir',files:fs};C.step='read';render();
   try{await eqbRead(C.src)}catch(x){console.error(x);toast('No se pudieron leer los archivos: '+(x.message||errMsg(x)),'bad');C.step='sel'}render();return}
- if(d.eqbasg!==undefined){const g=S.bmCarga.groups.find(x=>x.key===d.eqbasg);if(g){g.asg=t.value||null;render()}return}
+ if(d.eqbasg!==undefined){const g=S.bmCarga.groups.find(x=>x.key===d.eqbasg);if(g){g.asg=t.value||null;render();if(t.closest('#viewer')){const u=DB.eqb.find(x=>x.id===g.asg);toast(u?`Asignado a ${u.equipo}${u.serie?' · '+u.serie:''}.`:'Quedó sin cargar.')}}return}
+ if(d.eqbvf!==undefined){if(S.eqbV)eqbVer(S.eqbV.key,+t.value);return}
  if(d.eqby!==undefined){S.bmCarga.years[d.eqby]=t.checked;render()}});
 window.addEventListener('beforeunload',e=>{if(S.bmCarga&&S.bmCarga.step==='up'){e.preventDefault();e.returnValue=''}});
 /* ===== Ficha técnica (GI-FO-005) y hoja de vida (GI-FO-006) del equipo biomédico como datos ===== */
@@ -4802,6 +4810,8 @@ document.addEventListener('click',async e=>{if(S.novOpen&&!e.target.closest('.no
  case 'eqb-open':if(canEq()){S.bmCarga={step:'sel'};render();window.scrollTo(0,0)}break;
  case 'eqb-close':if(S.bmCarga&&S.bmCarga.step==='up'){toast('Detenga la carga antes de salir.','bad');break}S.bmCarga=null;S.eqbEd=null;render();break;
  case 'eqb-reset':S.bmCarga={step:'sel'};S.eqbEd=null;render();break;
+ case 'eqb-ver':eqbVer(id);break;
+ case 'eqb-vnext':eqbVNext();break;
  case 'eqb-ed':(S.eqbEd=S.eqbEd||new Set()).add(id);render();break;
  case 'eqb-go':if(canEq())eqbGo().catch(e=>{console.error(e);toast('Error en la carga: '+errMsg(e),'bad');if(S.bmCarga){S.bmCarga.step='fin';S.bmCarga.stopped=true;render()}});break;
  case 'eqb-stop':S.eqbStop=true;eqbProg('Deteniendo al terminar los archivos en curso…');break;
