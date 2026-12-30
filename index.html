@@ -92,6 +92,17 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .crw{overflow-x:auto;margin:0 -4px}.crt{border-collapse:separate;border-spacing:0;width:100%;min-width:980px;font-size:14px}
 .crt th{font-size:12px;font-weight:600;color:var(--mute);text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
 .crt td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}.crt .crc{text-align:center;padding:6px 2px;width:44px}.crt th.crc.now{color:var(--pri)}
+.cgtabs{overflow-x:auto;flex-wrap:nowrap}.cgtabs .tab{white-space:nowrap}
+.cgcards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin-top:14px}
+.cgcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left;cursor:pointer;display:grid;gap:8px;color:var(--ink);font:inherit}
+.cgcard:hover{border-color:var(--pri)}.cgcard.sel{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri-soft)}
+.cgcard h3{margin:0;font-size:15px}.cgcard .n{font-size:28px;font-weight:700;color:var(--pri);line-height:1}
+.cgbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line)}.cgbar i{display:block;height:100%}
+.cgbar .e{background:var(--ok)}.cgbar .p{background:var(--pri)}.cgbar .n{background:var(--bad)}
+.cgleg{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mute)}.cgleg b{color:var(--ink)}
+.cgleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.cggrp{margin-top:16px}.cggrp h3{margin:0 0 8px;font-size:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cglist td .badge{max-width:none}
 .crt .crn{color:var(--mute);width:28px}.crt .cra{min-width:220px}.crt tfoot td{border-bottom:0;border-top:2px solid var(--line)}
 .crt td:nth-child(2),.crt th:nth-child(2){position:sticky;left:0;background:var(--card);z-index:1}
 .crb{display:inline-grid;place-items:center;width:34px;height:30px;border-radius:8px;border:1px dashed var(--line);background:transparent;font:700 13px Inter,sans-serif;color:var(--mute);cursor:pointer;padding:0}
@@ -497,11 +508,13 @@ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12"
 logout:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/>',check:'<path d="m5 12.5 4.5 4.5L19 7"/>',key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/>',
 file:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
 video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',back:'<path d="M15 5l-7 7 7 7"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>',
-alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
+alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ cronograma:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M14 14h3M7 17.5h3"/>'};
 const ico=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
 const logo=()=>`<span class="logo"><img src="img/simbolo.png" alt="" width="36" height="36"></span>`;
 
 const MODS=[
+{id:'cronograma',nom:'Cronograma',d:'Cronograma global de la clínica (GC-FO-010): equipos biomédicos, planta física, capacitaciones, programas institucionales, auditorías y medición de adherencia.',secs:[['resumen','Resumen del mes'],['equipos','1. Equipos biomédicos'],['planta','2. Planta física'],['capacitaciones','3. Capacitaciones'],['programas','4. Programas institucionales'],['aud_int','5. Auditorías internas'],['aud_ext','6. Auditorías externas'],['adherencia','7. Medición de adherencia']]},
 {id:'calidad',nom:'Calidad',d:'Documentos controlados, planes de mejora, PAMEC, habilitación y codificación.',secs:[['listado','Listado Maestro de Documentos'],['planes','Planes de Mejora'],['pamec','PAMEC'],['habilitacion','Habilitación (Res. 3100)'],['codificacion','Codificación documental']]},
 {id:'indicadores',nom:'Indicadores de Gestión',d:'Indicadores de calidad, ambiental, seguridad del paciente, IAAS, SST y talento humano.',secs:[['resumen','Resumen de cumplimiento'],['calidad','Indicadores de Calidad'],['ambiental','Indicadores de Gestión Ambiental'],['seguridad','Indicadores de Seguridad del Paciente'],['iaas','Indicadores IAAS'],['sst','Indicadores SST'],['th','Indicadores de Talento Humano']]},
 {id:'seguridad',nom:'Seguridad del Paciente',d:'Programa, paquetes instruccionales, rondas, matriz de riesgos y reporte de eventos.',secs:[['programa','Programa de Seguridad del Paciente'],['cronograma','Cronograma de Actividades'],['rondas','Rondas de Seguridad'],['riesgos','Matriz de Riesgos'],['eventos','Reporte de Eventos Adversos']]},
@@ -539,8 +552,8 @@ const isJefe=()=>S.user?.rol==='jefe';
 const isBio=()=>S.user?.rol==='bio'&&S.user?.estado!=='Inactivo';
 const isCompras=()=>S.user?.rol==='compras'&&S.user?.estado!=='Inactivo';
 const canEst=()=>isAdmin()||isCompras();
-const accessList=()=>{const b=[...(ACCESS[S.user?.rol]||[])];if(isJefe()){const cats=[...new Set(DB.ind.map(i=>i.mod||'calidad'))];let at=b.indexOf('calidad/planes')+1;cats.forEach(c=>b.splice(at++,0,'indicadores/'+c));if(DB.ind.some(i=>/^hm_/.test(i.fuente||'')&&(i.resp_ids||[]).includes(S.user.id)))b.push('iaas/higiene')}if((S.user?.posqx||S.user?.pq_carga||S.user?.pq_llamadas)&&!b.includes('iaas/posqx'))b.push('iaas/posqx');if(S.user?.proa&&!b.includes('iaas/profilaxis'))b.push('iaas/profilaxis');if(S.user?.th&&!b.includes('calidad/habilitacion'))b.splice(Math.max(0,b.indexOf('calidad/listado')+1),0,'calidad/habilitacion');return b};
-const allowed=(m,s)=>isAdmin()||accessList().includes(m+'/'+s);
+const accessList=()=>{const b=['cronograma/resumen',...(ACCESS[S.user?.rol]||[])];if(isJefe()){const cats=[...new Set(DB.ind.map(i=>i.mod||'calidad'))];let at=b.indexOf('calidad/planes')+1;cats.forEach(c=>b.splice(at++,0,'indicadores/'+c));if(DB.ind.some(i=>/^hm_/.test(i.fuente||'')&&(i.resp_ids||[]).includes(S.user.id)))b.push('iaas/higiene')}if((S.user?.posqx||S.user?.pq_carga||S.user?.pq_llamadas)&&!b.includes('iaas/posqx'))b.push('iaas/posqx');if(S.user?.proa&&!b.includes('iaas/profilaxis'))b.push('iaas/profilaxis');if(S.user?.th&&!b.includes('calidad/habilitacion'))b.splice(Math.max(0,b.indexOf('calidad/listado')+1),0,'calidad/habilitacion');return b};
+const allowed=(m,s)=>isAdmin()||(m==='cronograma'&&!!S.user)||accessList().includes(m+'/'+s);
 const can=a=>{if(!S.user)return false;if(isAdmin())return a!=='train';
  if(a==='report'||a==='train')return true;
  if(a==='create'||a==='edit')return (isSST()&&(S.mod==='sst'||(S.mod==='indicadores'&&S.sec==='sst')))||((isJefe()||isSST())&&S.mod==='calidad'&&S.sec==='planes');
@@ -2300,7 +2313,7 @@ function vBmSuf(){const dt=bmDet('Suficiencia de equipos biomédicos','Ficha del
 function bmBody(){return S.sec==='inventario'?bmInvBody():S.sec==='cronograma'?bmCronoBody():S.sec==='estado'?bmEstBody():''}
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset||{},k=d.bmf!==undefined?['bmF','bmf']:d.bmc!==undefined?['bmC','bmc']:d.bme!==undefined?['bmE','bme']:null;if(!k)return;
  const o=S[k[0]]=S[k[0]]||{};o[d[k[1]]]=t.value;if(d[k[1]]==='u')o.ub='';if(t.tagName==='SELECT'){render();return}const el=document.getElementById('bm-body');if(el)el.innerHTML=bmBody()});
-document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};if(d.bmy!==undefined){S.bmY=+t.value;render();return}
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};if(d.bmy!==undefined){S.bmY=+t.value;if(S.mod==='cronograma')S.crYear=S.bmY;render();return}
  if(d.bmsel!==undefined){const s=S.bmSel||(S.bmSel=new Set());t.checked?s.add(d.bmsel):s.delete(d.bmsel);const el=document.getElementById('bm-body');if(el)el.innerHTML=bmEstBody();return}
  if(d.bmall!==undefined){const s=S.bmSel||(S.bmSel=new Set()),L=bmFilter(DB.eqb,S.bmE||{});L.forEach(u=>t.checked?s.add(u.id):s.delete(u.id));const el=document.getElementById('bm-body');if(el)el.innerHTML=bmEstBody()}});
 /* ===== Carga masiva de documentos de equipos desde las carpetas por área (archivos ZIP o carpetas) ===== */
@@ -4146,14 +4159,22 @@ function paqImportConfirm(o){const ex=spPaqs(o.vig).length,imp=o.P.filter(p=>p.i
 /* Cronogramas anuales (capacitaciones, seguridad del paciente, PCI y PROA) */
 const CRONOS={capacitaciones:{t:'Cronograma anual de capacitaciones',d:'Programación mensual de las capacitaciones del año y su ejecución.',act:'Tema de la capacitación',cat:'Dirigido a',catPh:'Ej.: Todo el personal asistencial',nuevo:'Nueva capacitación',file:'Cronograma capacitaciones'},
  seguridad:{t:'Cronograma del Programa de Seguridad del Paciente',d:'Actividades programadas para la ejecución del programa y su cumplimiento mes a mes.',act:'Actividad',cat:'Componente o línea de acción',catPh:'Ej.: Rondas de seguridad, comité, capacitación',nuevo:'Nueva actividad',file:'Cronograma seguridad del paciente'},
- iaas:{t:'Cronograma del Programa PCI y PROA',d:'Actividades programadas de los programas de prevención y control de infecciones (PCI) y de optimización de antimicrobianos (PROA).',act:'Actividad',cat:'Programa',catOpts:['PCI','PROA','PCI y PROA'],nuevo:'Nueva actividad',file:'Cronograma PCI y PROA'}};
+ iaas:{t:'Cronograma del Programa PCI y PROA',d:'Actividades programadas de los programas de prevención y control de infecciones (PCI) y de optimización de antimicrobianos (PROA).',act:'Actividad',cat:'Programa',catOpts:['PCI','PROA','PCI y PROA'],nuevo:'Nueva actividad',file:'Cronograma PCI y PROA'},
+ planta:{t:'Cronograma de mantenimiento y adecuación de planta física',d:'Mantenimientos locativos, adecuaciones y obras programadas en la infraestructura, y su ejecución mes a mes.',act:'Actividad (indique el área o servicio)',cat:'Tipo de actividad',catOpts:['Mantenimiento preventivo','Mantenimiento correctivo','Adecuación o remodelación','Inspección','Otro'],nuevo:'Nueva actividad',file:'Cronograma planta fisica'},
+ farmaco:{t:'Cronograma del Programa de Farmacovigilancia',d:'Actividades programadas del programa de farmacovigilancia y su cumplimiento mes a mes.',act:'Actividad',cat:'Componente o línea de acción',catPh:'Ej.: Comité, búsqueda activa, capacitación',nuevo:'Nueva actividad',file:'Cronograma farmacovigilancia'},
+ tecno:{t:'Cronograma del Programa de Tecnovigilancia',d:'Actividades programadas del programa de tecnovigilancia y su cumplimiento mes a mes.',act:'Actividad',cat:'Componente o línea de acción',catPh:'Ej.: Comité, alertas sanitarias, capacitación',nuevo:'Nueva actividad',file:'Cronograma tecnovigilancia'},
+ humanizacion:{t:'Cronograma del Programa de Humanización',d:'Actividades programadas del programa de humanización de la atención y su cumplimiento mes a mes.',act:'Actividad',cat:'Componente o línea de acción',catPh:'Ej.: Campaña, encuesta, capacitación',nuevo:'Nueva actividad',file:'Cronograma humanizacion'},
+ pamec:{t:'Cronograma del PAMEC',d:'Actividades programadas de la ruta crítica del PAMEC y su cumplimiento mes a mes.',act:'Actividad',cat:'Paso de la ruta crítica',catPh:'Ej.: Autoevaluación, priorización, plan de acción',nuevo:'Nueva actividad',file:'Cronograma PAMEC'},
+ aud_int:{t:'Cronograma de auditorías internas',d:'Auditorías internas programadas por proceso o servicio y su ejecución mes a mes.',act:'Auditoría (tema o proceso auditado)',cat:'Proceso o servicio',catPh:'Ej.: Historia clínica, Farmacia, Urgencias',nuevo:'Nueva auditoría',file:'Cronograma auditorias internas'},
+ aud_ext:{t:'Cronograma de auditorías externas',d:'Auditorías y visitas de entes externos programadas y su realización mes a mes.',act:'Auditoría o visita',cat:'Ente auditor',catPh:'Ej.: Secretaría de Salud, EPS, Supersalud',nuevo:'Nueva auditoría',file:'Cronograma auditorias externas'},
+ adherencia:{t:'Cronograma de medición de adherencia',d:'Mediciones de adherencia a guías, protocolos y procesos programadas por servicio y su ejecución mes a mes.',act:'Medición (guía, protocolo o proceso evaluado)',cat:'Servicio o área',catPh:'Ej.: Urgencias, Hospitalización, Cirugía',nuevo:'Nueva medición',file:'Cronograma medicion de adherencia'}};
 const crYear=()=>S.crYear||curYear();
 const crRows=(prog,y=crYear())=>DB.crono.filter(r=>r.prog===prog&&Number(r.anio)===y).sort((a,b)=>(a.orden||0)-(b.orden||0)||String(a.actividad).localeCompare(String(b.actividad)));
 const crLim=y=>y<curYear()?12:y>curYear()?0:new Date().getMonth()+1;
 const crSt=(r,m,y)=>{const p=(r.meses_p||[]).map(Number).includes(m),e=(r.meses_e||[]).map(Number).includes(m),lim=crLim(y);return p&&e?'e':p?(m<lim||(y<curYear())?'n':'p'):e?'x':''};
 const crDue=(m,y,ex)=>y<curYear()||(y===curYear()&&(m<crLim(y)||(m===crLim(y)&&ex)));
 function crStats(L,y){let p=0,e=0,tot=0;L.forEach(r=>{const P=(r.meses_p||[]).map(Number),E=(r.meses_e||[]).map(Number);tot+=P.length;P.forEach(m=>{if(crDue(m,y,E.includes(m))){p++;if(E.includes(m))e++}})});return {p,e,tot}}
-function vCrono(prog){const C=CRONOS[prog],y=crYear(),L=crRows(prog,y),ed=isAdmin(),lim=crLim(y);
+function vCrono(prog,emb){const C=CRONOS[prog],y=crYear(),L=crRows(prog,y),ed=isAdmin(),lim=crLim(y);
  const ys=[...new Set([curYear(),curYear()+1,...DB.crono.filter(r=>r.prog===prog).map(r=>Number(r.anio))])].sort((a,b)=>b-a);
  const prev=crRows(prog,y-1),st=crStats(L,y),pct=pc(st.e,st.p);
  const cell=(r,m)=>{const c=crSt(r,m,y),lbl={e:'Ejecutada',n:'No ejecutada',p:'Programada',x:'Ejecutada sin programar','':'Sin programar'}[c],tx={e:'✓',n:'✗',p:'P',x:'✓','':''}[c];
@@ -4161,12 +4182,51 @@ function vCrono(prog){const C=CRONOS[prog],y=crYear(),L=crRows(prog,y),ed=isAdmi
  const rows=L.map((r,i)=>{const P=(r.meses_p||[]).map(Number),E=(r.meses_e||[]).map(Number),pp=P.filter(m=>crDue(m,y,E.includes(m))),ee=pp.filter(m=>E.includes(m));
   return `<tr><td class="crn">${i+1}</td><td class="cra"><b>${esc(r.actividad)}</b>${r.cat||r.modalidad?`<div class="muted small">${esc([r.cat,r.modalidad].filter(Boolean).join(' · '))}</div>`:''}${r.obs?`<div class="small" style="margin-top:2px">${esc(r.obs)}</div>`:''}</td><td class="small">${esc(r.resp||'')}</td>${Array.from({length:12},(_,k)=>cell(r,k+1)).join('')}<td class="num">${pp.length?`<b>${pc(ee.length,pp.length)}%</b>`:'<span class="muted">—</span>'}</td>${ed?`<td class="ra" style="white-space:nowrap"><button class="btn sm ghost ic" data-act="cr-edit" data-id="${r.id}" title="Editar" aria-label="Editar">${ico('edit')}</button><button class="btn sm ghost ic" data-act="cr-del" data-id="${r.id}" title="Eliminar" aria-label="Eliminar">${ico('x')}</button></td>`:''}</tr>`}).join('');
  const foot=`<tr class="crf"><td></td><td><b>Cumplimiento del mes</b></td><td></td>${Array.from({length:12},(_,k)=>{const m=k+1;let p=0,e=0,d=0;L.forEach(r=>{if((r.meses_p||[]).map(Number).includes(m)){const x=(r.meses_e||[]).map(Number).includes(m);p++;if(x)e++;if(crDue(m,y,x))d++}});return `<td class="crc small">${p&&d&&(y<curYear()||m<lim)?`<b style="color:var(--${pcls(pc(e,p))})">${pc(e,p)}%</b>`:p?`<span class="muted">${p}</span>`:''}</td>`}).join('')}<td class="num"><b>${st.p?pct+'%':'—'}</b></td>${ed?'<td></td>':''}</tr>`;
- return pageHead(C.t,C.d,ed?`<button class="btn pri" data-act="cr-new" data-c="${prog}">${ico('plus')}${C.nuevo}</button>`:'')+
+ const nb=ed?`<button class="btn pri" data-act="cr-new" data-c="${prog}">${ico('plus')}${C.nuevo}</button>`:'';
+ return (emb?`<div class="sec-h" style="margin:0 0 12px"><div><h2 style="margin:0;font-size:20px">${esc(C.t)}</h2><p class="small muted" style="margin:4px 0 0">${esc(C.d)}</p></div>${nb?`<div class="acts">${nb}</div>`:''}</div>`:pageHead(C.t,C.d,nb))+
  `<div class="filters"><label class="fld" style="flex:0 0 130px"><span>Año</span><select data-cryear>${ys.map(v=>`<option${v===y?' selected':''}>${v}</option>`).join('')}</select></label>${L.length?`<div class="acts" style="align-self:end"><button class="btn ghost" data-act="cr-csv" data-c="${prog}">${ico('dl')}Descargar en Excel</button></div>`:''}</div>`+
  `<div class="tiles"><div class="tile pri"><div class="v">${L.length}</div><div class="l">${prog==='capacitaciones'?'Capacitaciones':'Actividades'} en ${y}</div></div><div class="tile"><div class="v">${st.tot}</div><div class="l">Programaciones en el año</div></div><div class="tile ${st.p?pcls(pct):''}"><div class="v">${st.p?pct+'%':'—'}</div><div class="l">Cumplimiento a la fecha <span class="small">(${st.e} de ${st.p} ejecutadas)</span></div></div><div class="tile ${st.p-st.e?'bad':'ok'}"><div class="v">${st.p-st.e}</div><div class="l">Programadas sin ejecutar a la fecha</div></div></div>`+
  (L.length?`<section class="card" style="display:grid;gap:12px"><div class="crleg"><span><i class="crb p">P</i>Programada</span><span><i class="crb e">✓</i>Ejecutada</span><span><i class="crb n">✗</i>No ejecutada (mes vencido)</span><span><i class="crb x">✓</i>Ejecutada sin programar</span>${ed?'<span class="muted">Haga clic en un mes para cambiarlo: vacío → programada → ejecutada → vacío.</span>':''}</div>
  <div class="crw"><table class="crt"><thead><tr><th>#</th><th>${esc(C.act)}</th><th>Responsable</th>${MN.map((m,k)=>`<th class="crc${y===curYear()&&k+1===lim?' now':''}">${m}</th>`).join('')}<th class="num">Cumpl.</th>${ed?'<th></th>':''}</tr></thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div></section>`
  :`<div class="card empty">${ed?`Aún no hay ${prog==='capacitaciones'?'capacitaciones':'actividades'} programadas para ${y}. Use «${C.nuevo}»${prev.length?` o copie las ${prev.length} del año ${y-1}`:''}.${prev.length?`<div style="margin-top:12px"><button class="btn" data-act="cr-copy" data-c="${prog}">${ico('plus')}Copiar las de ${y-1}</button></div>`:''}`:`Aún no hay ${prog==='capacitaciones'?'capacitaciones':'actividades'} programadas para ${y}.`}</div>`)}
+
+/* ===== Cronograma institucional (global) ===== */
+const CG_PROGS=[['seguridad','Seguridad del paciente'],['iaas','PCI y PROA'],['farmaco','Farmacovigilancia'],['tecno','Tecnovigilancia'],['humanizacion','Humanización'],['pamec','PAMEC']];
+const CG_T=[['equipos','1. Equipos biomédicos'],['planta','2. Planta física'],['capacitaciones','3. Capacitaciones'],['programas','4. Programas institucionales'],['aud_int','5. Auditorías internas'],['aud_ext','6. Auditorías externas'],['adherencia','7. Medición de adherencia']];
+function cgHead(){const T=modBy('cronograma').secs;return pageHead('Cronograma','Cronograma global de la clínica. Consulte el resumen de las actividades del mes o cada cronograma por separado.',`<span class="badge" title="Código del formato">GC-FO-010</span>`)+
+ `<div class="tabs cgtabs" role="tablist" style="margin:4px 0 16px">${T.map(([k,l])=>`<button class="tab ${S.sec===k?'on':''}" role="tab" aria-selected="${S.sec===k}" data-act="nav" data-m="cronograma" data-s="${k}">${esc(l)}</button>`).join('')}</div>`}
+function vCgEq(){S.bmY=crYear();let h=vBmCrono();h=h.replace(/<div class="ph"><div><h1>([\s\S]*?)<\/h1>/,'<div class="ph"><div><h2 style="margin:0;font-size:20px">$1</h2>');return cgHead()+h}
+function vCgProg(){const y=crYear(),k=CG_PROGS.some(x=>x[0]===S.cgProg)?S.cgProg:'seguridad';
+ return cgHead()+`<div class="filters" role="group" aria-label="Programa" style="gap:8px;flex-wrap:wrap;margin-bottom:14px">${CG_PROGS.map(([p,l])=>{const n=crRows(p,y).length;return `<button class="btn sm ${p===k?'pri':'ghost'}" data-act="cg-prog" data-id="${p}" aria-pressed="${p===k}">${esc(l)}${n?` <span class="muted" style="${p===k?'color:inherit;opacity:.8':''}">(${n})</span>`:''}</button>`}).join('')}</div>`+vCrono(k,1)}
+const CG_ST={e:['Ejecutada','ok'],x:['Ejecutada sin programar','ok'],p:['Programada','neu'],m:['Pendiente (mes en curso)','warn'],n:['No ejecutada','bad']};
+function cgItems(y,m){const out=[],cur=curYear(),cm=new Date().getMonth()+1,past=y<cur||(y===cur&&m<cm),now=y===cur&&m===cm,fix=c=>c==='p'&&now?'m':c;
+ const ym=`${y}-${pad(m)}`;
+ DB.eqb.filter(u=>u.estado!=='Dado de baja').forEach(u=>{const x=eqMpMes(u,y)[m-1],ub=(eqUb(u.ubic)||{}).nombre||'';
+  if(x&&x.pl){const c=x.est==='ok'||x.est==='cub'?'e':x.est==='venc'?'n':fix('p');out.push({t:'equipos',g:'Mantenimiento preventivo',a:u.equipo,d:[ub,u.serie?'serie '+u.serie:'',x.est==='cub'?`ejecutado en ${MESES[x.en-1]}`:'',x.req?'requerido (mínimo 1 por semestre)':''].filter(Boolean).join(' · '),r:'',c,eq:u.id})}
+  else if(x&&x.hecho&&!x.rep&&!x.pl)out.push({t:'equipos',g:'Mantenimiento preventivo',a:u.equipo,d:[ub,u.serie?'serie '+u.serie:''].filter(Boolean).join(' · '),r:'',c:'x',eq:u.id});
+  const C=eqDocs(u.id).filter(d=>d.tipo==='cal'&&d.f_vence),V=C.filter(d=>String(d.f_vence).slice(0,7)===ym).sort((a,b)=>String(b.f_vence).localeCompare(String(a.f_vence)))[0];
+  if(V){const ren=C.some(d=>String(d.f_vence)>String(V.f_vence));out.push({t:'equipos',g:'Calibración',a:u.equipo,d:[ub,`certificado vence el ${fd(V.f_vence)}`,ren?'renovado':''].filter(Boolean).join(' · '),r:'',c:ren?'e':past?'n':fix('p'),eq:u.id})}});
+ const add=(prog,t,g)=>crRows(prog,y).forEach(r=>{let c=crSt(r,m,y);if(!c)return;if(c==='p')c=fix('p');out.push({t,g:g||r.cat||'',a:r.actividad,d:[g&&r.cat?r.cat:'',r.modalidad||'',r.obs||''].filter(Boolean).join(' · '),r:r.resp||'',c})});
+ add('planta','planta');add('capacitaciones','capacitaciones');CG_PROGS.forEach(([p,l])=>add(p,'programas',p==='iaas'?'':l));add('aud_int','aud_int');add('aud_ext','aud_ext');add('adherencia','adherencia');
+ return out}
+function cgCnt(L){const o={tot:L.length,e:0,p:0,n:0};L.forEach(i=>{if(i.c==='e'||i.c==='x')o.e++;else if(i.c==='n')o.n++;else o.p++});return o}
+function cgBar(o){if(!o.tot)return `<div class="cgbar" aria-hidden="true"></div>`;const w=v=>(v/o.tot*100).toFixed(1)+'%';return `<div class="cgbar" role="img" aria-label="${o.e} ejecutadas, ${o.p} pendientes, ${o.n} no ejecutadas">${o.e?`<i class="e" style="width:${w(o.e)}"></i>`:''}${o.p?`<i class="p" style="width:${w(o.p)}"></i>`:''}${o.n?`<i class="n" style="width:${w(o.n)}"></i>`:''}</div>`}
+function vCgResumen(){const y=crYear(),cur=curYear(),m=S.cgMes||(y===cur?new Date().getMonth()+1:1),L=cgItems(y,m),F=S.cgF||'',E=S.cgE||'';
+ const ys=[...new Set([cur-1,cur,cur+1,...DB.crono.map(r=>Number(r.anio))])].sort((a,b)=>b-a),tt=cgCnt(L),done=L.filter(i=>i.c!=='p'&&i.c!=='m'),due=L.filter(i=>i.c!=='p'&&i.c!=='m'&&i.c!=='x');
+ const pct=due.length?pc(due.filter(i=>i.c==='e').length,due.length):null;
+ const cards=CG_T.map(([k,l])=>{const o=cgCnt(L.filter(i=>i.t===k));return `<button class="cgcard${F===k?' sel':''}" data-act="cg-tab" data-id="${k}" aria-pressed="${F===k}" title="Mostrar solo este cronograma"><h3>${esc(l)}</h3><div class="n">${o.tot}<span class="small muted" style="font-size:13px;font-weight:500;margin-left:6px">actividad${o.tot===1?'':'es'}</span></div>${cgBar(o)}<div class="cgleg"><span><i style="background:var(--ok)"></i><b>${o.e}</b> ejecutadas</span><span><i style="background:var(--pri)"></i><b>${o.p}</b> pendientes</span><span><i style="background:var(--bad)"></i><b>${o.n}</b> no ejecutadas</span></div></button>`}).join('');
+ let V=L.filter(i=>(!F||i.t===F)&&(!E||(E==='e'?(i.c==='e'||i.c==='x'):E==='p'?(i.c==='p'||i.c==='m'):i.c===E)));
+ const grp=CG_T.filter(([k])=>V.some(i=>i.t===k)).map(([k,l])=>{const R=V.filter(i=>i.t===k).sort((a,b)=>String(a.g).localeCompare(String(b.g))||String(a.a).localeCompare(String(b.a)));
+  return `<section class="card cggrp"><h3>${esc(l)} <span class="badge neu">${R.length}</span><button class="btn sm ghost" style="margin-left:auto" data-act="nav" data-m="cronograma" data-s="${k}">Ver cronograma completo</button></h3><div class="tw"><table class="tbl cglist stack"><thead><tr><th>Actividad</th><th>${k==='programas'?'Programa':k==='equipos'?'Tipo':'Categoría'}</th><th>Detalle</th><th>Responsable</th><th>Estado</th></tr></thead><tbody>${R.map(i=>`<tr><td data-l="Actividad"><b>${esc(i.a)}</b></td><td class="small" data-l="${k==='programas'?'Programa':k==='equipos'?'Tipo':'Categoría'}">${esc(i.g||'')}</td><td class="small muted" data-l="Detalle">${esc(i.d||'')}</td><td class="small" data-l="Responsable">${esc(i.r||'')}</td><td data-l="Estado"><span class="badge ${CG_ST[i.c][1]}">${CG_ST[i.c][0]}</span></td></tr>`).join('')}</tbody></table></div></section>`}).join('');
+ return cgHead()+`<div class="filters"><label class="fld" style="flex:0 0 200px"><span>Mes</span><select data-cgmes>${ML.map((n,k)=>`<option value="${k+1}"${k+1===m?' selected':''}>${n}${y===cur&&k+1===new Date().getMonth()+1?' (actual)':''}</option>`).join('')}</select></label><label class="fld" style="flex:0 0 120px"><span>Año</span><select data-cryear>${ys.map(v=>`<option${v===y?' selected':''}>${v}</option>`).join('')}</select></label>
+ <label class="fld" style="flex:0 0 230px"><span>Cronograma</span><select data-cgf><option value="">Todos</option>${CG_T.map(([k,l])=>`<option value="${k}"${F===k?' selected':''}>${esc(l)}</option>`).join('')}</select></label><label class="fld" style="flex:0 0 190px"><span>Estado</span><select data-cge>${[['','Todos'],['e','Ejecutadas'],['p','Pendientes o programadas'],['n','No ejecutadas']].map(([k,l])=>`<option value="${k}"${E===k?' selected':''}>${l}</option>`).join('')}</select></label>${L.length?`<div class="acts" style="align-self:end"><button class="btn ghost" data-act="cg-csv">${ico('dl')}Descargar en Excel</button></div>`:''}</div>
+ <div class="tiles" style="margin-top:6px"><div class="tile pri"><div class="v">${tt.tot}</div><div class="l">Actividades de ${MESES[m-1]} ${y}</div></div><div class="tile ok"><div class="v">${tt.e}</div><div class="l">Ejecutadas</div></div><div class="tile ${tt.p?'warn':''}"><div class="v">${tt.p}</div><div class="l">Pendientes o programadas</div></div><div class="tile ${tt.n?'bad':'ok'}"><div class="v">${tt.n}</div><div class="l">No ejecutadas (mes vencido)</div></div><div class="tile ${pct===null?'':pcls(pct)}"><div class="v">${pct===null?'—':pct+'%'}</div><div class="l">Cumplimiento a la fecha${pct===null?' <span class="small">(aún no hay actividades vencidas)</span>':''}</div></div></div>
+ <div class="cgcards">${cards}</div>`+
+ (grp||`<div class="card empty" style="margin-top:16px">${L.length?'Ninguna actividad coincide con el filtro.':`No hay actividades programadas para ${MESES[m-1]} de ${y}.${isAdmin()?' Agréguelas en cada pestaña con «Nueva actividad».':''}`}</div>`)}
+function cgCsv(){const y=crYear(),m=S.cgMes||(y===curYear()?new Date().getMonth()+1:1),L=cgItems(y,m),q=x=>`"${String(x??'').replace(/"/g,'""')}"`,TN=Object.fromEntries(CG_T);
+ const lines=[[`GC-FO-010 Cronograma - Actividades de ${ML[m-1]} ${y}`],[],['Cronograma','Categoría / programa','Actividad','Detalle','Responsable','Estado']].concat(CG_T.flatMap(([k])=>L.filter(i=>i.t===k).map(i=>[TN[k],i.g||'',i.a,i.d||'',i.r||'',CG_ST[i.c][0]])));
+ const csv='\ufeff'+lines.map(l=>l.map(q).join(';')).join('\r\n'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+ a.href=u;a.download=`GC-FO-010 Cronograma ${ML[m-1]} ${y}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 function crForm(prog,id){const C=CRONOS[prog],r=id?DB.crono.find(x=>x.id===id):null,y=r?Number(r.anio):crYear(),MO=ML.map((m,k)=>[String(k+1),m]);
  const fields=[['actividad',C.act,'text'],C.catOpts?['cat',C.cat,'select',C.catOpts]:['cat',C.cat,'text',null,OPT],['resp','Responsable','text',null,OPT],
   ...(prog==='capacitaciones'?[['modalidad','Modalidad','select',['Presencial','Virtual','Mixta']]]:[]),
@@ -4187,10 +4247,10 @@ async function crCopy(prog){const y=crYear(),L=crRows(prog,y-1);if(!L.length)ret
  if(error){toast(errMsg(error),'bad');return}await reload('crono');toast(`Se copiaron ${L.length} del año ${y-1}. Ajuste los meses si es necesario.`);render()}
 function crCsv(prog){const C=CRONOS[prog],y=crYear(),L=crRows(prog,y),q=x=>`"${String(x??'').replace(/"/g,'""')}"`;
  const head=['#',C.act,C.cat,...(prog==='capacitaciones'?['Modalidad']:[]),'Responsable',...ML,'Cumplimiento a la fecha','Observaciones'];
- const lim=crLim(y),lines=[[C.t+' '+y],[],head].concat(L.map((r,i)=>{const P=(r.meses_p||[]).map(Number),E=(r.meses_e||[]).map(Number),pp=P.filter(m=>crDue(m,y,E.includes(m))),ee=pp.filter(m=>E.includes(m));
+ const lim=crLim(y),lines=[[(S.mod==='cronograma'?'GC-FO-010 Cronograma - ':'')+C.t+' '+y],[],head].concat(L.map((r,i)=>{const P=(r.meses_p||[]).map(Number),E=(r.meses_e||[]).map(Number),pp=P.filter(m=>crDue(m,y,E.includes(m))),ee=pp.filter(m=>E.includes(m));
   return [i+1,r.actividad,r.cat||'',...(prog==='capacitaciones'?[r.modalidad||'']:[]),r.resp||'',...Array.from({length:12},(_,k)=>{const c=crSt(r,k+1,y);return {e:'Ejecutada',n:'No ejecutada',p:'Programada',x:'Ejecutada (no programada)','':''}[c]}),pp.length?pc(ee.length,pp.length)+'%':'',r.obs||'']}));
  const csv='﻿'+lines.map(l=>l.map(q).join(';')).join('\r\n'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
- a.href=u;a.download=`${C.file} ${y}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+ a.href=u;a.download=`${S.mod==='cronograma'?'GC-FO-010 ':''}${C.file} ${y}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 
 /* Lista de chequeo higiene de manos */
 const canHMEdit=h=>isAdmin()||(h&&h.creado_por===S.user?.id);
@@ -4300,7 +4360,7 @@ function tStatus(t,u){const a=DB.att.filter(x=>x.cap_id===t.id&&x.uid===u.id).so
 function myTrainings(){return DB.trainings.filter(t=>assigned(t,S.user)).map(t=>Object.assign({t},tStatus(t,S.user)))}
 function capStats(L=DB.trainings){let tot=0,ok=0;L.forEach(t=>DB.users.forEach(u=>{if(assigned(t,u)){tot++;if(tStatus(t,u).ok)ok++}}));return {tot,ok,pct:pc(ok,tot)}}
 const CARGOS=()=>[...new Set(DB.users.filter(u=>u.rol==='colab'&&u.cargo).map(u=>u.cargo))].sort();
-const MODN=MODS.filter(m=>m.id!=='capacitaciones').map(m=>m.nom);
+const MODN=MODS.filter(m=>m.id!=='capacitaciones'&&m.id!=='cronograma').map(m=>m.nom);
 const capScope=()=>isAdmin()?DB.trainings:DB.trainings.filter(t=>t.modulo==='SST');
 function capManage(L){const st=capStats(L);
  return `<div class="tiles"><div class="tile pri"><div class="v">${L.length}</div><div class="l">Actividades publicadas</div></div><div class="tile ${st.tot?pcls(st.pct):''}"><div class="v">${st.tot?st.pct+'%':'—'}</div><div class="l">Cumplimiento global</div></div><div class="tile"><div class="v">${st.ok} / ${st.tot}</div><div class="l">Evaluaciones aprobadas / asignadas</div></div></div>`+
@@ -4448,7 +4508,7 @@ function crumbs(){const parts=[`<button data-act="nav" data-m="inicio">Inicio</b
  else parts[0]='<b>Inicio</b>';
  return parts.join('<span aria-hidden="true">›</span>');}
 function navHTML(){let h=`<button class="nv ${S.mod==='inicio'?'on':''}" data-act="nav" data-m="inicio">${ico('home')}Inicio</button>`;
- if(!isAdmin()){accessList().forEach(k=>{const [m,s]=k.split('/'),on=S.mod===m&&S.sec===s;h+=`<button class="nv ${on?'on':''}" data-act="nav" data-m="${m}" data-s="${s}">${ico(m)}<span>${esc(secName(m,s))}${secBadge(m,s)}</span></button>`});return h}
+ if(!isAdmin()){accessList().forEach(k=>{const [m,s]=k.split('/'),cg=m==='cronograma',on=S.mod===m&&(cg||S.sec===s);h+=`<button class="nv ${on?'on':''}" data-act="nav" data-m="${m}" data-s="${s}">${ico(m)}<span>${esc(cg?'Cronograma':secName(m,s))}${secBadge(m,s)}</span></button>`});return h}
  const gOn=GRP.mods.includes(S.mod)||S.grpOpen;let gDone=false;
  MODS.forEach(m=>{if(GRP.mods.includes(m.id)){if(gDone)return;gDone=true;
    h+=`<button class="nv ${GRP.mods.includes(S.mod)?'on':''}" data-act="grp" aria-expanded="${gOn}">${ico('calidad')}<span>${esc(GRP.nom)}</span></button>`;
@@ -4464,7 +4524,8 @@ const VIEWS={'indicadores/resumen':vIndResumen,...Object.fromEntries(Object.keys
 'ambiental/rh1':vRH1,'ambiental/limpieza':vLimpieza,
 'iaas/programa':()=>pageHead('Plan / Programa PCI y PROA','Programas de prevención de infecciones y de uso racional de antimicrobianos.')+docRepo(d=>d.mod==='iaas'&&d.sec==='programa',{def:'iaas|programa',title:'Documentos de los programas'}),
 'iaas/protocolos':()=>pageHead('Protocolos de Bioseguridad','Manual y protocolos de bioseguridad vigentes.')+docRepo(d=>d.sec==='protocolos',{def:'iaas|protocolos',title:'Protocolos'}),
-'iaas/cronograma':()=>vCrono('iaas'),'iaas/higiene':vHigiene,'iaas/posqx':vPosqx,'iaas/profilaxis':vProfilaxis,'cove/documentos':()=>pageHead('COVE · Comité de Vigilancia Epidemiológica','Actas, documentos y seguimiento de los eventos de interés en salud pública.')+docRepo(d=>d.mod==='cove',{def:'cove|documentos',title:'Documentos y actas del COVE'}),'iaas/seguimiento':vSeguimiento,'sst/peligros':vPeligros,'sst/emergencias':vEmergencias,'sst/comites':vComites,'sst/accidentes':vAccidentes,'capacitaciones/actividades':vCap,'biomedicos/inventario':vBmInv,'biomedicos/cronograma':vBmCrono,'biomedicos/req':vBmReq,'biomedicos/estado':vBmEst,'biomedicos/suf':vBmSuf,'capacitaciones/cronograma':()=>vCrono('capacitaciones')};
+'iaas/cronograma':()=>vCrono('iaas'),'iaas/higiene':vHigiene,'iaas/posqx':vPosqx,'iaas/profilaxis':vProfilaxis,'cove/documentos':()=>pageHead('COVE · Comité de Vigilancia Epidemiológica','Actas, documentos y seguimiento de los eventos de interés en salud pública.')+docRepo(d=>d.mod==='cove',{def:'cove|documentos',title:'Documentos y actas del COVE'}),'iaas/seguimiento':vSeguimiento,'sst/peligros':vPeligros,'sst/emergencias':vEmergencias,'sst/comites':vComites,'sst/accidentes':vAccidentes,'capacitaciones/actividades':vCap,'biomedicos/inventario':vBmInv,'biomedicos/cronograma':vBmCrono,'biomedicos/req':vBmReq,'biomedicos/estado':vBmEst,'biomedicos/suf':vBmSuf,'capacitaciones/cronograma':()=>vCrono('capacitaciones'),
+'cronograma/resumen':vCgResumen,'cronograma/equipos':vCgEq,'cronograma/planta':()=>cgHead()+vCrono('planta',1),'cronograma/capacitaciones':()=>cgHead()+vCrono('capacitaciones',1),'cronograma/programas':vCgProg,'cronograma/aud_int':()=>cgHead()+vCrono('aud_int',1),'cronograma/aud_ext':()=>cgHead()+vCrono('aud_ext',1),'cronograma/adherencia':()=>cgHead()+vCrono('adherencia',1)};
 function view(){S.repo=null;
  if(S.mod==='inicio')return vInicio();
  if(S.mod==='usuarios')return isAdmin()?vUsuarios():vNoAuth();
@@ -4620,6 +4681,9 @@ document.addEventListener('click',async e=>{if(S.novOpen&&!e.target.closest('.no
  case 'cr-cell':if(isAdmin())crCell(id,Number(b.dataset.k));break;
  case 'cr-copy':crCopy(b.dataset.c);break;
  case 'cr-csv':crCsv(b.dataset.c);break;
+ case 'cg-prog':S.cgProg=id;render();break;
+ case 'cg-tab':S.cgF=S.cgF===id?'':id;render();break;
+ case 'cg-csv':cgCsv();break;
  case 'dz-clear':{const inp=b.closest('.fld')?.querySelector('input[type=file]');if(inp){inp.value='';dzShow(inp)}break}
  case 'paq-ver':if(S.mod==='seguridad'&&S.sec==='paquetes'){S.sub='paq:'+id;render();window.scrollTo(0,0)}else{go('seguridad','paquetes');S.sub='paq:'+id;render()}break;
  case 'paq-planes':if(isAdmin())spPlanes(id?[id]:spPaqs(spVig()).map(p=>p.id));break;
@@ -4842,6 +4906,9 @@ document.addEventListener('change',async e=>{const t=e.target;
  else if(t.dataset.pqe!==undefined){S.pqE=t.value;render()}
  else if(t.dataset.pqcf!==undefined){S.pqCF=t.value;render()}
  else if(t.dataset.cryear!==undefined){S.crYear=Number(t.value);render()}
+ else if(t.dataset.cgmes!==undefined){S.cgMes=Number(t.value);render()}
+ else if(t.dataset.cgf!==undefined){S.cgF=t.value;render()}
+ else if(t.dataset.cge!==undefined){S.cgE=t.value;render()}
  else if(t.dataset.hmmes!==undefined){S.hmMes=Number(t.value)||0;render()}
  else if(t.dataset.hmserv!==undefined){S.hmServ=t.value;render()}});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
