@@ -2354,6 +2354,29 @@ function eqbDate(s){const u=eqUp(s),ok=(y,m,d)=>{y=+y;m=+m;d=+d;return y>=2000&&
  if((m=u.match(/(?:^|[^0-9])(\d{1,2})[ ._-]?(ENE|FEB|MAR|ABR|MAY|JUN|JUL|AGO|SEP|SET|OCT|NOV|DIC)[A-Z]*\.?[ ._-]?(20\d{2})/))&&(r=ok(m[3],EQB_MES[m[2]],m[1])))return r;
  if((m=u.match(/(?:^|[^0-9])(\d{2})[\/-](\d{2})[\/-](20\d{2})/))&&(r=ok(m[3],m[2],m[1])))return r;return null}
 let EQB_W=null,EQB_Q=Promise.resolve();
+// Carpetas que reúnen certificados de calibración de varios equipos: el equipo de cada certificado se identifica con la serie o el inventario escritos en el PDF
+const EQB_CSTOP=new Set(['FABRICANTE','INVENTARIO','UBICACION','LOCALIZACION','REGISTRA','TIPO','DATOS','ANALOGO','ANALOGA','UNIDAD','MEDIDA','CALIBRACION','INSTRUMENTO','CERTIFICADO','DIVISION','ESCALA','MAXIMO','ERROR','PERMITIDO']);
+const EQB_CSYN={DESFRIBILADOR:'DESFIBRILADOR',ECOGRAFO:'ECOCARDIOGRAFO'};
+const eqbIsCertDir=g=>g.files.length>=2&&g.files.filter(f=>['cal','calif'].includes(f.k0)).length>=g.files.length*0.7&&(!g.eq||(/CERTIFICAD|CALIBRAC/.test(eqUp(g.fol))&&!/#/.test(g.fol)));
+function eqbLev1(a,b){if(Math.abs(a.length-b.length)>1)return false;if(a.length===b.length){let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i]&&++d>1)return false;return true}if(a.length>b.length)[a,b]=[b,a];for(let i=0;i<b.length;i++)if(b.slice(0,i)+b.slice(i+1)===a)return true;return false}
+function eqbCertMatch(txt,INV){const a=txt.indexOf('DATOS DEL EQUIPO'),b=a>=0?txt.indexOf('INSTRUMENTO DE CALIBRACION',a):-1,sec=a>=0?txt.slice(a+16,b>a?b:a+900):txt.slice(0,900);
+ const P=sec.split(/[\s\/]+/).map(eqbAl).filter(Boolean),J=new Set(P);P.forEach((x,i)=>{J.add(P.slice(i,i+2).join(''));J.add(P.slice(i,i+3).join(''))});
+ const N=new Set(P.filter(x=>/^\d{3,6}$/.test(x)).map(eqbNum)),tk=new Set([...eqbToks(sec)].filter(w=>!EQB_CSTOP.has(w)));[...tk].forEach(w=>{if(EQB_CSYN[w])tk.add(EQB_CSYN[w])});
+ const S=[],same=[];INV.forEach(u=>{let s=0,how='';const us=eqbAl(u.serie),ok=eqbCompat(tk,eqbToks(u.equipo));if(ok)same.push(u);
+  if(us.length>=4&&/\d/.test(us)&&!/^(NOREGISTRA|NOAPLICA|SINSERIE|NOTIENE)$/.test(us)){if(J.has(us)){s+=5;how='serie '+u.serie}else if(us.length>=8&&[...J].some(x=>x.length>=8&&eqbLev1(x,us))){s+=3;how='serie parecida ('+u.serie+')'}}
+  const uc=eqbNum(u.cod_inv);if(uc&&String(u.cod_inv).replace(/\D/g,'').length>=3&&N.has(uc)){s+=3;how=(how?how+' e ':'')+'inventario '+u.cod_inv}
+  if(s&&ok)S.push({u,s,how})});
+ S.sort((x,y)=>y.s-x.s);const info=sec.replace(/\b(EQUIPO|TIPO|FABRICANTE|MODELO|SERIE|INVENTARIO|UBICACION O SERVICIO|LOCALIZACION|UNIDAD DE MEDIDA)\b|[:–]/g,' ').replace(/\s+/g,' ').trim().slice(0,140);
+ if(S[0]&&!(S[1]&&S[1].s===S[0].s))return {eq:S[0].u.id,how:S[0].how,cand:[],info};
+ return {eq:null,why:S.length?'Ambiguo: '+S.slice(0,3).map(x=>x.u.equipo+(x.u.serie?' '+x.u.serie:'')).join(' / '):a<0?'El PDF no tiene la sección «Datos del equipo»':'La serie y el inventario del certificado no están en el inventario',cand:[...S.map(x=>x.u),...same].filter((u,i,A)=>A.indexOf(u)===i).slice(0,12),info}}
+async function eqbBuf(src,f,zc){const r=f.ref;if(r.e)return zipRead(src.files[r.zi],r.e);if(r.p!=null){if(!zc[r.zi]){const JSZip=await loadJSZip();zc[r.zi]=await JSZip.loadAsync(src.files[r.zi])}return zc[r.zi].file(r.p).async('arraybuffer')}return r.file.arrayBuffer()}
+async function eqbCerts(src,L){const out=[],INV=DB.eqb,zc={},tot=L.filter(eqbIsCertDir).reduce((s,g)=>s+g.files.length,0);let n=0;
+ for(const g of L){if(!eqbIsCertDir(g)){out.push(g);continue}
+  for(const f of g.files){n++;eqbProg(`Leyendo certificado ${n} de ${tot} para identificar su equipo…`);let txt='';
+   if(/\.pdf$/i.test(f.name)){try{txt=await eqbText1(await eqbBuf(src,f,zc))}catch(e){console.warn(e)}}
+   f.txt=txt;const m=txt?eqbCertMatch(txt,INV):{eq:null,why:'No se pudo leer el texto del archivo',cand:[],info:''};
+   out.push({key:g.key+'|'+f.path,area:g.fol,fol:f.name,files:[f],cert:true,eq:m.eq,why:m.why||'',how:m.how||'',info:m.info,cand:m.cand})}}
+ return out}
 // Texto de la primera página de un PDF, con un solo lector compartido y de a un archivo (evita agotar la memoria)
 function eqbText1(buf){const run=async()=>{try{const pdfjs=await import('./lib/pdfjs/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='lib/pdfjs/pdf.worker.min.mjs';if(!EQB_W||EQB_W.destroyed)EQB_W=new pdfjs.PDFWorker({name:'eqb'});
  const task=pdfjs.getDocument({data:new Uint8Array(buf.slice(0)),worker:EQB_W,useSystemFonts:true,disableFontFace:true,isEvalSupported:false});const doc=await task.promise;try{const pg=await doc.getPage(1),tc=await pg.getTextContent();pg.cleanup();return eqUp(tc.items.map(x=>x.str).join(' ')).replace(/\s+/g,' ')}finally{try{await task.destroy()}catch(x){}}}catch(e){console.warn('No se pudo leer el texto del PDF',e);return ''}};
@@ -2392,7 +2415,7 @@ async function eqbRead(src){const C=S.bmCarga,G=new Map(),add=(path,size,ref)=>{
  if(src.kind==='zip'){const lite=zipLite(),JSZip=lite?null:await loadJSZip();for(let i=0;i<src.files.length;i++){eqbProg(`Leyendo ${src.files[i].name} (${i+1} de ${src.files.length})…`);
   if(lite)(await zipIndex(src.files[i])).forEach(e=>{if(!e.dir)add(e.name,e.usz,{zi:i,e})});else{const z=await JSZip.loadAsync(src.files[i]);z.forEach((rp,e)=>{if(!e.dir)add(rp,(e._data&&e._data.uncompressedSize)||0,{zi:i,p:rp})})}}}
  else src.files.forEach(f=>add(f.webkitRelativePath||f.name,f.size,{file:f}));
- const INV=DB.eqb,L=[...G.values()].map(g=>eqbMatch(g,INV));C.groups=L.sort((a,b)=>(!!a.eq-!!b.eq)||a.area.localeCompare(b.area)||a.fol.localeCompare(b.fol));
+ const INV=DB.eqb,L=await eqbCerts(src,[...G.values()].map(g=>eqbMatch(g,INV)));C.groups=L.sort((a,b)=>(!!a.eq-!!b.eq)||a.area.localeCompare(b.area)||a.fol.localeCompare(b.fol));
  const Y=new Set();L.forEach(g=>g.files.forEach(f=>{const y=eqbYear(f);if(y)Y.add(y)}));C.years=Object.fromEntries([...Y].sort().map(y=>[y,true]));C.step='prev'}
 function eqbProg(t){const el=document.getElementById('eqb-prog');if(el)el.textContent=t}
 const eqbSel=g=>g.asg!==undefined?g.asg:g.eq;
@@ -2403,19 +2426,19 @@ const eqbMB=b=>(b/1048576).toLocaleString('es-CO',{maximumFractionDigits:1})+' M
 function eqbEqOpts(sel){const L=[...DB.eqb].sort(bmSort);let ub=null,h='';L.forEach(u=>{if(u.ubic!==ub){if(ub!==null)h+='</optgroup>';ub=u.ubic;h+=`<optgroup label="${esc(eqUb(ub).nombre)}">`}h+=`<option value="${u.id}"${u.id===sel?' selected':''}>${esc(u.equipo)}${u.serie?' · '+esc(u.serie):''}${u.hv?' · HV '+esc(u.hv):''}${u.estado!=='Operativo'?' ('+esc(u.estado.toLowerCase())+')':''}</option>`});return h+(ub!==null?'</optgroup>':'')}
 function vBmCarga(){const C=S.bmCarga,head=pageHead('Carga masiva de documentos de equipos','Cargue las hojas de vida, fichas técnicas, reportes de mantenimiento y certificados de calibración desde las carpetas de cada área (archivos ZIP o carpetas). La página reconoce el equipo de cada carpeta y el tipo de cada documento.',`<button class="btn ghost" data-act="eqb-close">${ico('back')}Volver al inventario</button>`);
  if(C.step==='sel')return head+`<section class="card" style="display:grid;gap:14px"><h2>1. Seleccione los archivos</h2>
-  <p class="small">Puede elegir los <b>archivos ZIP</b> tal como los descargó (uno o varios a la vez) o una <b>carpeta</b> ya descomprimida. Cada equipo debe tener su propia carpeta, por ejemplo «0806 PROCESADOR DE VIDEO # UY686539-P» o «FUERA DE USO 037 FONENDO # J16F785452».</p>
+  <p class="small">Puede elegir los <b>archivos ZIP</b> tal como los descargó (uno o varios a la vez) o una <b>carpeta</b> ya descomprimida. Cada equipo debe tener su propia carpeta, por ejemplo «0806 PROCESADOR DE VIDEO # UY686539-P» o «FUERA DE USO 037 FONENDO # J16F785452». Si una carpeta reúne <b>certificados de calibración de varios equipos</b>, cada certificado se asigna a su equipo según la serie o el inventario que aparece en el PDF.</p>
   <div class="eqbpick"><label class="btn pri">${ico('dl')}Elegir archivos ZIP<input type="file" accept=".zip" multiple data-eqbzip hidden></label><label class="btn">${ico('file')}Elegir una carpeta<input type="file" webkitdirectory directory multiple data-eqbdir hidden></label></div>
   <p class="small muted">Los archivos se leen en este computador; solo se suben los documentos de los equipos que se identifiquen. Si la carga se interrumpe, puede repetirla: los documentos ya cargados se omiten.</p></section>`;
  if(C.step==='read')return head+`<section class="card"><div class="eqbwait"><span class="spin" aria-hidden="true"></span><b id="eqb-prog">Leyendo archivos…</b></div></section>`;
  if(C.step==='prev'){const G=C.groups,ok=G.filter(g=>eqbSel(g)),no=G.filter(g=>!eqbSel(g)),pl=eqbPlan(),nf=G.reduce((s,g)=>s+g.files.length,0);
   const yrs=Object.keys(C.years),cntY=y=>{let n=0,b=0;G.forEach(g=>g.files.forEach(f=>{if(eqbYear(f)===y){n++;b+=f.size}}));return [n,b]};
   const row=g=>{const u=eqbSel(g)?DB.eqb.find(x=>x.id===eqbSel(g)):null,ed=(S.eqbEd||new Set()).has(g.key)||!u;
-   return `<tr${u?'':' class="eqbno"'}><td class="small"><b>${esc(g.fol)}</b><div class="muted">${esc(g.area)} · ${g.files.length} archivo${g.files.length===1?'':'s'}</div>${g.why&&!u?`<div class="twarn">${esc(g.why)}</div>`:''}</td>
+   return `<tr${u?'':' class="eqbno"'}><td class="small"><b>${esc(g.fol)}</b><div class="muted">${g.cert?`Certificado de la carpeta ${esc(g.area)}`:`${esc(g.area)} · ${g.files.length} archivo${g.files.length===1?'':'s'}`}</div>${g.why&&!u?`<div class="twarn">${esc(g.why)}</div>`:''}${g.cert&&u&&g.how&&g.asg===undefined?`<div class="muted">Identificado por ${esc(g.how)}</div>`:''}${g.cert&&g.info&&!u?`<div class="muted" style="margin-top:2px">En el certificado: ${esc(g.info)}</div>`:''}</td>
    <td>${ed?`<select data-eqbasg="${esc(g.key)}" aria-label="Equipo para la carpeta ${esc(g.fol)}"><option value="">— No cargar —</option>${g.cand&&g.cand.length&&!u?`<optgroup label="Posibles">${g.cand.map(c=>`<option value="${c.id}">${esc(c.equipo)}${c.serie?' · '+esc(c.serie):''}${c.hv?' · HV '+esc(c.hv):''}</option>`).join('')}</optgroup>`:''}${eqbEqOpts(eqbSel(g))}</select>`:`<b>${esc(u.equipo)}</b><div class="small muted">${esc(eqUb(u.ubic).nombre)}${u.serie?' · serie '+esc(u.serie):''}${u.hv?' · HV '+esc(u.hv):''}${u.estado!=='Operativo'?' · '+esc(u.estado):''}</div>`}</td>
    <td class="small">${(()=>{const c={};g.files.forEach(f=>{const k={hv:'HV',ficha:'FT',manual:'Manual',cal:'Calibración',invima:'INVIMA',calif:'Calificación',mc:'Correctivo',insp:'Inspección',rep:'Reportes',otro:'Otros'}[f.k0];c[k]=(c[k]||0)+1});return Object.entries(c).map(([k,v])=>`${v} ${k}`).join(' · ')})()}</td>
    <td class="ra">${u&&!ed?`<button class="btn sm ghost" data-act="eqb-ed" data-id="${esc(g.key)}">${ico('edit')}Cambiar</button>`:''}</td></tr>`};
   return head+`<section class="card" style="display:grid;gap:12px"><h2>2. Revise la identificación de los equipos</h2>
-  <div class="tiles"><div class="tile pri"><div class="v">${G.length}</div><div class="l">Carpetas de equipos (${nf} archivos)</div></div><div class="tile ok"><div class="v">${ok.length}</div><div class="l">Identificadas</div></div><div class="tile ${no.length?'warn':''}"><div class="v">${no.length}</div><div class="l">Sin identificar (asígnelas o quedan sin cargar)</div></div></div>
+  <div class="tiles"><div class="tile pri"><div class="v">${G.length}</div><div class="l">${G.some(g=>g.cert)?'Carpetas y certificados':'Carpetas de equipos'} (${nf} archivos)</div></div><div class="tile ok"><div class="v">${ok.length}</div><div class="l">Identificadas</div></div><div class="tile ${no.length?'warn':''}"><div class="v">${no.length}</div><div class="l">Sin identificar (asígnelas o quedan sin cargar)</div></div></div>
   ${tbl(['Carpeta','Equipo del inventario','Documentos',''],[...no,...ok].map(row),'stack')}
   <p class="small muted">Si una carpeta corresponde a un equipo que no está en el inventario, regístrelo primero con «Nuevo equipo» y vuelva a hacer la carga: los documentos que ya se cargaron no se repiten.</p></section>
   <section class="card" style="display:grid;gap:12px;margin-top:14px"><h2>3. Elija qué cargar</h2>
@@ -2446,7 +2469,7 @@ async function eqbGo(){const C=S.bmCarga,pl=eqbPlan();if(!pl.P.length){toast('No
   L.sort((a,b)=>(/\.pdf$/i.test(b.f.name)-/\.pdf$/i.test(a.f.name)));
   let i=0;const work=async()=>{while(i<L.length&&!S.eqbStop){const x=L[i++],r={g:x.g,f:x.f,name:x.f.name,eq:x.eq};R.push(r);
    try{const buf=x.f.ref.e?await zipRead(C.src.files[x.f.ref.zi],x.f.ref.e):z?await z.file(x.f.ref.p).async('arraybuffer'):await x.f.ref.file.arrayBuffer();
-    const txt=/\.pdf$/i.test(x.f.name)&&['rep','cal'].includes(x.f.k0)?await eqbText1(buf):'';const c=eqbClassify(x.f,txt);
+    const txt=/\.pdf$/i.test(x.f.name)&&['rep','cal'].includes(x.f.k0)?(x.f.txt!=null?x.f.txt:await eqbText1(buf)):'';const c=eqbClassify(x.f,txt);
     if(['hv','ficha','manual'].includes(c.tipo)){const k=x.eq+'|'+c.tipo;if(uniq[k]){c.obs=`${eqDocL(c.tipo)} (otra versión)`;c.tipo='otro'}else uniq[k]=1}
     const hk=x.f.name+'|'+x.f.size;let path=sent.get(hk);
     if(!path){path=`equipos/${x.eq}/${Date.now()}${Math.floor(Math.random()*1e4)}-${safeFn(x.f.name)}`;const {error}=await sb.storage.from('habilitacion').upload(path,new Blob([buf],{type:eqbCT(x.f.name)}),{upsert:false,contentType:eqbCT(x.f.name)});if(error)throw error;sent.set(hk,path)}
